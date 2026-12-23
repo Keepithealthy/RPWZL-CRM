@@ -5,7 +5,7 @@ import { LocalBackend } from './backend';
 import { fakeDb } from './test-utils';
 import { buildIndex, fakePodmiot, standardDataset } from './fixtures';
 import {
-  ImportCancelled, analyseFile, executeImport, nextBatchSize, withRetry, BATCH_MAX, BATCH_MIN, type RpcFn,
+  ImportCancelled, analyseFiles, executeImport, nextBatchSize, withRetry, BATCH_MAX, BATCH_MIN, type RpcFn,
 } from './run';
 
 const blobOf = (text: string, name = 'rpwdl-index-2026-11-14.json.gz') => Object.assign(new NodeBlob([text]), { name }) as unknown as import('./parse').BlobLike & { name: string };
@@ -13,7 +13,7 @@ const noSleep = () => Promise.resolve();
 
 async function fullImport(text: string, db: ReturnType<typeof fakeDb>, extra: Parameters<typeof executeImport>[3] = {}) {
   const backend = new LocalBackend();
-  const analysis = await analyseFile(backend, db.rpc, blobOf(text));
+  const analysis = await analyseFiles(backend, db.rpc, [blobOf(text)]);
   const run = await executeImport(backend, db.rpc, analysis, { sleep: noSleep, ...extra });
   return { backend, analysis, run };
 }
@@ -55,7 +55,7 @@ describe('analyse and execute against a fake database', () => {
     const text = buildIndex({ p });
     const db = fakeDb({ failEntriesCalls: Array.from({ length: 200 }, (_, i) => i + 2) });
     const backend = new LocalBackend();
-    const analysis = await analyseFile(backend, db.rpc, blobOf(text));
+    const analysis = await analyseFiles(backend, db.rpc, [blobOf(text)]);
     const remembered: Array<unknown> = [];
     await expect(executeImport(backend, db.rpc, analysis, { sleep: noSleep, startBatch: 25, remember: (x) => remembered.push(x) })).rejects.toBeInstanceOf(CrmError);
     expect(db.log).toContain('import_abort');
@@ -85,7 +85,7 @@ describe('analyse and execute against a fake database', () => {
     const p = [fakePodmiot(1)];
     const db = fakeDb({ failEntriesCalls: [1, 2, 3], failWith: () => new CrmError('CR422', 'Nieprawidłowe dane.') });
     const backend = new LocalBackend();
-    const analysis = await analyseFile(backend, db.rpc, blobOf(buildIndex({ p })));
+    const analysis = await analyseFiles(backend, db.rpc, [blobOf(buildIndex({ p }))]);
     await expect(executeImport(backend, db.rpc, analysis, { sleep: noSleep })).rejects.toMatchObject({ code: 'CR422' });
     expect(db.log.filter((n) => n === 'import_entries')).toHaveLength(1);
   });
@@ -94,7 +94,7 @@ describe('analyse and execute against a fake database', () => {
     const p = Array.from({ length: 40 }, (_, i) => fakePodmiot(i + 1));
     const db = fakeDb();
     const backend = new LocalBackend();
-    const analysis = await analyseFile(backend, db.rpc, blobOf(buildIndex({ p })));
+    const analysis = await analyseFiles(backend, db.rpc, [blobOf(buildIndex({ p }))]);
     const ctl = new AbortController();
     await expect(executeImport(backend, db.rpc, analysis, { sleep: noSleep, startBatch: 25, signal: ctl.signal, onProgress: (pr) => { if (pr.phase === 'entries') ctl.abort(); } })).rejects.toBeInstanceOf(ImportCancelled);
     expect(db.log).toContain('import_abort');
@@ -112,15 +112,15 @@ describe('analyse and execute against a fake database', () => {
     });
     for (const [k, v] of first.entries) old.entries.set(k, v);
     const backend = new LocalBackend();
-    const analysis = await analyseFile(backend, old.rpc, blobOf(buildIndex({ p: p.slice(0, 6), r, today: '2026-11-14' })));
+    const analysis = await analyseFiles(backend, old.rpc, [blobOf(buildIndex({ p: p.slice(0, 6), r, today: '2026-11-14' }))]);
     const keys = analysis.warnings.map((w) => w.key).sort();
     expect(keys).toContain('older');
     expect(keys).toContain('gone10');
     const big = fakeDb({ bytes: 460 * 1024 * 1024 });
-    const a2 = await analyseFile(new LocalBackend(), big.rpc, blobOf(buildIndex({ p, r })));
+    const a2 = await analyseFiles(new LocalBackend(), big.rpc, [blobOf(buildIndex({ p, r }))]);
     expect(a2.blockers[0]).toMatch(/460 MB/);
     const near = fakeDb({ bytes: 450 * 1024 * 1024 - 10_000 });
-    const a3 = await analyseFile(new LocalBackend(), near.rpc, blobOf(buildIndex({ p, r })));
+    const a3 = await analyseFiles(new LocalBackend(), near.rpc, [blobOf(buildIndex({ p, r }))]);
     expect(a3.warnings.map((w) => w.key)).toEqual(['size']);
   });
 
@@ -134,7 +134,7 @@ describe('analyse and execute against a fake database', () => {
     const p2 = p.filter((_, i) => i !== 12).map((x, i) => (i === 1 ? { ...x, email: 'zmiana@siec-a.example.pl', emails: ['zmiana@siec-a.example.pl'] } : x));
     const second = fakeDb({ crmWork: hashes });
     for (const [k, v] of first.entries) second.entries.set(k, v);
-    const analysis = await analyseFile(new LocalBackend(), second.rpc, blobOf(buildIndex({ p: p2, r })));
+    const analysis = await analyseFiles(new LocalBackend(), second.rpc, [blobOf(buildIndex({ p: p2, r }))]);
     expect(analysis.crm.goneTotal).toBe(1);
     expect(analysis.crm.contactTotal).toBe(1);
     expect(analysis.crm.gone).toHaveLength(1);
@@ -147,7 +147,7 @@ describe('analyse and execute against a fake database', () => {
     const text = buildIndex({ p });
     await fullImport(text, db);
     const calls = db.log.filter((n) => n === 'import_state').length;
-    await analyseFile(new LocalBackend(), db.rpc, blobOf(text));
+    await analyseFiles(new LocalBackend(), db.rpc, [blobOf(text)]);
     expect(db.log.filter((n) => n === 'import_state').length).toBeGreaterThan(calls);
   });
 });

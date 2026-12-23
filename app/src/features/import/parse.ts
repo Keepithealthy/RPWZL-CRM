@@ -27,13 +27,11 @@ export const MSG_V1 =
   'Ten plik indeksu jest w wersji 1 — zapisz indeks ponownie nowszą wersją narzędzia (v2). Wersja 1 nie zawiera numeru księgi rejestrowej ani szczegółów wpisu, więc CRM nie potrafi rozpoznać wpisów przy kolejnych odświeżeniach.';
 /** What to do next after a file error (UX-R4-2): every message that only diagnoses ends with it. */
 export const MSG_RESAVE = 'Zapisz indeks ponownie w narzędziu RPWDL (przycisk „Zapisz indeks do pliku”) i wybierz nowy plik. Jeśli błąd się powtarza, przekaż ten komunikat administratorowi CRM.';
-export const MSG_NOT_INDEX = 'To nie jest plik indeksu zapisany przez narzędzie RPWDL. Zapisz indeks w narzędziu RPWDL (przycisk „Zapisz indeks do pliku”) i wybierz ten plik.';
-/** The register's own file (a ZIP or its Wpisy_*.json) was picked instead of the index made from it. */
-export const MSG_RAW = 'To jest plik pobrany z rejestru RPWDL, a nie plik indeksu. Otwórz narzędzie RPWDL, wczytaj w nim pliki ZIP z rejestru, kliknij „Zapisz indeks do pliku” i wybierz tutaj zapisany plik (nazwa zaczyna się od „rpwdl-index-”).';
+export const MSG_NOT_INDEX = 'To nie jest plik z danymi rejestru. Wybierz pliki ZIP w formacie JSON pobrane z rejestru RPWDL albo plik indeksu zapisany w narzędziu RPWDL („rpwdl-index-….json.gz”).';
 /** A stream or decompression error (truncated or corrupt gzip, interrupted copy): the file itself is damaged (UX-R5-1). */
 export const MSG_CORRUPT = `Plik jest niekompletny albo uszkodzony (np. przerwane pobieranie). ${MSG_RESAVE}`;
 export const MSG_LAYOUT = `Układ pliku jest nieznany — wygląda na uszkodzony albo zapisany inną wersją narzędzia. ${MSG_RESAVE}`;
-export const MSG_FORMAT_CHANGED = `Format pliku wygląda na zmieniony — dane nie zostały wczytane. ${MSG_RESAVE}`;
+export const MSG_FORMAT_CHANGED = 'Format danych z rejestru wygląda na zmieniony (brak nazw, NIP-ów albo kontaktów w większości wpisów) — nic nie zostało zapisane. Przekaż ten komunikat administratorowi CRM.';
 export const msgVersion = (v: unknown): string => (typeof v === 'number' && v > 2
   ? `Ten plik zapisała nowsza wersja narzędzia RPWDL (wersja indeksu ${v}) — CRM trzeba zaktualizować. Przekaż ten komunikat administratorowi CRM.`
   : `Nieobsługiwana wersja indeksu (${String(v)}). ${MSG_RESAVE}`);
@@ -160,7 +158,7 @@ export function prepareRecord(kind: Kind, raw: unknown): Prepared | string {
 export interface BlobLike {
   size: number;
   name?: string;
-  slice(start?: number, end?: number): { arrayBuffer(): Promise<ArrayBuffer> };
+  slice(start?: number, end?: number): { arrayBuffer(): Promise<ArrayBuffer>; stream(): ReadableStream<Uint8Array> };
   stream(): ReadableStream<Uint8Array>;
 }
 
@@ -195,9 +193,8 @@ export type IndexItem =
   | { type: 'header'; header: IndexHeader }
   | { type: 'record'; kind: Kind; line: string };
 
-/** Why a first line (or the start of an endless one) is not an index header. Register files are a JSON array or a ZIP. */
+/** Why a first line (or the start of an endless one) is not an index header. */
 function notIndexMessage(line: string): string {
-  if (/^\s*\[|^PK/.test(line)) return MSG_RAW;
   // a file that never names the index format (plain text, another JSON) is not an index at all (UX-R4-2)
   return line.includes(`"${INDEX_FORMAT}"`) ? MSG_LAYOUT : MSG_NOT_INDEX;
 }

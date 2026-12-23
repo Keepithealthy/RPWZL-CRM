@@ -27,9 +27,9 @@ describe('importFailure (UX-R3-2)', () => {
     expect(f.message).not.toMatch(/wycofany/);
     expect(f.retry).toBe(true);
   });
-  it('other failures can be resumed with the same file', () => {
+  it('other failures can be resumed with the same files', () => {
     const f = importFailure(new Error('boom'), 'Brak połączenia.');
-    expect(f.message).toMatch(/^Brak połączenia\. .*Wybierz ten sam plik jeszcze raz/);
+    expect(f.message).toMatch(/^Brak połączenia\. .*Wybierz te same pliki jeszcze raz/);
     expect(f.detail).toBeNull();
     expect(f.retry).toBe(true);
   });

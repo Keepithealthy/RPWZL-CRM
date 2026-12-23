@@ -94,7 +94,7 @@ describe('LeadsScreen', () => {
     setup({ rows: [], total: 0, ref: refData({ lastImport: null }) });
     renderApp(<LeadsScreen />, '/leady');
     expect(await screen.findByText('Brak danych z rejestru.')).toBeTruthy();
-    expect(screen.getByText(/zaimportować indeks \(menu Import\)/)).toBeTruthy();
+    expect(screen.getByText(/wczytać pliki z rejestru \(menu Import\)/)).toBeTruthy();
   });
 
   it('applies a saved view and marks it as changed after a filter edit', async () => {

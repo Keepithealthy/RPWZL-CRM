@@ -50,20 +50,23 @@ Ostatniego właściciela nie da się usunąć ani zdegradować.
 
 ## 3. Comiesięczne odświeżenie danych z rejestru
 
-1. Pobierz aktualne pliki ZIP z rejestru RPWDL (te same co zwykle, 9 plików).
-2. Otwórz narzędzie RPWDL (plik `rpwdl-leadfilter.html`), przeciągnij pliki ZIP, poczekaj na wczytanie.
-3. Kliknij „Zapisz indeks do pliku” — powstanie `rpwdl-index-RRRR-MM-DD.json.gz` (ok. 60 MB).
-4. W CRM: *Import* → wybierz ten plik. CRM porówna go z bazą i pokaże „Co się zmieni”: nowe wpisy, zmienione
-   kontakty, wpisy, które zniknęły z rejestru. Plik nie jest nigdzie wysyłany w całości — tylko zmiany.
-5. Przeczytaj podsumowanie. Jeśli pojawi się ostrzeżenie do zaznaczenia (np. „ponad 10% wpisów zniknęło”),
-   upewnij się, że wczytałeś wszystkie 9 plików ZIP.
-6. Kliknij „Zatwierdź import”. Nie zamykaj karty. Przy pierwszym imporcie przeglądarka wysyła do bazy ok. 600 MB
+1. Pobierz aktualne pliki ZIP z rejestru RPWDL w formacie JSON (9 plików, po jednym na rejestr). Nie rozpakowuj ich.
+2. W CRM: *Import* → zaznacz wszystkie pliki ZIP naraz (albo je przeciągnij). Najlepiej w Google Chrome na komputerze.
+   CRM porówna je z bazą i pokaże „Co się zmieni”: nowe wpisy, zmienione kontakty, wpisy, które zniknęły z rejestru.
+   Pliki nie są nigdzie wysyłane w całości — tylko zmiany.
+3. Przeczytaj podsumowanie. CRM pisze w nim, których rejestrów nie wczytano (ich wpisy zostają bez zmian) i które pliki
+   pominął (np. wersję CSV albo drugi plik z tym samym rejestrem).
+4. Jeśli pojawi się ostrzeżenie do zaznaczenia (np. „ponad 10% wpisów zniknęło”), sprawdź, czy pobrane pliki są kompletne.
+5. Kliknij „Zatwierdź import”. Nie zamykaj karty. Przy pierwszym imporcie przeglądarka wysyła do bazy ok. 600 MB
    danych, więc czas zależy głównie od szybkości wysyłania (upload) Twojego internetu: przy 20 Mbit/s samo wysyłanie
    trwa ok. 4 minut, przy 10 Mbit/s ok. 8 minut (razem z resztą pracy zwykle 5–10 minut). Kolejne importy wysyłają
    tylko zmiany i trwają krócej.
-7. Jeśli import zatrzyma się z komunikatem, że baza odrzuciła dane z pliku albo że słownik wartości rejestru jest
-   pełny, ponowienie z tym samym plikiem nie pomoże: dane sprzed importu są nienaruszone, przekaż komunikat osobie
+6. Jeśli import zatrzyma się z komunikatem, że baza odrzuciła dane z pliku albo że słownik wartości rejestru jest
+   pełny, ponowienie z tymi samymi plikami nie pomoże: dane sprzed importu są nienaruszone, przekaż komunikat osobie
    technicznej. Zajętość słownika (zwykle ok. 3,5 tys. z 32 767) widać w *Ustawieniach* → „Miejsce w bazie”.
+
+Narzędzie RPWDL (`rpwdl-leadfilter.html`) nie jest już do tego potrzebne. CRM nadal przyjmuje zapisany w nim plik
+`rpwdl-index-RRRR-MM-DD.json.gz`.
 
 Import **nigdy** nie zmienia statusów, notatek, zadań, opiekunów, tagów, oznaczeń „nie kontaktować” ani decyzji
 walidacji. Wpisy, które zniknęły z rejestru, zostają w CRM z oznaczeniem „zniknął z rejestru”.
@@ -96,7 +99,7 @@ zmniejszenie danych (krótsza historia zmian rejestru w *Ustawieniach*).
 
 Plan darmowy nie robi kopii zapasowych. *Ustawienia* → „Pobierz kopię danych CRM” zapisuje plik
 `crm-kopia-RRRR-MM-DD.json.gz` ze wszystkim, co wpisał zespół (statusy, notatki, historia kontaktów, zadania,
-szablony, listy, decyzje walidacji, użytkownicy). Danych z rejestru w nim nie ma — te odtwarzasz z pliku indeksu.
+szablony, listy, decyzje walidacji, użytkownicy). Danych z rejestru w nim nie ma — te odtwarzasz z plików ZIP rejestru.
 Plik zawiera dane osobowe: przechowuj go na firmowym dysku, nie wysyłaj e-mailem.
 
 ## 7. Projekt uśpiony („paused”) i odtwarzanie
@@ -107,7 +110,7 @@ Plik zawiera dane osobowe: przechowuj go na firmowym dysku, nie wysyłaj e-maile
   tylko płatny plan), więc gdy przyjdzie e-mail z ostrzeżeniem o uśpieniu, otwórz projekt w panelu Supabase.
   Sprawdzenie: Vercel → projekt → *Observability* → *Schedules* → `keepalive`. Na innym hostingu to nie działa.
 - Jeśli projekt zostałby utracony: osoba techniczna zakłada nowy projekt i stosuje migracje (punkt 1), Ty
-  dodajesz siebie jako właściciela, importujesz plik indeksu rejestru (punkt 3), a potem *Ustawienia* →
+  dodajesz siebie jako właściciela, importujesz pliki z rejestru (punkt 3), a potem *Ustawienia* →
   „Przywróć z kopii…” i wskazujesz ostatni plik `crm-kopia-…`. Stracisz tylko zmiany od daty tej kopii.
   Osoby z kopii wracają jako *członkowie zespołu* (kopia nigdy nie nadaje roli właściciela); innym właścicielom
   nadaj tę rolę ponownie w *Użytkownicy*.

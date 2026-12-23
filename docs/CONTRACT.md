@@ -110,7 +110,7 @@ digits are in `nums`.
 ### 6.1 Sequence (worker ↔ database)
 
 ```
-UI: owner picks rpwdl-index-*.json.gz  →  worker parses (stream, DecompressionStream('gzip')), validates header
+UI: owner picks register ZIPs (6.5a) or rpwdl-index-*.json.gz  →  worker parses (stream), validates header
 1. val_decisions()                              → detach/attach overrides, generic domains, decided proposals, params
 2. import_state(after_id, 20000) …until null    → id, keyHash, hAll, hContact, hDerived, inRegister, src per entry
 3. worker: builds rows, derived fields, hashes, accounts, proposals; computes the preview (ImportCounts)
@@ -194,6 +194,17 @@ older than the latest applied run (the owner must tick a confirmation).
 | 6 | structure | rodzaje, grp, spec, dz, fn, nz, nk, spec1 / gz, rodzaj, rd, spec, zakres | no |
 | 7 | dates | wpis, stan | no |
 | 8 | detail | anything else inside `d` | no |
+
+### 6.5a Files of the register
+
+`features/import/register/` turns the register's own files into an index Blob in the browser; everything after that is
+the same as for an index file. The type is recognised by content. In a ZIP the entry `Wpisy_<source>.json` holds the
+records and `Info.txt` the report date. `extract.ts` is a port of the offline tool's extraction and must give the same
+text byte for byte, because `hAll` covers it: `extract.test.ts` compares it with `tools/rpwdl-leadfilter/src/03-core.js`
+on random records, so change both together. Two files with the same register: the newer report wins, then the larger
+file. Files without register data are left out and named in the preview; a damaged ZIP stops the import. Without
+`Info.txt` (an unpacked JSON) the report date is the newest `stanNaDzien` in the data, and the preview says so. `today`
+is the local day, as in the tool.
 
 ### 6.6 Proposals
 

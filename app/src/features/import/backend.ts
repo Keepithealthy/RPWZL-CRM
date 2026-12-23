@@ -4,12 +4,14 @@
  */
 import type { DictEntry, ImportBeginInput, ImportDerivedRow, ImportEntryRow, ImportProposalRow, ValDecisions } from '../../lib/contract';
 import type { WorkerRequest, WorkerResponse } from '../../workers/import.protocol';
-import { ImportEngine, type Phase, type PlanResult, type ProgressFn, type ScanResult } from './engine';
+import { ImportEngine, type Phase, type PlanResult, type ProgressFn } from './engine';
 import { ImportError, type BlobLike } from './parse';
+import { scanFiles, type FileScan } from './register/convert';
 
 export interface ImportBackend {
   init(decisions: ValDecisions | null): Promise<void>;
-  scan(file: BlobLike, onProgress?: ProgressFn): Promise<ScanResult>;
+  /** one index file, or any number of files downloaded from the register */
+  scan(files: BlobLike[], onProgress?: ProgressFn): Promise<FileScan>;
   addState(text: string): Promise<number>;
   plan(): Promise<PlanResult>;
   beginInput(fileName: string): Promise<ImportBeginInput>;
@@ -25,7 +27,7 @@ export interface ImportBackend {
 export class LocalBackend implements ImportBackend {
   private engine = new ImportEngine();
   async init(d: ValDecisions | null) { this.engine.setDecisions(d); }
-  scan(file: BlobLike, onProgress?: ProgressFn) { return this.engine.scan(file, onProgress); }
+  scan(files: BlobLike[], onProgress?: ProgressFn) { return scanFiles(this.engine, files, onProgress); }
   async addState(text: string) { return this.engine.addState(text); }
   async plan() { return this.engine.plan(); }
   async beginInput(fileName: string) { return this.engine.beginInput(fileName); }
@@ -73,7 +75,7 @@ export class WorkerBackend implements ImportBackend {
   }
 
   async init(decisions: ValDecisions | null) { await this.call({ type: 'init', decisions }); }
-  scan(file: BlobLike, onProgress?: ProgressFn) { return this.call<ScanResult>({ type: 'scan', file: file as Blob }, onProgress); }
+  scan(files: BlobLike[], onProgress?: ProgressFn) { return this.call<FileScan>({ type: 'scan', files: files as Blob[] }, onProgress); }
   addState(text: string) { return this.call<number>({ type: 'state', text }); }
   plan() { return this.call<PlanResult>({ type: 'plan' }); }
   beginInput(fileName: string) { return this.call<ImportBeginInput>({ type: 'begin-input', fileName }); }

@@ -62,7 +62,7 @@ export function Layout() {
         </ul>
       </nav>
       <main id="main" className="content" tabIndex={-1}>
-        {stale ? <div className="alert alert-warn" role="status">Dane z rejestru są starsze niż {staleDays} dni — {isOwner ? 'zaimportuj świeży indeks (menu Import).' : 'poproś właściciela o import świeżego indeksu.'}</div> : null}
+        {stale ? <div className="alert alert-warn" role="status">Dane z rejestru są starsze niż {staleDays} dni — {isOwner ? 'wczytaj świeże pliki z rejestru (menu Import).' : 'poproś właściciela o wczytanie świeżych plików z rejestru.'}</div> : null}
         {isOwner && usageMb > 400 ? <div className="alert alert-warn" role="status">Baza zbliża się do limitu 500 MB (zajęte {fmtNum(Math.round(usageMb))} MB). Zajrzyj do Ustawień.</div> : null}
         {/* inside the shell, so a screen that fails to load (offline) keeps the menu visible (E2b) */}
         <ErrorBoundary>

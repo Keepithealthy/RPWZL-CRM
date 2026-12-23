@@ -31,7 +31,7 @@ describe('import worker protocol', () => {
     const { p, r } = standardDataset();
     await backend.init(null);
     const phases: string[] = [];
-    const scan = await backend.scan(blobOf(buildIndex({ p, r })), (phase) => { if (!phases.includes(phase)) phases.push(phase); });
+    const scan = await backend.scan([blobOf(buildIndex({ p, r }))], (phase) => { if (!phases.includes(phase)) phases.push(phase); });
     expect(scan.records).toBe(p.length + r.length);
     expect(phases).toContain('reading');
     expect(phases).toContain('validation');
@@ -52,7 +52,7 @@ describe('import worker protocol', () => {
   it('transfers the Polish message of an ImportError', async () => {
     const backend = new WorkerBackend(await fakeWorker());
     const { p, r } = standardDataset();
-    await expect(backend.scan(blobOf(buildIndex({ p, r, version: 1 })))).rejects.toMatchObject({ messagePl: MSG_V1 });
+    await expect(backend.scan([blobOf(buildIndex({ p, r, version: 1 }))])).rejects.toMatchObject({ messagePl: MSG_V1 });
   });
 
   it('plan before scan is an error, not a hang', async () => {

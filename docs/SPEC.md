@@ -255,13 +255,13 @@ filtered by `listId`. Members are added from the list screen bulk actions. Delet
 
 ### 4.10 "Import" (owner)
 
-Step 1 "Wybierz plik": explanation "Wybierz plik indeksu `rpwdl-index-….json.gz` zapisany w narzędziu RPWDL
-(przycisk „Zapisz indeks do pliku”). Plik zostaje na Twoim komputerze — CRM odczytuje go w przeglądarce i wysyła
-do bazy tylko zmiany." File input + drop zone. Validation: gzip/plain detection, header `format ===
+Step 1 "Wybierz pliki": the owner picks the register's ZIPs (JSON format, any number at once), the `Wpisy_*.json`
+unpacked from them, or one index file saved by the offline tool. File input + drop zone. Register files: CONTRACT 6.5a.
+Index file validation: gzip/plain detection, header `format ===
 'rpwdl-lead-index'`, `version === 2` (v1: refused with the message in CONTRACT 6.2; other: "Nieobsługiwana wersja
 indeksu (N)."), format-change guard (more than 50 % of records without name or NIP in a source with ≥ 20 records,
-or ≥ 50 records with no e-mail and no phone at all → refused "Format pliku wygląda na zmieniony — dane nie zostały
-wczytane.").
+or ≥ 50 records with no e-mail and no phone at all → refused "Format danych z rejestru wygląda na zmieniony…");
+the guard also covers register files.
 
 Step 2 "Sprawdzanie zmian" (progress bar per phase: reading, comparing with the database, validation): then the
 **preview** "Co się zmieni": per kind and in total — "Nowe wpisy", "Zmienione dane kontaktowe", "Inne zmiany w
@@ -312,10 +312,9 @@ be removed or demoted.
 
 ### 5.1 Source and flow
 
-The source is the index file produced by the verified offline tool (format `rpwdl-lead-index`, version 2: v1
-record + `wpis` + compact detail `d`; tool SPEC §6 and V2.6). The owner downloads the official RPWDL ZIPs monthly,
-loads them into the offline tool, saves the index (`.json.gz`), and imports that file in the CRM. Parsing happens in
-a Web Worker; the database receives JSON batches through RPCs (CONTRACT 6). No secret is involved: the owner is
+The source is the official RPWDL ZIPs (JSON), which the owner downloads monthly and picks in the CRM. A Web Worker turns
+them into an index in the offline tool's format (`rpwdl-lead-index`, version 2: v1 record + `wpis` + compact detail `d`;
+tool SPEC §6 and V2.6); an index file saved by the tool is accepted as well. Parsing happens in the worker; the database receives JSON batches through RPCs (CONTRACT 6). No secret is involved: the owner is
 signed in, the publishable key is public.
 
 ### 5.2 Identity

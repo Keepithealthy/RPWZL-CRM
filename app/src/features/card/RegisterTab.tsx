@@ -100,7 +100,7 @@ export function RegisterTab({ card }: { card: LeadCard }) {
       </section>
 
       {!rec || !d ? (
-        <p className="muted">{rec ? 'Szczegóły tego rekordu są uszkodzone lub niedostępne.' : 'Brak szczegółów w bazie. Zaimportuj indeks w wersji 2.'}</p>
+        <p className="muted">{rec ? 'Szczegóły tego rekordu są uszkodzone lub niedostępne.' : 'Brak szczegółów w bazie. Wczytaj pliki z rejestru jeszcze raz (menu Import).'}</p>
       ) : isP ? <PodmiotStructure card={card} d={d} labelOf={dict.label} /> : <PraktykaPerson card={card} d={d} />}
 
       <p className="hint">Jak znaleźć w rejestrze RPWDL: wyszukaj po numerze księgi {card.ks}{row.nip ? ` albo po NIP ${row.nip}` : ''}.</p>

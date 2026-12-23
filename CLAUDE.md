@@ -19,7 +19,7 @@ directory ownership), `app/src/lib/contract.ts` (typed contract; change it only 
   `tests/*.sql` (pgTAP), `seed.sql` (synthetic only).
 - `app/api/keepalive.ts` — private Vercel function run by the `keepalive` schedule in `app/vercel.json`; keeps the Free
   Supabase project from pausing.
-- `tools/rpwdl-leadfilter/` — sources of the offline HTML tool that produces the index file; see its README.
+- `tools/rpwdl-leadfilter/` — sources of the offline HTML tool; its extraction and `app/src/features/import/register/extract.ts` must stay identical (CONTRACT 6.5a).
 - `docs/` — specs and the owner manual.
 
 ## Commands
