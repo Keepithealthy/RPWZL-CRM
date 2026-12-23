@@ -6,6 +6,8 @@ alter table crm.ai_run
   add column effort    text check (length(effort) <= 10),
   add column rules     text check (length(rules) <= 4000),
   add column repeat_of int;
+-- Every run so far was made with effort 'medium' and the built-in instruction, which are the defaults below, so its answers stay valid.
+update crm.ai_run set effort = 'medium' where effort is null and model is not null;
 
 create or replace function private.ai_config() returns jsonb
 language sql stable set search_path = '' as $$
