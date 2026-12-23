@@ -1,21 +1,23 @@
 import { useMemo } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import type { LeadFilter, LeadRow, ProposalDecision, ProposalStatus, ProposalSummary, ValidationQueue } from '../../lib/contract';
+import type { AiVerdict, LeadFilter, LeadRow, ProposalDecision, ProposalStatus, ProposalSummary, ValidationQueue } from '../../lib/contract';
 import { rpc } from '../../lib/api';
 import { useRefOrNull } from '../../lib/queries';
 import type { ProposalGroup } from './grouping';
 
 export type QueueName = Exclude<ValidationQueue, 'records'>;
 export const QUEUE_PAGE = 50;
+/** Filter on Claude's answers; '' = all, 'applied' = decided by Claude (any status). */
+export type AiFilter = '' | AiVerdict | 'none' | 'applied';
 
 export function useValSummary(filter: LeadFilter | null) {
   return useQuery({ queryKey: ['val', 'summary', filter], queryFn: () => rpc('val_summary', { p_filter: filter }), placeholderData: keepPreviousData });
 }
 
-export function useValQueue(queue: QueueName, status: ProposalStatus, filter: LeadFilter | null, page: number) {
+export function useValQueue(queue: QueueName, status: ProposalStatus, filter: LeadFilter | null, page: number, ai: AiFilter = '') {
   return useQuery({
-    queryKey: ['val', 'queue', queue, status, filter, page],
-    queryFn: () => rpc('val_queue', { p_queue: queue, p_status: status, p_filter: filter, p_offset: page * QUEUE_PAGE, p_limit: QUEUE_PAGE }),
+    queryKey: ['val', 'queue', queue, status, filter, page, ai],
+    queryFn: () => rpc('val_queue', { p_queue: queue, p_status: ai === 'applied' ? null : status, p_filter: filter, p_offset: page * QUEUE_PAGE, p_limit: QUEUE_PAGE, p_ai: ai || null }),
     placeholderData: keepPreviousData,
   });
 }

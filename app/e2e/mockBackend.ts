@@ -27,7 +27,7 @@ function card(id: number) {
   return {
     row: r, regKey: `0|Organ|${id}|1`, ks: `00000000000${id}`, org: 'Organ Testowy', kod: '00-001', facets: { 'p.status': ['aktywny'] },
     rec: { emails: [r.email], phones: [], ulica: 'ul. Próbna 1', rodzaje: ['Ambulatoryjne świadczenia zdrowotne'], dz: [], fn: [], d: { ks: `00000000000${id}`, sie: 'ul. Próbna 1, 00-001 Testowo', z: [{ n: 'Zakład Testowy', k: [{ n: 'Poradnia Testowa', s: '0001' }], j: [] }] } },
-    lead: null, contacts: [], account: [], network: null, proposals: [], lists: [], phoneOwners: {}, firstRun: { id: 1, reportDate: '2026-11-14' }, lastChange: null,
+    lead: null, contacts: [], account: [], network: null, proposals: [], partners: [], lists: [], phoneOwners: {}, firstRun: { id: 1, reportDate: '2026-11-14' }, lastChange: null,
   };
 }
 

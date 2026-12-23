@@ -123,7 +123,8 @@ multi-valued fields match if any value is selected, faceted counts honour every 
 **CRM filters**: "Status" (pipeline), "Opiekun" (incl. "bez opiekuna"), "Tagi" (dowolny / wszystkie), "Status
 walidacji", "Następny krok" (zaległy / dziś / 7 dni / brak / ustawiony), "Nie kontaktować" (pokaż wszystkie /
 ukryj / tylko oznaczone), "Ostatni kontakt" (nigdy / do 7 dni / do 30 dni / do 90 dni / ponad 90 dni), "Lista",
-"Sieć" (w sieci / bez sieci / konkretna), "Ma otwartą propozycję walidacji".
+"Sieć" (w sieci / bez sieci / konkretna), "Ma otwartą propozycję walidacji". Among the contact filters, "brak kontaktu lub
+telefon nie do wybrania" (`qflagsAny` = `QFLAG_CONTACT_MASK`) lists the entries nobody can reach.
 
 Every multi-select: search box, "Zaznacz wszystko / Wyczyść / Odwróć", selected-count badge, per-option counts
 (loaded when the panel is opened, `leads_facets`), "Wyczyść wszystkie filtry" at the top of the panel.
@@ -229,18 +230,40 @@ Three queues (tabs with counters):
    type, NIP, address, contacts, status). Buttons: "To ten sam podmiot" (accept: keep/merge into one account),
    "To różne podmioty" (reject; for `account_check` the minority entries are detached; the card lists them from the
    database's `detachIds`, and says so when nothing would be detached), "Później".
-2. **"Sieci i duplikaty"** — proposals `email`, `domain`, `www`, `phone`, `partner`, grouped when their member sets
+2. **"Sieci i duplikaty"** — proposals `email`, `domain`, `www`, `phone`, grouped when their member sets
    are identical (one card listing all reasons, combined confidence 6.6). Buttons: "Potwierdź sieć" (choose an
    existing network or create one, default name = name of the largest member; the user can untick members), "To nie
    jest sieć", "Później". New members of an already decided proposal are highlighted ("Nowe od ostatniej decyzji: 2").
 3. **"Rekordy do sprawdzenia"** — leads with effective validation "Do sprawdzenia" (`leads_search` with
    `validation: [1]`), sorted by the selected view; each row lists its problems (from `qflags`: "NIP z błędną sumą
-   kontrolną", "brak działającego kontaktu", "możliwa literówka w e-mailu", …) and opens the card on the
+   kontrolną", "możliwa literówka w e-mailu", …) and opens the card on the
    "Kontakt" tab with the checklist.
 
 A decision is stored with who and when, written to the members' timelines, and respected by future imports
 (section 6.8). Filters "Otwarte / Zdecydowane / Nieaktualne". Help text explains confidence in one sentence:
 "Pewność to szacunek maszyny (0–100). Powyżej 80 zwykle wystarczy szybki rzut oka."
+
+`partner` relations are not in the queue: the card's "Powiązane" tab lists them as "Wspólnicy i powiązane praktyki".
+
+### 4.7a "Sprawdź z Claude"
+
+Panel at the top of "Walidacja". Claude assesses the open cards of the first two queues and the records with data errors: a
+verdict (accept / reject / unsure), a confidence 0–100 and one Polish sentence; for networks a name, for misspelt e-mails the
+corrected address. It sees the entries' names, types, NIPs, licence numbers, partners, addresses and contacts, nothing the team
+has written. The owner starts it and pays per use with their own Claude Console key.
+
+1. **Trial**: "Zrób próbę na 200 pozycjach", a random mix of the three queues. Nothing is approved.
+2. The team decides on some of the assessed items as usual. The panel's table shows, per confidence level, how many
+   answers wait and how often the team agreed with Claude.
+3. The owner picks "Zatwierdzaj automatycznie: oceny z pewnością od N" (default: nothing). Waiting answers at or above N
+   are approved after a confirmation, later ones as they arrive. "Unsure" is never approved.
+4. "Oceń pozostałe N" sends the rest; the cost is estimated from the tokens used so far.
+
+A decision made this way is signed "Claude (pewność N): …" in the note and on the timeline, listed under "Ocena Claude:
+Zdecydowane przez Claude", and has "Cofnij decyzję Claude", which restores accounts, networks, statuses and contacts (refused
+when somebody changed them since). An undone answer is never approved again. What the rules refuse (a person merge that needs
+an account split first, accounts in several networks) stays with the team, with the reason. An answer is dropped when the
+proposal's members or the entry's data change; the item can then be assessed again.
 
 ### 4.8 "Szablony"
 
@@ -454,7 +477,9 @@ front desk −15 or office −10; generic −5; shared by 2–5 accounts −10, 
 ≥ 75 "dobry", 45–74 "średni", < 45 "słaby". `qEmail` = best score among the entry's valid e-mails (podmioty);
 practices null. Real data: 21 237 of 40 759 podmiot e-mails are on free domains.
 
-**Phone.** `parsePhone` / classes exactly as the offline tool V2.1.2 (national numbering plan, Dz.U. 2024 poz. 1862):
+**Phone.** A 7-digit local number gets its area code from the first three digits of the postcode (`localNumber`, a table measured
+on the register; 98 % right on 121 numbers whose full form is known; about 97 % of the 4 651 such numbers are covered). The card
+says so next to the number. Completed numbers never create `phone` proposals. Otherwise `parsePhone` / classes exactly as the offline tool V2.1.2 (national numbering plan, Dz.U. 2024 poz. 1862):
 `kom`, `stac`, `inny`, `zly`. Score `phoneQuality(n, owners, stale)`: kom 100, stac 85, inny 60; owners 2 → −10,
 3–4 → −20, 5–9 → −35 ("prawdopodobnie centrala"), ≥ 10 → −50 ("centrala"); stale −10. A raw phone string that yields
 no number scores 0 ("nie do wybrania"). `qPhone` = score of `telNorm` (null without number). `owners` = `telShared`
@@ -481,7 +506,9 @@ primary e-mail; `PHONE_UNPARSEABLE` (tel present, no number), `PHONE_SHARED` (2�
 (≥ 10); `WWW_INVALID` (also an e-mail or a street address typed into the field), `WWW_SOCIAL` (social profiles, portals and
 hosts whose identity is in the path: sites.google.com, osoz.pl, linktr.ee …); `EMAIL_FROM_WWW` (a practice's e-mail taken
 from the WWW field: it becomes the practice's e-mail for "ma e-mail" and the exports); `STALE`; `REG_DUPLICATE`; `GROUP_NIP_IS_PARTNER`; `INACTIVE` (status not
-`aktywny` / `active`); `ACCOUNT_CHECK`; `MOBILE_SHARED` (6.4, not a problem bit). `QFLAG_PROBLEM_MASK` (contract.ts) decides the derived status.
+`aktywny` / `active`); `ACCOUNT_CHECK`; `MOBILE_SHARED` (6.4, not a problem bit). `QFLAG_PROBLEM_MASK` (contract.ts) decides the derived status:
+the NIP errors, `EMAIL_INVALID` and `EMAIL_TYPO`. Missing or unreadable contacts are a filter (4.2), duplicates and account checks
+are proposals.
 
 ### 6.6 Network and duplicate proposals
 
@@ -502,14 +529,14 @@ Proposals with identical member sets share `groupKey` (SHA-256 of the sorted key
 with combined confidence `min(99, max + 5 × (count − 1))`. Hidden below `val.minConfidence` (50). Real-data scale:
 1 127 e-mails shared by 2–24 accounts, 896 shared company domains before the generic rule, 431 shared WWW hosts,
 1 593 s.c. partner NIPs matching another register NIP, 602 group practices with a partner who has an individual
-practice. `partner` proposals are correct relations, not data problems: they stay reviewable in the network queue but are
-not counted by `crm.v_open_member`, so they do not make an entry "Do sprawdzenia" (VAL-R2-2).
+practice. `partner` proposals are correct relations, not data problems: they are shown on the record
+card and are neither queued nor counted (4.7).
 
 ### 6.7 Validation status and checklist
 
 Statuses: "Niezweryfikowany" (0), "Do sprawdzenia" (1), "Zweryfikowany" (2), "Odrzucony" (3).
-- No human decision yet → **derived**: 1 if `qflags & QFLAG_PROBLEM_MASK` or the account is a member of an open
-  proposal, else 0. Shown in italics with the reason list.
+- No human decision yet → **derived**: 1 if `qflags & QFLAG_PROBLEM_MASK`, else 0. Membership in an open
+  proposal no longer counts: the proposal itself is in the queue. Shown in italics with the reason list.
 - Once a human sets a status it is stored on the lead and never changed by the system (set "Przywróć automatyczny"
   to go back to derived).
 - "Lista kontrolna po rozmowie" (`ValidationChecklist`): "Podmiot istnieje i działa pod tym adresem", "Profil
@@ -651,7 +678,8 @@ Because the Free plan has no backups: one file `crm-kopia-<YYYY-MM-DD>.json.gz` 
 browser from `backup_export` pages, containing all CRM-entered data — team members and roles, statuses, tags,
 settings, generic domains, templates, lists and members, saved views, leads (status, owner, tags, short name, dnc,
 validation, checklist, next step), contacts, activities, tasks, networks, proposals with decisions, account
-decisions — with entries referenced by register key (not internal ids). It does not contain register data (that is
+decisions — with entries referenced by register key (not internal ids). Claude's answers (4.7a) are not in it: they can be made
+again; the decisions they led to are. It does not contain register data (that is
 re-importable from the index file). "Przywróć z kopii…" (owner): first import the register into an empty project,
 then upload the backup; the app restores table by table (CONTRACT 7) and reports inserted / skipped / unresolved.
 The settings screen reminds the owner monthly. The file contains personal data: the dialog says "Przechowuj plik

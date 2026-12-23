@@ -7,7 +7,7 @@ describe('contract constants', () => {
       expect(new Set(flags).size).toBe(flags.length);
       for (const f of flags) expect(f & (f - 1)).toBe(0);
     }
-    expect(QFLAG_PROBLEM_MASK & QFLAG.EMAIL_FREE).toBe(0);
+    expect(QFLAG_PROBLEM_MASK).toBe(110); // = private.qflag_problem_mask() (supabase/tests/07_ai_assessment.sql)
   });
   it('has Polish text for every error code', () => {
     for (const code of Object.values(ERR)) expect(ERROR_TEXT_PL[code]).toBeTruthy();

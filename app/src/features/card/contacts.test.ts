@@ -60,3 +60,12 @@ describe('defaultSmsRecipient (RD2-4)', () => {
     expect(defaultSmsRecipient(collectPhones(landline), null)?.raw).toBe('22 000 00 05');
   });
 });
+
+describe('local numbers', () => {
+  it('adds the area code of the postcode and says so', () => {
+    const [p] = collectPhones(leadCard({ kod: '00-950', row: leadRow({ tel: '765 43 21' }), rec: { phones: [], d: null } }));
+    expect(p).toMatchObject({ raw: '227654321', nine: '227654321', completedFrom: '765 43 21' });
+    const [q] = collectPhones(leadCard({ kod: null, row: leadRow({ tel: '765 43 21' }), rec: { phones: [], d: null } }));
+    expect(q).toMatchObject({ raw: '765 43 21', completedFrom: null });
+  });
+});

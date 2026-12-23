@@ -1,4 +1,4 @@
-import type { FacetKey, LeadFilter, RefData } from './contract';
+import { QFLAG_CONTACT_MASK, type FacetKey, type LeadFilter, type RefData } from './contract';
 
 export const FACET_TITLE: Record<FacetKey, string> = {
   'p.status': 'Status podmiotu', 'p.rodzaje': 'Rodzaj działalności leczniczej', 'p.grp': 'Grupa specjalności komórek',
@@ -39,6 +39,7 @@ export function describeFilter(f: LeadFilter, ref: Pick<RefData, 'statuses' | 'm
   if (f.stanOd) out.push(`Zmiana wpisu od ${f.stanOd}`);
   if (f.spec1Min) out.push(`Poradnie spec. ≥ ${f.spec1Min}`);
   if (f.nkMin) out.push(`Komórki ≥ ${f.nkMin}`);
+  if (f.qflagsAny) out.push(f.qflagsAny === QFLAG_CONTACT_MASK ? 'Brak kontaktu lub telefon nie do wybrania' : 'Wybrane problemy z danymi');
   if (f.nipStatus?.length) out.push('Problem z NIP');
   if (f.accountPrimaryOnly) out.push('Tylko główny wpis konta');
   if (f.inRegister && f.inRegister !== 'yes') out.push(f.inRegister === 'no' ? 'Tylko zniknięte z rejestru' : 'Także zniknięte z rejestru');

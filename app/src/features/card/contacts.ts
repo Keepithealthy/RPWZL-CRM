@@ -1,6 +1,6 @@
 import type { LeadCard, LeadContact } from '../../lib/contract';
 import { isMobileNine, nationalNumber } from '../../lib/links';
-import { MOBILE_SHARED_OWNERS } from '../validation/rules';
+import { MOBILE_SHARED_OWNERS, localNumber } from '../validation/rules';
 
 export interface PhoneItem {
   raw: string;
@@ -12,6 +12,8 @@ export interface PhoneItem {
   contactId: number | null;
   sharedWith: number;
   note: string | null;
+  /** the local number as the register gives it, when `raw` had its area code added by postcode */
+  completedFrom: string | null;
 }
 export interface EmailItem { value: string; primary: boolean; invalid: boolean; source: 'crm' | 'register'; contactId: number | null }
 
@@ -28,8 +30,10 @@ function override(card: LeadCard, kind: LeadContact['kind'], value: string): Lea
 export function collectPhones(card: LeadCard): PhoneItem[] {
   const seen = new Set<string>();
   const items: PhoneItem[] = [];
-  const add = (raw: string | null | undefined, source: 'crm' | 'register', crm?: LeadContact) => {
-    if (!raw || !raw.trim()) return;
+  const add = (value: string | null | undefined, source: 'crm' | 'register', crm?: LeadContact) => {
+    if (!value || !value.trim()) return;
+    const completed = source === 'register' ? localNumber(value, card.kod) : null;
+    const raw = completed ?? value;
     const key = norm(raw);
     if (seen.has(key)) return;
     seen.add(key);
@@ -39,6 +43,7 @@ export function collectPhones(card: LeadCard): PhoneItem[] {
       raw: raw.trim(), nine, mobile: isMobileNine(nine) || (nine !== null && nine === card.row.mobile),
       primary: Boolean(ov?.isPrimary), invalid: ov?.status === 'invalid', source, contactId: ov?.id ?? null,
       sharedWith: nine ? (card.phoneOwners[nine] ?? 0) : 0, note: ov?.note ?? null,
+      completedFrom: completed ? value.trim() : null,
     });
   };
   for (const c of card.contacts) if (c.kind === 'phone' && c.source === 'crm') add(c.value, 'crm', c);

@@ -52,7 +52,8 @@ select bag_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.o
     ('import_begin'),('import_state'),('import_labels'),('import_entries'),('import_derived'),('import_gone'),('import_proposals'),
     ('import_finish'),('import_abort'),('import_runs'),('import_changes'),('import_crm_work'),('export_begin'),('export_page'),
     ('backup_export'),('backup_restore'),('members_list'),('member_upsert'),('settings_get'),('setting_set'),('status_upsert'),
-    ('status_delete'),('tag_upsert'),('tag_delete'),('generic_domain_upsert'),('db_usage')$$,
+    ('status_delete'),('tag_upsert'),('tag_delete'),('generic_domain_upsert'),('db_usage'),
+    ('ai_claim'),('ai_started'),('ai_save'),('ai_apply'),('ai_undo'),('ai_threshold_set'),('ai_for_entries'),('ai_status')$$,
   'the api schema holds exactly the contract RPCs (plus import_crm_work)');
 
 -- anon ----------------------------------------------------------------------------------------------------------------

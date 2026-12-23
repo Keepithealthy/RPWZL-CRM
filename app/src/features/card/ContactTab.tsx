@@ -108,6 +108,7 @@ export function ContactTab({ card, onCall, onCompose }: Props) {
               {p.source === 'crm' ? <Badge>dodany w CRM</Badge> : null}
               {p.invalid ? <Badge tone="red">błędny</Badge> : null}
               {!p.nine ? <span className="muted"> Numer może być niepełny</span> : null}
+              {p.completedFrom ? <span className="muted"> kierunkowy dopisany według kodu pocztowego (w rejestrze: {p.completedFrom})</span> : null}
               {phoneAct(p)}
             </li>
           ))}

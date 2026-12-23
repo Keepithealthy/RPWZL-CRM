@@ -62,6 +62,18 @@ export function RelatedTab({ card }: { card: LeadCard }) {
         ) : <p className="muted">To konto nie należy do żadnej sieci. Sieci tworzysz w ekranie Walidacja, potwierdzając propozycję.</p>}
       </section>
 
+      {card.partners.length > 0 ? (
+        <section>
+          <h3>Wspólnicy i powiązane praktyki</h3>
+          <p className="hint">Według rejestru te wpisy łączy wspólnik: jego własna praktyka albo spółka, do której należy. To osobne konta, niczego nie trzeba potwierdzać.</p>
+          <ul>
+            {card.partners.map((r) => (
+              <li key={r.id}><Link to={`/lead/${r.id}`}>{r.name ?? '(bez nazwy)'}</Link> · {ENTITY_TYPE_PL[r.entityType]}{r.miasto ? ` · ${r.miasto}` : ''}{r.inRegister ? '' : ' · zniknął z rejestru'}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <section>
         <h3>Propozycje walidacji</h3>
         {card.proposals.length === 0 ? <p className="muted">Brak propozycji dotyczących tego konta.</p> : (

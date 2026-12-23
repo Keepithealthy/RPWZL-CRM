@@ -8,13 +8,18 @@ import { useUi } from '../../components/ui';
 import { NetworkDialog, type NetworkChoice } from './NetworkDialog';
 import { ProposalCard } from './ProposalCard';
 import { RecordsQueue } from './RecordsQueue';
+import { ClaudePanel } from './ClaudePanel';
+import { useUndoClaude } from './claude';
 import { groupProposals, type ProposalGroup } from './grouping';
 import {
-  QUEUE_PAGE, proposalDetailQuery, useDecideGroup, useSegments, useValQueue, useValSummary, type QueueName,
+  QUEUE_PAGE, proposalDetailQuery, useDecideGroup, useSegments, useValQueue, useValSummary, type AiFilter, type QueueName,
 } from './hooks';
 import './validation.css';
 
 type Tab = 'accounts' | 'networks' | 'records';
+const AI_OPTIONS: Array<[AiFilter, string]> = [
+  ['', 'Wszystkie'], ['accept', 'Claude: tak'], ['reject', 'Claude: nie'], ['unsure', 'Claude: niepewne'], ['none', 'Bez oceny Claude'], ['applied', 'Zdecydowane przez Claude'],
+];
 const TAB_LABEL: Record<Tab, string> = { accounts: 'Konta', networks: 'Sieci i duplikaty', records: 'Rekordy do sprawdzenia' };
 const STATUS_OPTIONS: Array<[ProposalStatus, string]> = [
   [PROPOSAL_STATUS.OPEN, 'Otwarte'], [PROPOSAL_STATUS.ACCEPTED, 'Potwierdzone'], [PROPOSAL_STATUS.REJECTED, 'Odrzucone'], [PROPOSAL_STATUS.STALE, 'Nieaktualne'],
@@ -33,17 +38,19 @@ export default function ValidationScreen() {
   const [tab, setTab] = useState<Tab>('accounts');
   const [segmentId, setSegmentId] = useState<number | ''>('');
   const [status, setStatus] = useState<ProposalStatus>(PROPOSAL_STATUS.OPEN);
+  const [ai, setAi] = useState<AiFilter>('');
   const [page, setPage] = useState(0);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const [networkFor, setNetworkFor] = useState<ProposalGroup | null>(null);
   const decide = useDecideGroup();
+  const undoClaude = useUndoClaude();
   const refs = useRef(new Map<string, HTMLElement>());
 
   const segment: LeadFilter | null = useMemo(() => segments.find((s) => s.id === segmentId)?.filter ?? null, [segments, segmentId]);
   const summary = useValSummary(segment);
   const queue: QueueName = tab === 'networks' ? 'networks' : 'accounts';
-  const q = useValQueue(queue, status, segment, page);
+  const q = useValQueue(queue, status, segment, page, ai);
   const groups = useMemo(() => {
     const g = groupProposals(q.data ?? [], queue === 'networks');
     // postponed cards sink to the end of the open list, keeping their order
@@ -52,7 +59,7 @@ export default function ValidationScreen() {
 
   const resetView = useCallback(() => { setPage(0); setActiveKey(null); }, []);
   const active = groups.find((g) => g.key === activeKey) ?? groups[0] ?? null;
-  const open = status === PROPOSAL_STATUS.OPEN;
+  const open = status === PROPOSAL_STATUS.OPEN && ai !== 'applied';
 
   const apply = useCallback(async (group: ProposalGroup, action: Parameters<typeof decide.mutateAsync>[0]['action'], okText: string) => {
     try {
@@ -119,6 +126,7 @@ export default function ValidationScreen() {
         title="Walidacja"
         help="Tu potwierdzasz, kto jest kim: które wpisy to ten sam podmiot, które należą do jednej sieci i które dane są błędne."
       />
+      <ClaudePanel />
       <div className="val-toolbar">
         <label className="field">
           <span className="field-label">Pokaż tylko propozycje dla widoku</span>
@@ -127,7 +135,7 @@ export default function ValidationScreen() {
             {segments.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         </label>
-        {tab !== 'records' ? (
+        {tab !== 'records' && ai !== 'applied' ? (
           <label className="field">
             <span className="field-label">Pokaż</span>
             <select value={status} onChange={(e) => { setStatus(Number(e.target.value) as ProposalStatus); resetView(); }}>
@@ -135,19 +143,25 @@ export default function ValidationScreen() {
             </select>
           </label>
         ) : null}
+        <label className="field">
+          <span className="field-label">Ocena Claude</span>
+          <select value={ai} onChange={(e) => { setAi(e.target.value as AiFilter); resetView(); }}>
+            {AI_OPTIONS.filter(([v]) => tab !== 'records' || v === '' || v === 'applied').map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </label>
       </div>
 
       <div role="tablist" className="tabs" aria-label="Kolejki walidacji">
         {(['accounts', 'networks', 'records'] as Tab[]).map((t) => (
           <button key={t} type="button" role="tab" id={`val-tab-${t}`} aria-selected={tab === t} aria-controls="val-panel" className={tab === t ? 'on' : undefined}
-            onClick={() => { setTab(t); resetView(); }}>
+            onClick={() => { setTab(t); if (t === 'records' && ai !== 'applied') setAi(''); resetView(); }}>
             {TAB_LABEL[t]}{tabCount(t) !== null ? ` (${fmtNum(tabCount(t))})` : ''}
           </button>
         ))}
       </div>
 
       <div id="val-panel" role="tabpanel" aria-labelledby={`val-tab-${tab}`}>
-        {tab === 'records' ? <RecordsQueue segment={segment} /> : (
+        {tab === 'records' ? <RecordsQueue key={ai} segment={segment} appliedByClaude={ai === 'applied'} /> : (
           <>
             <p className="hint val-help">Pewność to szacunek maszyny (0–100). Powyżej 80 zwykle wystarczy szybki rzut oka.</p>
             {open ? (
@@ -169,7 +183,8 @@ export default function ValidationScreen() {
                     queue={queue}
                     active={active?.key === g.key}
                     skipped={skipped.has(g.key)}
-                    busy={decide.isPending}
+                    busy={decide.isPending || undoClaude.isPending}
+                    onUndoClaude={(id) => undoClaude.mutate(id)}
                     onActivate={() => setActiveKey(g.key)}
                     onAccept={() => void onAccept(g)}
                     onReject={() => void onReject(g)}
@@ -197,5 +212,5 @@ export default function ValidationScreen() {
 function NetworkFromCache({ group, busy, onClose, onConfirm }: { group: ProposalGroup; busy: boolean; onClose: () => void; onConfirm: (c: NetworkChoice) => void }) {
   const detail = useQuery({ ...proposalDetailQuery(group.proposals[0]!.id), staleTime: 30_000 });
   if (!detail.data) return null;
-  return <NetworkDialog entries={detail.data.entries} memberKeys={group.members} busy={busy} onClose={onClose} onConfirm={onConfirm} />;
+  return <NetworkDialog entries={detail.data.entries} memberKeys={group.members} suggestedName={group.proposals.find((p) => p.ai?.networkName)?.ai?.networkName} busy={busy} onClose={onClose} onConfirm={onConfirm} />;
 }

@@ -124,7 +124,25 @@ dla firmy potrzebny jest plan Pro albo inny hosting. W ustawieniach hostingu trz
 publiczne: `VITE_SUPABASE_URL` i `VITE_SUPABASE_PUBLISHABLE_KEY` (panel Supabase → *Project Settings* → *API*).
 Po ustaleniu adresu strony wpisz go w Supabase jako *Site URL* (punkt 1.4).
 
-## 9. Opcja na przyszłość: sprawdzanie NIP w „Białej liście” MF
+## 9. Sprawdzanie walidacji z Claude
+
+**Jednorazowo: klucz.** Bez niego przycisk pokaże komunikat „Brakuje klucza Claude”.
+
+1. Wejdź na platform.claude.com i załóż konto (to osobne konto od claude.ai).
+2. W ustawieniach płatności doładuj np. 25 USD i ustaw miesięczny limit wydatków.
+3. W sekcji *API Keys* utwórz klucz i skopiuj go. Nie wysyłaj go nikomu, także na czacie.
+4. W Vercel otwórz projekt *rpwzl-crm* → *Settings* → *Environment Variables* i dodaj zmienną `RPWZL_CRM_CLAUDE_API_KEY`: wklej klucz,
+   zaznacz *Production* i *Sensitive*, zapisz. Zmienna zacznie działać po następnym wdrożeniu aplikacji.
+
+**Praca.** Na ekranie *Walidacja* kliknij „Zrób próbę na 200 pozycjach”. Wyniki przychodzą zwykle w ciągu godziny; w tym czasie
+możesz zamknąć stronę. Próba niczego nie zatwierdza. Przejrzyj kilkadziesiąt ocenionych pozycji i zdecyduj o nich
+samodzielnie: tabela „Co Claude może zatwierdzać sam” pokaże, jak często się zgadzacie. Potem wybierz próg pewności i kliknij
+„Oceń pozostałe”. Decyzje Claude znajdziesz po wybraniu „Ocena Claude: Zdecydowane przez Claude”; każdą można cofnąć.
+
+Claude dostaje dane z rejestru (nazwy, adresy, NIP-y, kontakty), nie dostaje waszych notatek ani statusów. Anthropic
+przechowuje je do 30 dni. Koszt widać w panelu.
+
+## 10. Opcja na przyszłość: sprawdzanie NIP w „Białej liście” MF
 
 Nie jest wbudowane. Rządowe API pozwala sprawdzić, czy NIP jest czynnym podatnikiem VAT i jaka jest oficjalna
 nazwa, ale ma dzienny limit (wg źródeł nieoficjalnych ok. 3 000 NIP-ów dziennie), więc nadaje się do sprawdzania

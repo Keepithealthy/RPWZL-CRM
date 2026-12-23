@@ -8,12 +8,12 @@ import { useNetworks } from './hooks';
 export interface NetworkChoice { networkId?: number; newNetworkName?: string; memberKeys: string[] }
 
 /** "Potwierdź sieć": choose an existing network or create one (default name = largest member), untick members. */
-export function NetworkDialog({ entries, memberKeys, onConfirm, onClose, busy }: {
-  entries: readonly LeadRow[]; memberKeys: readonly string[]; onConfirm: (c: NetworkChoice) => void; onClose: () => void; busy?: boolean;
+export function NetworkDialog({ entries, memberKeys, suggestedName, onConfirm, onClose, busy }: {
+  entries: readonly LeadRow[]; memberKeys: readonly string[]; suggestedName?: string | null; onConfirm: (c: NetworkChoice) => void; onClose: () => void; busy?: boolean;
 }) {
   const networks = useNetworks();
   const [mode, setMode] = useState<'new' | 'existing'>('new');
-  const [name, setName] = useState(() => defaultNetworkName(entries, memberKeys));
+  const [name, setName] = useState(() => suggestedName || defaultNetworkName(entries, memberKeys));
   const [existing, setExisting] = useState<number | ''>('');
   const [ticked, setTicked] = useState<Set<string>>(() => new Set(memberKeys));
   const groups = useMemo(() => entriesByAccount(entries, memberKeys), [entries, memberKeys]);
