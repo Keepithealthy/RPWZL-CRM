@@ -76,6 +76,27 @@ test.describe.serial('Import', () => {
     await expect(page.getByText('Baza jest już zgodna z tymi danymi')).toBeVisible({ timeout: 60_000 });
   });
 
+  test('a prepared import waits while the owner visits Walidacja, and goes on being written on other screens', async ({ page }) => {
+    await signIn(page);
+    await page.getByRole('link', { name: 'Import', exact: true }).click();
+    const { p, r } = standardDataset();
+    await pick(page, await indexFile('rpwdl-index-wait.json.gz', { version: 2, p: p.slice(0, -1), r, today: '2026-11-15' }));
+    await expect(page.getByRole('heading', { name: 'Co się zmieni' })).toBeVisible({ timeout: 60_000 });
+    await page.getByRole('link', { name: 'Walidacja' }).click(); // only the menu links there now
+    await expect(page.getByText(/Import czeka na Twoje zatwierdzenie/)).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'Co się zmieni' })).toBeVisible();
+
+    await page.route('**/rpc/import_begin', async (route) => { await new Promise((f) => setTimeout(f, 1500)); await route.continue(); });
+    await confirmPreview(page);
+    await page.getByRole('link', { name: 'Leady' }).click();
+    await expect(page.getByText(/Import się zapisuje/)).toBeVisible();
+    await expect(page.getByText('Import zakończony')).toBeVisible({ timeout: 60_000 });
+    await page.getByRole('link', { name: 'Import', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Import zakończony' })).toBeVisible();
+    await expect(page.getByText(/nie został dokończony/)).toHaveCount(0);
+  });
+
   test('ZIPs downloaded from the register import directly and leave the other registers alone', async ({ page }) => {
     await signIn(page);
     await page.goto('/import');

@@ -1,7 +1,7 @@
 import { Blob as NodeBlob } from 'node:buffer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WorkerRequest, WorkerResponse } from './import.protocol';
-import { WorkerBackend } from '../features/import/backend';
+import { MSG_WORKER_LOAD, WorkerBackend } from '../features/import/backend';
 import { MSG_V1 } from '../features/import/parse';
 import { buildIndex, standardDataset } from '../features/import/fixtures';
 
@@ -58,5 +58,20 @@ describe('import worker protocol', () => {
   it('plan before scan is an error, not a hang', async () => {
     const backend = new WorkerBackend(await fakeWorker());
     await expect(backend.plan()).rejects.toThrow(/scan first/);
+  });
+
+  it('fails instead of waiting for ever when the worker did not load (tab open since before a new deployment)', async () => {
+    const worker = { onmessage: null, onerror: null as ((ev: { message?: string }) => void) | null, postMessage() {}, terminate() {} };
+    const backend = new WorkerBackend(worker as unknown as Worker);
+    worker.onerror?.({}); // arrives while val_decisions is still on its way, before the first call
+    await expect(backend.init(null)).rejects.toMatchObject({ messagePl: MSG_WORKER_LOAD });
+  });
+
+  it('a crash after the worker has answered is not reported as an old tab', async () => {
+    const worker = await fakeWorker() as unknown as { onerror: ((ev: { message?: string }) => void) | null } & Worker;
+    const backend = new WorkerBackend(worker);
+    await backend.init(null);
+    worker.onerror?.({ message: 'out of memory' } as ErrorEvent);
+    await expect(backend.plan()).rejects.toThrow('out of memory');
   });
 });

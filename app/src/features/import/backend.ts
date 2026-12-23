@@ -43,14 +43,21 @@ export class LocalBackend implements ImportBackend {
 type DistributiveOmit<T, K extends keyof never> = T extends unknown ? Omit<T, K> : never;
 type Pending = { resolve: (v: unknown) => void; reject: (e: unknown) => void; onProgress?: (phase: Phase, done: number, total: number) => void };
 
+/** The worker's file is gone from the server: the tab has been open since before a new version was deployed. */
+export const MSG_WORKER_LOAD = 'Nie udało się uruchomić wczytywania plików — prawdopodobnie jest nowa wersja CRM. Odśwież stronę (Cmd+R lub Ctrl+R) i wybierz pliki jeszcze raz.';
+
 export class WorkerBackend implements ImportBackend {
   private worker: Worker;
   private nextId = 1;
   private pending = new Map<number, Pending>();
+  private answered = false;
+  /** a dead worker never answers, so later calls must fail at once instead of waiting */
+  private failed: Error | null = null;
 
   constructor(worker?: Worker) {
     this.worker = worker ?? new Worker(new URL('../../workers/import.worker.ts', import.meta.url), { type: 'module' });
     this.worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
+      this.answered = true;
       const m = ev.data;
       const p = this.pending.get(m.id);
       if (!p) return;
@@ -60,13 +67,15 @@ export class WorkerBackend implements ImportBackend {
       else p.reject(m.error.messagePl ? new ImportError(m.error.messagePl) : new Error(m.error.message));
     };
     this.worker.onerror = (ev) => {
-      const err = new Error(ev.message || 'worker error');
+      const err = this.answered ? new Error(ev.message || 'worker error') : new ImportError(MSG_WORKER_LOAD);
+      this.failed = err;
       for (const p of this.pending.values()) p.reject(err);
       this.pending.clear();
     };
   }
 
   private call<T>(req: DistributiveOmit<WorkerRequest, 'id'>, onProgress?: Pending['onProgress']): Promise<T> {
+    if (this.failed) return Promise.reject(this.failed);
     const id = this.nextId++;
     return new Promise<T>((resolve, reject) => {
       this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject, onProgress });

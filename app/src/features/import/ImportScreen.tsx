@@ -1,31 +1,26 @@
-import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
+import { useCallback, useState, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { PROPOSAL_KIND_PL, SOURCES, SOURCE_LABEL_PL, type ImportCounts, type ImportRun, type LeadRow, type ProposalKind } from '../../lib/contract';
+import { PROPOSAL_KIND_PL, SOURCES, SOURCE_LABEL_PL, type ImportCounts, type LeadRow, type ProposalKind } from '../../lib/contract';
 import { rpc } from '../../lib/api';
 import { fmtDate, fmtDateTime, fmtNum } from '../../lib/format';
 import { memberName, useRefOrNull } from '../../lib/queries';
 import { Badge, Empty, ErrorBox, PageHeader, Spinner } from '../../components/common';
 import { useUi } from '../../components/ui';
-import { createBackend, type ImportBackend } from './backend';
+import { createBackend } from './backend';
 import { ChangesReport } from './ChangesReport';
 import {
   ImportCancelled, analyseFiles, executeImport, recalledRun, rememberRun, type Analysis, type AnalysisProgress, type RunProgress,
 } from './run';
 import { ImportError } from './parse';
 import { importFailure } from './failure';
+import {
+  abortImport, getImportState, importBackend, replaceImportBackend, setImportAbort, setImportState as setScreen, useImportState, type ImportState,
+} from './session';
 import './import.css';
 
-type Screen =
-  | { t: 'choose'; error?: string }
-  | { t: 'analysing'; fileName: string; progress: AnalysisProgress | null }
-  | { t: 'preview'; analysis: Analysis; ticks: Record<string, boolean> }
-  | { t: 'running'; analysis: Analysis; progress: RunProgress | null }
-  | { t: 'done'; analysis: Analysis; run: ImportRun }
-  | { t: 'failed'; message: string; detail: string | null; retry: boolean; analysis: Analysis };
-
 const STEPS = ['Wybierz pliki', 'Sprawdzanie zmian', 'Zatwierdź import'] as const;
-const stepOf = (s: Screen) => (s.t === 'choose' ? 0 : s.t === 'analysing' ? 1 : s.t === 'preview' ? 2 : 3);
+const stepOf = (s: ImportState) => (s.t === 'choose' ? 0 : s.t === 'analysing' ? 1 : s.t === 'preview' ? 2 : 3);
 
 function messageOf(e: unknown): string {
   if (e instanceof ImportError) return e.messagePl;
@@ -48,42 +43,25 @@ const PHASE_LABEL: Record<RunProgress['phase'], string> = {
 export default function ImportScreen() {
   const ui = useUi();
   const qc = useQueryClient();
-  const backendRef = useRef<ImportBackend | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const [screen, setScreen] = useState<Screen>({ t: 'choose' });
+  const screen = useImportState();
   const [changesRun, setChangesRun] = useState<number | null>(null);
   const [dragOver, setDragOver] = useState(false);
-  const [stale, setStale] = useState(() => recalledRun());
-
-  useEffect(() => () => backendRef.current?.dispose(), []);
-
-  // leaving the page during step 3 asks for confirmation (SPEC 4.10)
-  useEffect(() => {
-    if (screen.t !== 'running') return;
-    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
-    window.addEventListener('beforeunload', h);
-    return () => window.removeEventListener('beforeunload', h);
-  }, [screen.t]);
-
-  const disposeBackend = useCallback(() => {
-    backendRef.current?.dispose();
-    backendRef.current = null;
-  }, []);
+  const [stale, setStale] = useState(() => (getImportState().t === 'running' ? null : recalledRun()));
 
   const start = useCallback(async (files: File[]) => {
-    disposeBackend();
     setChangesRun(null);
     setScreen({ t: 'analysing', fileName: files.map((f) => f.name).join(', '), progress: null });
     const backend = createBackend();
-    backendRef.current = backend;
+    replaceImportBackend(backend);
     try {
       const analysis = await analyseFiles(backend, rpc, files, (progress) => setScreen((s) => (s.t === 'analysing' ? { ...s, progress } : s)));
-      setScreen({ t: 'preview', analysis, ticks: {} });
+      if (importBackend() === backend) setScreen({ t: 'preview', analysis, ticks: {} });
     } catch (e) {
-      disposeBackend();
+      if (importBackend() !== backend) return; // cancelled, or other files were picked meanwhile
+      replaceImportBackend(null);
       setScreen({ t: 'choose', error: messageOf(e) });
     }
-  }, [disposeBackend]);
+  }, []);
 
   const onPick = (files: FileList | null) => {
     if (files?.length) void start(Array.from(files));
@@ -95,10 +73,10 @@ export default function ImportScreen() {
   };
 
   const confirmImport = async (analysis: Analysis) => {
-    const backend = backendRef.current;
+    const backend = importBackend();
     if (!backend) return;
     const ctl = new AbortController();
-    abortRef.current = ctl;
+    setImportAbort(ctl);
     setScreen({ t: 'running', analysis, progress: null });
     try {
       const run = await executeImport(backend, rpc, analysis, {
@@ -107,11 +85,13 @@ export default function ImportScreen() {
         onProgress: (progress) => setScreen((s) => (s.t === 'running' ? { ...s, progress } : s)),
       });
       void qc.invalidateQueries();
-      disposeBackend();
+      if (importBackend() !== backend) return;
+      replaceImportBackend(null);
       setScreen({ t: 'done', analysis, run });
       ui.toast('Import zakończony');
     } catch (e) {
-      disposeBackend();
+      if (importBackend() !== backend) return; // signed out
+      replaceImportBackend(null);
       void qc.invalidateQueries({ queryKey: ['import-runs'] });
       setScreen(e instanceof ImportCancelled
         ? { t: 'failed', analysis, detail: null, retry: true,
@@ -122,7 +102,7 @@ export default function ImportScreen() {
 
   const cancelRunning = async () => {
     if (await ui.confirm('Przerwać import? Wysłane już wpisy zostaną w bazie. Możesz dokończyć import później, wybierając te same pliki.', { title: 'Przerwij import', confirmLabel: 'Przerwij', danger: true })) {
-      abortRef.current?.abort();
+      abortImport();
     }
   };
 
@@ -174,9 +154,9 @@ export default function ImportScreen() {
       {screen.t === 'analysing' ? (
         <section className="panel" aria-live="polite">
           <h2>Krok 2. Sprawdzanie zmian</h2>
-          <p>Pliki: <strong>{screen.fileName}</strong>. Nic jeszcze nie zapisuję w bazie. Możesz w tym czasie przeglądać CRM w innej karcie.</p>
+          <p>Pliki: <strong>{screen.fileName}</strong>. Nic jeszcze nie zapisuję w bazie. Możesz w tym czasie korzystać z CRM, ale nie zamykaj tej karty.</p>
           <AnalysisProgressView progress={screen.progress} />
-          <button type="button" className="btn" onClick={() => { disposeBackend(); setScreen({ t: 'choose' }); }}>Anuluj</button>
+          <button type="button" className="btn" onClick={() => { replaceImportBackend(null); setScreen({ t: 'choose' }); }}>Anuluj</button>
         </section>
       ) : null}
 
@@ -185,7 +165,7 @@ export default function ImportScreen() {
           analysis={screen.analysis}
           ticks={screen.ticks}
           onTick={(key, v) => setScreen({ ...screen, ticks: { ...screen.ticks, [key]: v } })}
-          onCancel={() => { disposeBackend(); setScreen({ t: 'choose' }); }}
+          onCancel={() => { replaceImportBackend(null); setScreen({ t: 'choose' }); }}
           onConfirm={() => void confirmImport(screen.analysis)}
         />
       ) : null}
@@ -193,7 +173,7 @@ export default function ImportScreen() {
       {screen.t === 'running' ? (
         <section className="panel" aria-live="polite">
           <h2>Krok 3. Zapisywanie w bazie</h2>
-          <p><strong>Nie zamykaj tej karty</strong> do końca importu.</p>
+          <p><strong>Nie zamykaj tej karty</strong> do końca importu. Możesz w tym czasie przechodzić na inne ekrany CRM.</p>
           <RunProgressView progress={screen.progress} />
           <button type="button" className="btn" onClick={() => void cancelRunning()}>Przerwij import</button>
         </section>
@@ -296,14 +276,15 @@ function Preview({ analysis, ticks, onTick, onCancel, onConfirm }: {
   const { plan, scan, warnings, blockers, crm } = analysis;
   const allTicked = warnings.every((w) => ticks[w.key]);
   const toSend = plan.total.new + plan.total.changed + plan.total.returned;
-  // measured: about 1,900 entries/s against a local database; a hosted Free database is slower, so assume 1,000/s
-  const minutes = Math.max(2, Math.round(toSend / 1000 / 60));
+  // measured on the hosted Free database: about 120 podmioty/s and 330 praktyki/s (a local one takes about 1,900/s)
+  const minutes = Math.max(1, Math.round(toSend / 270 / 60));
   const proposalTotal = Object.values(scan.proposalCounts).reduce((a, b) => a + b, 0);
   const missing = SOURCES.filter((id) => !scan.header.sources.some((s) => s.id === id));
   const nothing = toSend === 0 && plan.total.gone === 0 && plan.total.derivedOnly === 0;
   return (
     <section className="panel" aria-labelledby="imp-prev-h">
       <h2 id="imp-prev-h">Co się zmieni</h2>
+      <div className="alert alert-warn" role="status"><span><strong>Nic jeszcze nie zapisano w bazie.</strong> Sprawdź podsumowanie i kliknij „Zatwierdź import” na dole.</span></div>
       <dl className="imp-kv">
         <dt>Plik</dt><dd>{analysis.fileName}</dd>
         <dt>Data rejestru</dt><dd>{fmtDate(scan.reportDate)}{analysis.lastRun ? <span className="muted"> (poprzedni import: {fmtDate(analysis.lastRun.reportDate)})</span> : <span className="muted"> (to będzie pierwszy import)</span>}</dd>
@@ -337,7 +318,7 @@ function Preview({ analysis, ticks, onTick, onCancel, onConfirm }: {
       ) : null}
 
       <h3>Walidacja („kto jest kim”)</h3>
-      <p>Po tym imporcie czeka {fmtNum(proposalTotal)} propozycji do przejrzenia na ekranie <Link to="/walidacja">Walidacja</Link>
+      <p>Gdy import się zakończy, na ekranie Walidacja znajdziesz propozycje do przejrzenia ({fmtNum(proposalTotal)})
         {proposalTotal > 0 ? <>: {(Object.entries(scan.proposalCounts) as Array<[ProposalKind, number]>).map(([k, n]) => `${PROPOSAL_KIND_PL[k].split(' (')[0]}: ${fmtNum(n)}`).join(' · ')}</> : null}.
         {scan.autoGenericDomains.length > 0 ? <> Uznano za zbyt popularne, by łączyć podmioty: {scan.autoGenericDomains.length} domen e-mail.</> : null}</p>
 
@@ -364,7 +345,7 @@ function Preview({ analysis, ticks, onTick, onCancel, onConfirm }: {
       ) : null}
 
       <h2 style={{ marginTop: 16 }}>Krok 3. Zatwierdź import</h2>
-      {toSend > 5000 ? <p className="hint">To duży import ({fmtNum(toSend)} wpisów), potrwa kilka minut (rzędu {minutes} min). Nie zamykaj karty. Gdyby coś przerwało import, wystarczy wybrać te same pliki jeszcze raz.</p> : null}
+      {toSend > 5000 ? <p className="hint">To duży import ({fmtNum(toSend)} wpisów), potrwa około {minutes} min. Nie zamykaj karty; możesz w tym czasie korzystać z CRM. Gdyby coś przerwało import, wystarczy wybrać te same pliki jeszcze raz.</p> : null}
       <div className="btnrow">
         <button type="button" className="btn btn-primary" disabled={blockers.length > 0 || !allTicked} onClick={onConfirm}>Zatwierdź import</button>
         <button type="button" className="btn" onClick={onCancel}>Anuluj</button>

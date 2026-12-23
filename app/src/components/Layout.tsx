@@ -2,11 +2,14 @@ import { Suspense } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth, useMe } from '../features/auth/AuthProvider';
+import { ImportStatus } from '../features/import/ImportStatus';
+import { getImportState } from '../features/import/session';
 import { rpc } from '../lib/api';
 import { useRefData } from '../lib/queries';
 import { daysSince, fmtDate, fmtNum } from '../lib/format';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Spinner } from './common';
+import { useUi } from './ui';
 
 const NAV: Array<{ to: string; label: string; owner?: boolean; badge?: 'today' }> = [
   { to: '/dzis', label: 'Dziś', badge: 'today' },
@@ -24,6 +27,12 @@ const NAV: Array<{ to: string; label: string; owner?: boolean; badge?: 'today' }
 export function Layout() {
   const me = useMe();
   const { signOut } = useAuth();
+  const ui = useUi();
+  const leave = async () => {
+    const importing = getImportState().t === 'running';
+    if (importing && !(await ui.confirm('Trwa zapisywanie importu. Wylogowanie go przerwie, a pliki trzeba będzie wybrać jeszcze raz.', { title: 'Wyloguj', confirmLabel: 'Wyloguj mimo to', danger: true }))) return;
+    await signOut();
+  };
   const ref = useRefData().data;
   const isOwner = me.role === 'owner';
   const today = useQuery({ queryKey: ['today'], queryFn: () => rpc('today', {}), staleTime: 60_000 });
@@ -47,7 +56,7 @@ export function Layout() {
         </span>
         <span className="spacer" />
         <span className="who">{me.displayName}{isOwner ? ' (właściciel)' : ''}</span>
-        <button type="button" className="btn btn-sm" onClick={() => void signOut()}>Wyloguj</button>
+        <button type="button" className="btn btn-sm" onClick={() => void leave()}>Wyloguj</button>
       </header>
       <nav className="sidebar" aria-label="Menu główne">
         <ul>
@@ -62,6 +71,7 @@ export function Layout() {
         </ul>
       </nav>
       <main id="main" className="content" tabIndex={-1}>
+        {isOwner ? <ImportStatus /> : null}
         {stale ? <div className="alert alert-warn" role="status">Dane z rejestru są starsze niż {staleDays} dni — {isOwner ? 'wczytaj świeże pliki z rejestru (menu Import).' : 'poproś właściciela o wczytanie świeżych plików z rejestru.'}</div> : null}
         {isOwner && usageMb > 400 ? <div className="alert alert-warn" role="status">Baza zbliża się do limitu 500 MB (zajęte {fmtNum(Math.round(usageMb))} MB). Zajrzyj do Ustawień.</div> : null}
         {/* inside the shell, so a screen that fails to load (offline) keeps the menu visible (E2b) */}

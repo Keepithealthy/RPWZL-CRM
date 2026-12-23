@@ -57,10 +57,10 @@ Ostatniego właściciela nie da się usunąć ani zdegradować.
 3. Przeczytaj podsumowanie. CRM pisze w nim, których rejestrów nie wczytano (ich wpisy zostają bez zmian) i które pliki
    pominął (np. wersję CSV albo drugi plik z tym samym rejestrem).
 4. Jeśli pojawi się ostrzeżenie do zaznaczenia (np. „ponad 10% wpisów zniknęło”), sprawdź, czy pobrane pliki są kompletne.
-5. Kliknij „Zatwierdź import”. Nie zamykaj karty. Przy pierwszym imporcie przeglądarka wysyła do bazy ok. 600 MB
-   danych, więc czas zależy głównie od szybkości wysyłania (upload) Twojego internetu: przy 20 Mbit/s samo wysyłanie
-   trwa ok. 4 minut, przy 10 Mbit/s ok. 8 minut (razem z resztą pracy zwykle 5–10 minut). Kolejne importy wysyłają
-   tylko zmiany i trwają krócej.
+5. Kliknij „Zatwierdź import” na dole podsumowania. Dopiero wtedy CRM zapisuje dane w bazie; wcześniej ani *Leady*, ani
+   *Walidacja* nie pokażą niczego z nowych plików. Pierwszy import całego rejestru trwa ok. 15 minut. Kolejne importy wysyłają tylko zmiany i trwają krócej.
+   W tym czasie możesz korzystać z innych ekranów CRM, ale nie zamykaj ani nie odświeżaj tej karty i nie usypiaj
+   komputera. Pasek u góry pokazuje postęp i prowadzi z powrotem do importu.
 6. Jeśli import zatrzyma się z komunikatem, że baza odrzuciła dane z pliku albo że słownik wartości rejestru jest
    pełny, ponowienie z tymi samymi plikami nie pomoże: dane sprzed importu są nienaruszone, przekaż komunikat osobie
    technicznej. Zajętość słownika (zwykle ok. 3,5 tys. z 32 767) widać w *Ustawieniach* → „Miejsce w bazie”.
