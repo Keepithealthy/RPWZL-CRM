@@ -1,10 +1,11 @@
 /** Messages between the main thread and the import worker. Requests carry an `id`; the worker answers with the same id. */
 import type { DictEntry, ImportBeginInput, ImportDerivedRow, ImportEntryRow, ImportProposalRow, ValDecisions } from '../lib/contract';
-import type { Phase, PlanResult, ScanResult } from '../features/import/engine';
+import type { Phase, PlanResult } from '../features/import/engine';
+import type { FileScan } from '../features/import/register/convert';
 
 export type WorkerRequest =
   | { id: number; type: 'init'; decisions: ValDecisions | null }
-  | { id: number; type: 'scan'; file: Blob & { name?: string } }
+  | { id: number; type: 'scan'; files: Array<Blob & { name?: string }> }
   | { id: number; type: 'state'; text: string }
   | { id: number; type: 'plan' }
   | { id: number; type: 'begin-input'; fileName: string }
@@ -17,7 +18,7 @@ export type WorkerRequest =
 
 export type WorkerResult = {
   init: null;
-  scan: ScanResult;
+  scan: FileScan;
   state: number;
   plan: PlanResult;
   'begin-input': ImportBeginInput;

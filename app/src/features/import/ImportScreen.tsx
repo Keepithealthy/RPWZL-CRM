@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { PROPOSAL_KIND_PL, SOURCE_LABEL_PL, type ImportCounts, type ImportRun, type LeadRow, type ProposalKind } from '../../lib/contract';
+import { PROPOSAL_KIND_PL, SOURCES, SOURCE_LABEL_PL, type ImportCounts, type ImportRun, type LeadRow, type ProposalKind } from '../../lib/contract';
 import { rpc } from '../../lib/api';
 import { fmtDate, fmtDateTime, fmtNum } from '../../lib/format';
 import { memberName, useRefOrNull } from '../../lib/queries';
@@ -10,9 +10,9 @@ import { useUi } from '../../components/ui';
 import { createBackend, type ImportBackend } from './backend';
 import { ChangesReport } from './ChangesReport';
 import {
-  ImportCancelled, analyseFile, executeImport, recalledRun, rememberRun, type Analysis, type AnalysisProgress, type RunProgress,
+  ImportCancelled, analyseFiles, executeImport, recalledRun, rememberRun, type Analysis, type AnalysisProgress, type RunProgress,
 } from './run';
-import { ImportError, MSG_RESAVE } from './parse';
+import { ImportError } from './parse';
 import { importFailure } from './failure';
 import './import.css';
 
@@ -24,14 +24,14 @@ type Screen =
   | { t: 'done'; analysis: Analysis; run: ImportRun }
   | { t: 'failed'; message: string; detail: string | null; retry: boolean; analysis: Analysis };
 
-const STEPS = ['Wybierz plik', 'Sprawdzanie zmian', 'Zatwierdź import'] as const;
+const STEPS = ['Wybierz pliki', 'Sprawdzanie zmian', 'Zatwierdź import'] as const;
 const stepOf = (s: Screen) => (s.t === 'choose' ? 0 : s.t === 'analysing' ? 1 : s.t === 'preview' ? 2 : 3);
 
 function messageOf(e: unknown): string {
   if (e instanceof ImportError) return e.messagePl;
   if (e && typeof e === 'object' && 'messagePl' in e && typeof (e as { messagePl: unknown }).messagePl === 'string') return (e as { messagePl: string }).messagePl;
   console.error('[import]', e);
-  return `Nie udało się wczytać pliku. Sprawdź, czy to plik indeksu zapisany w narzędziu RPWDL. ${MSG_RESAVE}`;
+  return 'Nie udało się wczytać plików. Pobierz je z rejestru jeszcze raz i spróbuj ponownie. Jeśli błąd się powtarza, przekaż ten komunikat administratorowi CRM.';
 }
 
 function fmtEta(sec: number | null): string {
@@ -70,14 +70,14 @@ export default function ImportScreen() {
     backendRef.current = null;
   }, []);
 
-  const start = useCallback(async (file: File) => {
+  const start = useCallback(async (files: File[]) => {
     disposeBackend();
     setChangesRun(null);
-    setScreen({ t: 'analysing', fileName: file.name, progress: null });
+    setScreen({ t: 'analysing', fileName: files.map((f) => f.name).join(', '), progress: null });
     const backend = createBackend();
     backendRef.current = backend;
     try {
-      const analysis = await analyseFile(backend, rpc, file, (progress) => setScreen((s) => (s.t === 'analysing' ? { ...s, progress } : s)));
+      const analysis = await analyseFiles(backend, rpc, files, (progress) => setScreen((s) => (s.t === 'analysing' ? { ...s, progress } : s)));
       setScreen({ t: 'preview', analysis, ticks: {} });
     } catch (e) {
       disposeBackend();
@@ -86,8 +86,7 @@ export default function ImportScreen() {
   }, [disposeBackend]);
 
   const onPick = (files: FileList | null) => {
-    const f = files?.[0];
-    if (f) void start(f);
+    if (files?.length) void start(Array.from(files));
   };
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
@@ -116,13 +115,13 @@ export default function ImportScreen() {
       void qc.invalidateQueries({ queryKey: ['import-runs'] });
       setScreen(e instanceof ImportCancelled
         ? { t: 'failed', analysis, detail: null, retry: true,
-          message: 'Import został przerwany. Nic się nie zepsuło — żeby go dokończyć, wybierz ten sam plik jeszcze raz (zostaną wysłane tylko brakujące wpisy).' }
+          message: 'Import został przerwany. Nic się nie zepsuło — żeby go dokończyć, wybierz te same pliki jeszcze raz (zostaną wysłane tylko brakujące wpisy).' }
         : { t: 'failed', analysis, ...importFailure(e, messageOf(e)) });
     }
   };
 
   const cancelRunning = async () => {
-    if (await ui.confirm('Przerwać import? Wysłane już wpisy zostaną w bazie. Możesz dokończyć import później, wybierając ten sam plik.', { title: 'Przerwij import', confirmLabel: 'Przerwij', danger: true })) {
+    if (await ui.confirm('Przerwać import? Wysłane już wpisy zostaną w bazie. Możesz dokończyć import później, wybierając te same pliki.', { title: 'Przerwij import', confirmLabel: 'Przerwij', danger: true })) {
       abortRef.current?.abort();
     }
   };
@@ -142,7 +141,7 @@ export default function ImportScreen() {
   const step = stepOf(screen);
   return (
     <div>
-      <PageHeader title="Import rejestru" help="Raz w miesiącu wczytujesz tu świeży plik z rejestru RPWDL. CRM pokaże, co się zmieniło, i dopiero po Twoim kliknięciu zapisze zmiany." />
+      <PageHeader title="Import rejestru" help="Raz w miesiącu wczytujesz tu świeże pliki z rejestru RPWDL. CRM pokaże, co się zmieniło, i dopiero po Twoim kliknięciu zapisze zmiany." />
       <ol className="imp-steps" aria-label="Kroki importu">
         {STEPS.map((l, i) => <li key={l} className={i < step ? 'done' : i === step ? 'on' : undefined} aria-current={i === step ? 'step' : undefined}>{i + 1}. {l}</li>)}
       </ol>
@@ -156,8 +155,8 @@ export default function ImportScreen() {
 
       {screen.t === 'choose' ? (
         <section className="panel" aria-labelledby="imp-choose-h">
-          <h2 id="imp-choose-h">Krok 1. Wybierz plik</h2>
-          <p>Wybierz plik indeksu <code>rpwdl-index-….json.gz</code> zapisany w narzędziu RPWDL (przycisk „Zapisz indeks do pliku”). Plik zostaje na Twoim komputerze — CRM odczytuje go w przeglądarce i wysyła do bazy tylko zmiany.</p>
+          <h2 id="imp-choose-h">Krok 1. Wybierz pliki</h2>
+          <p>Wybierz pliki ZIP pobrane z rejestru RPWDL (format JSON) — najlepiej wszystkie {SOURCES.length} naraz, bez rozpakowywania. Pliki zostają na Twoim komputerze — CRM odczytuje je w przeglądarce i wysyła do bazy tylko zmiany.</p>
           {screen.error ? <div className="alert alert-error" role="alert"><span>{screen.error}</span></div> : null}
           <div
             className={`imp-drop${dragOver ? ' over' : ''}`}
@@ -165,17 +164,17 @@ export default function ImportScreen() {
             onDragLeave={() => setDragOver(false)}
             onDrop={onDrop}
           >
-            <p><strong>Przeciągnij plik tutaj</strong> albo wybierz go z dysku:</p>
-            <input type="file" aria-label="Plik indeksu rejestru" accept=".gz,.json,application/gzip,application/json" onChange={(e) => { onPick(e.target.files); e.target.value = ''; }} />
+            <p><strong>Przeciągnij pliki tutaj</strong> albo wybierz je z dysku:</p>
+            <input type="file" multiple aria-label="Pliki z rejestru" accept=".zip,.gz,.json,application/zip,application/x-zip-compressed,application/gzip,application/json" onChange={(e) => { onPick(e.target.files); e.target.value = ''; }} />
           </div>
-          <p className="hint">Obsługiwany jest indeks w wersji 2. Starszy plik (wersja 1) nie zawiera numeru księgi rejestrowej, więc trzeba go zapisać ponownie nowszą wersją narzędzia.</p>
+          <p className="hint">Możesz też wczytać tylko część rejestrów — wpisy z pozostałych zostaną bez zmian. Zamiast plików ZIP CRM przyjmie również jeden plik indeksu <code>rpwdl-index-….json.gz</code> zapisany w narzędziu RPWDL.</p>
         </section>
       ) : null}
 
       {screen.t === 'analysing' ? (
         <section className="panel" aria-live="polite">
           <h2>Krok 2. Sprawdzanie zmian</h2>
-          <p>Plik: <strong>{screen.fileName}</strong>. Nic jeszcze nie zapisuję w bazie. Możesz w tym czasie przeglądać CRM w innej karcie.</p>
+          <p>Pliki: <strong>{screen.fileName}</strong>. Nic jeszcze nie zapisuję w bazie. Możesz w tym czasie przeglądać CRM w innej karcie.</p>
           <AnalysisProgressView progress={screen.progress} />
           <button type="button" className="btn" onClick={() => { disposeBackend(); setScreen({ t: 'choose' }); }}>Anuluj</button>
         </section>
@@ -205,7 +204,7 @@ export default function ImportScreen() {
           <div className="alert alert-error" role="alert"><span>{screen.message}</span></div>
           {screen.detail ? <FailureDetail detail={screen.detail} /> : null}
           {screen.retry
-            ? <button type="button" className="btn btn-primary" onClick={() => setScreen({ t: 'choose' })}>Wybierz plik jeszcze raz</button>
+            ? <button type="button" className="btn btn-primary" onClick={() => setScreen({ t: 'choose' })}>Wybierz pliki jeszcze raz</button>
             : <button type="button" className="btn" onClick={() => setScreen({ t: 'choose' })}>Wróć do importu</button>}
         </section>
       ) : null}
@@ -218,7 +217,7 @@ export default function ImportScreen() {
           <div className="btnrow" style={{ marginTop: 8 }}>
             <button type="button" className="btn btn-primary" onClick={() => setChangesRun(screen.run.id)}>Zobacz zmiany</button>
             <Link className="btn" to="/walidacja">Przejdź do walidacji</Link>
-            <button type="button" className="btn" onClick={() => setScreen({ t: 'choose' })}>Wczytaj kolejny plik</button>
+            <button type="button" className="btn" onClick={() => setScreen({ t: 'choose' })}>Wczytaj kolejne pliki</button>
           </div>
         </section>
       ) : null}
@@ -249,7 +248,7 @@ function AnalysisProgressView({ progress }: { progress: AnalysisProgress | null 
   };
   return (
     <ul className="imp-phases">
-      {row('reading', 'Wczytywanie pliku', 0)}
+      {row('reading', 'Wczytywanie plików', 0)}
       {row('validation', 'Walidacja („kto jest kim”)', 1)}
       {row('comparing', 'Porównywanie z bazą', 2)}
     </ul>
@@ -300,6 +299,7 @@ function Preview({ analysis, ticks, onTick, onCancel, onConfirm }: {
   // measured: about 1,900 entries/s against a local database; a hosted Free database is slower, so assume 1,000/s
   const minutes = Math.max(2, Math.round(toSend / 1000 / 60));
   const proposalTotal = Object.values(scan.proposalCounts).reduce((a, b) => a + b, 0);
+  const missing = SOURCES.filter((id) => !scan.header.sources.some((s) => s.id === id));
   const nothing = toSend === 0 && plan.total.gone === 0 && plan.total.derivedOnly === 0;
   return (
     <section className="panel" aria-labelledby="imp-prev-h">
@@ -309,6 +309,8 @@ function Preview({ analysis, ticks, onTick, onCancel, onConfirm }: {
         <dt>Data rejestru</dt><dd>{fmtDate(scan.reportDate)}{analysis.lastRun ? <span className="muted"> (poprzedni import: {fmtDate(analysis.lastRun.reportDate)})</span> : <span className="muted"> (to będzie pierwszy import)</span>}</dd>
         <dt>Wczytane wpisy</dt><dd>{fmtNum(scan.records)}{scan.header.sources.filter((s) => s.records > 0).length ? <span className="muted"> — {scan.header.sources.filter((s) => s.records > 0).map((s) => `${SOURCE_LABEL_PL[s.id]}: ${fmtNum(s.records)}`).join(', ')}</span> : null}</dd>
       </dl>
+      {scan.notes.map((n) => <div key={n} className="alert alert-warn" role="status"><span>{n}</span></div>)}
+      {missing.length > 0 ? <p className="hint">Nie wczytano rejestrów: {missing.map((id) => SOURCE_LABEL_PL[id]).join(', ')}. Ich wpisy w bazie (jeśli są) zostaną bez zmian.</p> : null}
 
       <div className="table-wrap">
         <table className="grid imp-counts">
@@ -327,7 +329,7 @@ function Preview({ analysis, ticks, onTick, onCancel, onConfirm }: {
         </table>
       </div>
       <p className="hint">Import nigdy nie zmienia statusów, notatek, zadań ani decyzji walidacji.</p>
-      {nothing ? <div className="alert alert-ok"><span>Baza jest już zgodna z tym plikiem — nic nie trzeba wysyłać.</span></div> : null}
+      {nothing ? <div className="alert alert-ok"><span>Baza jest już zgodna z tymi danymi — nic nie trzeba wysyłać.</span></div> : null}
       {plan.total.derivedOnly > 0 ? <p className="hint">{fmtNum(plan.total.derivedOnly)} wpisów dostanie tylko odświeżone wyniki walidacji (np. zmieniło się, ile podmiotów dzieli ten sam telefon).</p> : null}
       {scan.reducedDetail > 0 ? <p className="hint">{fmtNum(scan.reducedDetail)} wpisów ma tak obszerne szczegóły, że zostaną zapisane w skróconej postaci (podstawowe dane i kontakt są pełne).</p> : null}
       {scan.rejected > 0 ? (
@@ -362,7 +364,7 @@ function Preview({ analysis, ticks, onTick, onCancel, onConfirm }: {
       ) : null}
 
       <h2 style={{ marginTop: 16 }}>Krok 3. Zatwierdź import</h2>
-      {toSend > 5000 ? <p className="hint">To duży import ({fmtNum(toSend)} wpisów), potrwa kilka minut (rzędu {minutes} min). Nie zamykaj karty. Gdyby coś przerwało import, wystarczy wybrać ten sam plik jeszcze raz.</p> : null}
+      {toSend > 5000 ? <p className="hint">To duży import ({fmtNum(toSend)} wpisów), potrwa kilka minut (rzędu {minutes} min). Nie zamykaj karty. Gdyby coś przerwało import, wystarczy wybrać te same pliki jeszcze raz.</p> : null}
       <div className="btnrow">
         <button type="button" className="btn btn-primary" disabled={blockers.length > 0 || !allTicked} onClick={onConfirm}>Zatwierdź import</button>
         <button type="button" className="btn" onClick={onCancel}>Anuluj</button>
@@ -391,7 +393,7 @@ function History({ onShowChanges }: { onShowChanges: (runId: number) => void }) 
     <section className="panel" aria-labelledby="imp-hist-h" style={{ marginTop: 16 }}>
       <h2 id="imp-hist-h">Poprzednie importy</h2>
       {q.isLoading ? <Spinner /> : q.isError ? <ErrorBox error={q.error} onRetry={() => void q.refetch()} /> : (q.data ?? []).length === 0 ? (
-        <Empty title="Jeszcze nie było importu.">Wczytaj pierwszy plik powyżej.</Empty>
+        <Empty title="Jeszcze nie było importu.">Wczytaj pierwsze pliki powyżej.</Empty>
       ) : (
         <div className="table-wrap">
           <table className="grid small">

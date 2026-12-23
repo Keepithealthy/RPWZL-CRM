@@ -41,5 +41,5 @@ export function importFailure(e: unknown, fallback: string): ImportFailure {
   if (code === 'CR423') {
     return { message: `${ERROR_TEXT_PL.CR423} Nic nie zostało zapisane. Spróbuj ponownie za kilka minut.`, detail: null, retry: true };
   }
-  return { message: `${messagePl} Import został wycofany do bezpiecznego stanu. Wybierz ten sam plik jeszcze raz — zostaną wysłane tylko brakujące wpisy.`, detail: null, retry: true };
+  return { message: `${messagePl} Import został wycofany do bezpiecznego stanu. Wybierz te same pliki jeszcze raz — zostaną wysłane tylko brakujące wpisy.`, detail: null, retry: true };
 }

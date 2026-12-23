@@ -4,6 +4,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../test/render';
 import { buildIndex, standardDataset } from './fixtures';
+import { plainPodmiot, registerZip } from './register/fixtures';
 import { fakeDb } from './test-utils';
 
 const holder: { rpc: (name: string, args: Record<string, unknown>) => Promise<unknown> } = { rpc: () => Promise.reject(new Error('no db')) };
@@ -19,9 +20,9 @@ vi.mock('./backend', async (orig) => {
 
 import ImportScreen from './ImportScreen';
 
-const pick = (text: string, name = 'rpwdl-index-2026-11-14.json.gz') => {
-  const input = screen.getByLabelText('Plik indeksu rejestru') as HTMLInputElement;
-  const file = new NodeFile([text], name);
+const pick = (data: string | Uint8Array, name = 'rpwdl-index-2026-11-14.json.gz') => {
+  const input = screen.getByLabelText('Pliki z rejestru') as HTMLInputElement;
+  const file = new NodeFile([data], name);
   Object.defineProperty(input, 'files', { value: [file], configurable: true });
   fireEvent.change(input);
 };
@@ -34,11 +35,11 @@ describe('ImportScreen', () => {
   it('explains the file, refuses a v1 index with the contract message', async () => {
     holder.rpc = fakeDb().rpc as never;
     renderApp(<ImportScreen />);
-    expect(screen.getByText(/Wybierz plik indeksu/)).toBeTruthy();
+    expect(screen.getByText(/Wybierz pliki ZIP pobrane z rejestru/)).toBeTruthy();
     const { p, r } = standardDataset();
     pick(buildIndex({ p, r, version: 1 }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('wersji 1'));
-    expect(screen.getByLabelText('Plik indeksu rejestru')).toBeTruthy();
+    expect(screen.getByLabelText('Pliki z rejestru')).toBeTruthy();
   });
 
   it('shows the preview, requires no tick when there is no warning, imports and shows the summary', async () => {
@@ -57,6 +58,18 @@ describe('ImportScreen', () => {
     await screen.findByRole('heading', { name: 'Import zakończony' });
     expect(db.entries.size).toBe(p.length + r.length);
     expect(screen.getByRole('button', { name: 'Zobacz zmiany' })).toBeTruthy();
+  });
+
+  it('imports a ZIP downloaded from the register and says which registers were not in it', async () => {
+    const db = fakeDb();
+    holder.rpc = db.rpc as never;
+    renderApp(<ImportScreen />);
+    pick(registerZip('Rpm', [1, 2].map(plainPodmiot)), 'podmioty.zip');
+    await screen.findByRole('heading', { name: 'Co się zmieni' });
+    expect(screen.getByText(/Nie wczytano rejestrów: Praktyki lekarskie indywidualne, /)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Zatwierdź import' }));
+    await screen.findByRole('heading', { name: 'Import zakończony' });
+    expect(db.entries.size).toBe(2);
   });
 
   it('keeps "Zatwierdź import" disabled until every warning is ticked', async () => {

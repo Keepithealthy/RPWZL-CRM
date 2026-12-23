@@ -1,5 +1,5 @@
 /**
- * Orchestration of one import (CONTRACT.md 6.1): analyse the file against the database, then, after the owner
+ * Orchestration of one import (CONTRACT.md 6.1): analyse the files against the database, then, after the owner
  * confirms, send the batches with retry / back-off. Network and the session live here (main thread); parsing and
  * hashing live in the worker (through `ImportBackend`). Nothing here writes CRM tables.
  */
@@ -8,8 +8,9 @@ import {
 } from '../../lib/contract';
 import { CrmError } from '../../lib/api';
 import type { ImportBackend } from './backend';
-import type { Phase, PlanResult, ScanResult } from './engine';
+import type { Phase, PlanResult } from './engine';
 import type { BlobLike } from './parse';
+import type { FileScan } from './register/convert';
 
 export type RpcFn = <N extends RpcName>(name: N, args: RpcArgs<N>) => Promise<RpcResult<N>>;
 
@@ -24,7 +25,7 @@ export interface Warning { key: 'older' | 'gone10' | 'size'; text: string }
 
 export interface Analysis {
   fileName: string;
-  scan: ScanResult;
+  scan: FileScan;
   plan: PlanResult;
   lastRun: { id: number; reportDate: string; finishedAt: string | null } | null;
   db: { bytes: number; limitBytes: number } | null;
@@ -49,10 +50,10 @@ export interface AnalysisProgress { phase: AnalysisPhase; done: number; total: n
 
 const mb = (b: number) => Math.round(b / 1024 / 1024);
 
-export async function analyseFile(
+export async function analyseFiles(
   backend: ImportBackend,
   rpc: RpcFn,
-  file: BlobLike & { name?: string },
+  files: BlobLike[],
   onProgress?: (p: AnalysisProgress) => void,
 ): Promise<Analysis> {
   onProgress?.({ phase: 'decisions', done: 0, total: 1 });
@@ -60,7 +61,7 @@ export async function analyseFile(
   await backend.init(decisions);
   onProgress?.({ phase: 'decisions', done: 1, total: 1 });
 
-  const scan = await backend.scan(file, (phase, done, total) => onProgress?.({ phase, done, total }));
+  const scan = await backend.scan(files, (phase, done, total) => onProgress?.({ phase, done, total }));
 
   // the database's current state, page by page
   let after = 0;
@@ -108,7 +109,7 @@ export async function analyseFile(
   }
 
   const crm = await loadCrmSample(rpc, plan.candidates);
-  return { fileName: file.name ?? 'indeks.json.gz', scan, plan, lastRun, db, estimatedBytesAfter, blockers, warnings, crm };
+  return { fileName: scan.fileName, scan, plan, lastRun, db, estimatedBytesAfter, blockers, warnings, crm };
 }
 
 /** `import_crm_work` is a database addition to the contract (see docs/CONTRACT.md Deviations); a missing function is not fatal. */

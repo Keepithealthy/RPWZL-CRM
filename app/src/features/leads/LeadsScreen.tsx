@@ -177,7 +177,7 @@ export default function LeadsScreen() {
           {rows.isError ? <ErrorBox error={rows.error} onRetry={() => void rows.refetch()} /> : null}
           {rows.isPending ? <p className="muted" role="status">Wczytywanie…</p> : null}
           {rows.isSuccess && list.length === 0 ? (
-            noImport ? <Empty title="Brak danych z rejestru.">Właściciel musi najpierw zaimportować indeks (menu Import).</Empty>
+            noImport ? <Empty title="Brak danych z rejestru.">Właściciel musi najpierw wczytać pliki z rejestru (menu Import).</Empty>
               : <Empty title="Brak wyników.">Zmień albo wyczyść filtry (przycisk „Wyczyść wszystkie filtry” po lewej).</Empty>
           ) : null}
           {list.length > 0 ? (

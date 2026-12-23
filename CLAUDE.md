@@ -17,6 +17,9 @@ directory ownership), `app/src/lib/contract.ts` (typed contract; change it only 
   (import Web Worker), `src/features/validation/rules.ts` (pure validation rules shared by worker and UI).
 - `supabase/` — Supabase CLI layout: `config.toml` (exposes only schema `api`), `migrations/*.sql`,
   `tests/*.sql` (pgTAP), `seed.sql` (synthetic only).
+- `app/api/keepalive.ts` — private Vercel function run by the `keepalive` schedule in `app/vercel.json`; keeps the Free
+  Supabase project from pausing.
+- `tools/rpwdl-leadfilter/` — sources of the offline HTML tool; its extraction and `app/src/features/import/register/extract.ts` must stay identical (CONTRACT 6.5a).
 - `docs/` — specs and the owner manual.
 
 ## Commands

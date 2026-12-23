@@ -1,11 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { OWNER, indexFile, rpcAs, signIn, standardDataset } from './helpers';
+import { plainPraktyka, registerZip } from '../src/features/import/register/fixtures';
 
 // Runs last (file name order): it imports a synthetic file that does not contain the seed entries, so the seed entries
 // are reported as "zniknęły z rejestru" and the other specs must not depend on them any more.
 
-async function pick(page: Page, file: { name: string; mimeType: string; buffer: Buffer }) {
-  await page.getByLabel('Plik indeksu rejestru').setInputFiles(file);
+type Payload = { name: string; mimeType: string; buffer: Buffer };
+async function pick(page: Page, files: Payload | Payload[]) {
+  await page.getByLabel('Pliki z rejestru').setInputFiles(files);
 }
 
 async function confirmPreview(page: Page) {
@@ -69,8 +71,26 @@ test.describe.serial('Import', () => {
     expect(after.rows.every((x) => !x.inRegister)).toBe(true);
 
     // second import of the very same file: nothing to send
-    await page.getByRole('button', { name: 'Wczytaj kolejny plik' }).click();
+    await page.getByRole('button', { name: 'Wczytaj kolejne pliki' }).click();
     await pick(page, file);
-    await expect(page.getByText('Baza jest już zgodna z tym plikiem')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText('Baza jest już zgodna z tymi danymi')).toBeVisible({ timeout: 60_000 });
+  });
+
+  test('ZIPs downloaded from the register import directly and leave the other registers alone', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/import');
+    const before = (await rpcAs(OWNER, 'leads_count', { p_filter: { inRegister: 'yes' } })).body as { total: number };
+    const zip = (src: string, from: number): Payload => ({ name: `${src}.zip`, mimeType: 'application/zip', buffer: Buffer.from(registerZip(src, [0, 1, 2].map((i) => plainPraktyka(from + i)))) });
+    const files = [zip('Rpdl', 100), zip('Rpdlg', 200)];
+    await pick(page, files);
+    await expect(page.getByText('RPWDL 2026-11-14 (pliki: 2)')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(/Nie wczytano rejestrów: Podmioty lecznicze, /)).toBeVisible();
+    await confirmPreview(page);
+    await expect(page.getByRole('heading', { name: 'Import zakończony' })).toBeVisible({ timeout: 90_000 });
+    const after = (await rpcAs(OWNER, 'leads_count', { p_filter: { inRegister: 'yes' } })).body as { total: number };
+    expect(after.total).toBe(before.total + 6);
+    await page.getByRole('button', { name: 'Wczytaj kolejne pliki' }).click();
+    await pick(page, files);
+    await expect(page.getByText('Baza jest już zgodna z tymi danymi')).toBeVisible({ timeout: 60_000 });
   });
 });

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>RPWDL — filtr leadów</title>
+<style>
+{{styles.css}}
+</style>
+</head>
+<body>
+<div class="dropveil" id="dropveil" aria-hidden="true">Upuść pliki, aby je wczytać</div>
+<header class="top">
+  <div class="brand">
+    <h1>RPWDL — filtr leadów</h1>
+    <p class="sub">Dane są przetwarzane wyłącznie w tej przeglądarce — nic nie jest wysyłane do internetu.</p>
+  </div>
+  <div class="top-actions">
+    <label for="today-input" title="Na ten dzień sprawdzamy, które zakłady i komórki są jeszcze aktywne. Zmiana wymaga ponownego wczytania plików.">Stan na dzień
+      <input type="date" id="today-input" aria-describedby="today-note" title="Na ten dzień sprawdzamy, które zakłady i komórki są jeszcze aktywne. Zmiana wymaga ponownego wczytania plików.">
+    </label>
+    <button type="button" id="btn-pick" class="primary">Wczytaj pliki…</button>
+    <button type="button" id="btn-save-index" title="Zapisuje wczytane dane do jednego pliku, który później wczytasz w kilka sekund">Zapisz indeks do pliku</button>
+    <button type="button" id="btn-clear" class="danger">Wyczyść dane</button>
+    <input type="file" id="file-input" multiple accept=".zip,.json,.gz" class="sr-only" tabindex="-1" aria-label="Wybierz pliki RPWDL">
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="stale-banner" class="banner" role="status" hidden></div>
+  <div id="index-hint" class="banner info" role="status" hidden>
+    <span id="index-hint-text">Wczytane dane możesz zapisać do jednego pliku — przycisk „Zapisz indeks do pliku” na górze. Następnym razem wczytasz go w kilka sekund zamiast dziewięciu plików ZIP.</span>
+    <button type="button" class="small" id="index-hint-close">Rozumiem</button>
+  </div>
+  <section id="import" class="card" aria-label="Źródła danych">
+    <details id="import-details" open>
+      <summary>Źródła danych <span class="badge zero" id="import-badge">0 plików</span></summary>
+      <div class="imp-body">
+        <div>
+          <div id="dropzone" role="button" tabindex="0" aria-label="Przeciągnij pliki ZIP z RPWDL lub kliknij, aby wybrać">
+            <strong>Przeciągnij tutaj pliki ZIP z RPWDL</strong>
+            <span class="hint">albo kliknij, aby wybrać pliki. Możesz wczytać kilka naraz, w dowolnej kolejności.
+              Obsługiwane: paczki ZIP z rejestru, pliki Wpisy_*.json oraz zapisany wcześniej indeks.</span>
+            <span class="hint" style="display:block;margin-top:8px"><b>Podmioty lecznicze:</b> HEALTHCARE_PROVIDER.zip.
+              <b>Praktyki zawodowe:</b> PHYSICIAN_PRACTICE.zip, NURSING_PRACTICE.zip, PHYSIOTHERAPY_PRACTICE.zip, DIAGNOSTIC_PRACTICE.zip oraz ich wersje GROUP_….</span>
+          </div>
+          <div id="today-note" hidden>Zmieniono „Stan na dzień” — wczytaj dane ponownie, aby zastosować.</div>
+        </div>
+        <div class="imp-right">
+          <ul id="progress-list" aria-live="polite"></ul>
+          <div id="messages" role="status"></div>
+          <table class="src" id="sources-table" hidden>
+            <thead><tr><th>Źródło</th><th>Plik</th><th class="num">Rekordów</th><th>Stan raportu</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="missing" id="missing-hint"></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <div class="tabbar">
+  <div class="tabs" role="tablist" aria-label="Rodzaj rejestru">
+    <button type="button" role="tab" id="tab-p" aria-selected="true" aria-controls="main-area" tabindex="0">Podmioty lecznicze<span class="tc" id="tc-p"></span></button>
+    <button type="button" role="tab" id="tab-r" aria-selected="false" aria-controls="main-area" tabindex="-1">Praktyki zawodowe<span class="tc" id="tc-r"></span></button>
+  </div>
+  <div id="data-date" class="data-date">Dane z rejestru: brak wczytanych danych</div>
+  </div>
+
+  <div class="layout" id="main-area" role="tabpanel">
+    <aside id="filters" class="panel" aria-label="Filtry">
+      <div id="fp-p"></div>
+      <div id="fp-r" hidden></div>
+    </aside>
+
+    <main id="results" class="panel">
+      <div class="res-head">
+        <h2 aria-live="polite">Wyniki: <b id="results-count" data-count="0">0</b> <span id="results-unit">rekordów</span></h2>
+        <div class="chips" aria-label="Dostępne dane kontaktowe w wynikach">
+          <span>z e-mailem: <b id="cnt-email">0</b></span>
+          <span>z telefonem: <b id="cnt-tel">0</b></span>
+          <span>ze stroną www: <b id="cnt-www">0</b></span>
+          <span>z NIP: <b id="cnt-nip">0</b></span>
+          <span>z komórką: <b id="cnt-mobile">0</b></span>
+        </div>
+        <div class="res-actions">
+          <button type="button" id="btn-save-list" title="Zapisuje bieżące filtry aktywnej zakładki pod własną nazwą (zapisane listy są w panelu „Listy leadów”)">Zapisz jako listę…</button>
+          <button type="button" id="btn-export-csv" class="primary">Eksport CSV…</button>
+        </div>
+      </div>
+      <div class="activelist" id="activelist"></div>
+      <div class="res-note" id="hidden-note" hidden></div>
+      <div class="res-note warn" id="r-noemail-note" hidden>We wczytanych danych praktyk nie ma adresów e-mail; dostępne są telefon, NIP i rzadko (ok. 4%) strona www.</div>
+      <div class="res-tools"><label class="chk"><input type="checkbox" id="col-wpis-toggle"> Pokaż kolumnę „Data wpisu”</label></div>
+      <div id="res-body"></div>
+    </main>
+
+    <aside id="lists" class="panel" aria-label="Listy leadów">
+      <span id="lists-storage-badge" class="badge warn" role="img" aria-label="Przeglądarka blokuje zapis list na dysku" title="Przeglądarka blokuje zapis na dysku — listy znikną po zamknięciu strony. Użyj „Eksportuj listy do pliku”." hidden>!</span>
+      <button type="button" id="btn-lists-toggle" class="small lt" aria-expanded="true" aria-controls="lists-body" title="Zwiń lub rozwiń panel list">Listy leadów ›</button>
+      <div id="lists-body">
+      <div class="lh">
+        <h2>Listy leadów</h2>
+        <span class="help" style="margin:0">Zapisane zestawy filtrów. Nową listę zapiszesz przyciskiem „Zapisz jako listę…” nad wynikami.</span>
+      </div>
+      <div id="storage-note" class="storage-note" hidden>Przeglądarka blokuje zapis na dysku — listy znikną po zamknięciu strony. Użyj „Eksportuj listy do pliku”.</div>
+      <ul id="lists-ul"></ul>
+      <div class="lf">
+        <button type="button" id="btn-lists-export" class="small">Eksportuj listy do pliku</button>
+        <button type="button" id="btn-lists-import" class="small">Importuj listy z pliku</button>
+        <input type="file" id="lists-file-input" accept=".json,application/json" class="sr-only" tabindex="-1" aria-label="Wybierz plik z listami">
+      </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<dialog id="card" class="rc" aria-labelledby="card-title">
+  <div class="rc-top">
+    <h2 id="card-title">Karta rekordu</h2>
+    <button type="button" id="card-close" class="small" aria-label="Zamknij kartę rekordu">Zamknij ✕</button>
+  </div>
+  <div id="card-body" class="rc-body"></div>
+</dialog>
+
+<footer>
+  Dane pochodzą z publicznego Rejestru Podmiotów Wykonujących Działalność Leczniczą (RPWDL). Wykorzystanie danych osobowych
+  osób prowadzących jednoosobową praktykę do celów marketingowych wymaga podstawy prawnej (RODO / Prawo telekomunikacyjne art. 172) —
+  <strong>sprawdź zgodność przed wysyłką</strong>.
+</footer>
+
+<script>
+'use strict';
+(function () {
+/* Official dictionaries (embedded; source: RPWDL dictionaries) */
+const DICTS = {{dicts.json}};
+const FUNC_TREE = {{func-tree.json}};
+{{03-core.js}}
+
+{{04-data.js}}
+
+{{05-ui.js}}
+})();
+
+</script>
+</body>
+</html>

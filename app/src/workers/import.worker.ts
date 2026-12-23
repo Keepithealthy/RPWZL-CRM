@@ -1,10 +1,11 @@
 /// <reference lib="webworker" />
 /**
- * Import Web Worker: parses the index file (streaming gunzip), hashes and validates it and prepares batches. It holds
+ * Import Web Worker: reads the picked files (streaming), hashes and validates the entries and prepares batches. It holds
  * the light per-entry records; the main thread owns the network (session, retries) and pulls batches one at a time.
  */
 import { ImportEngine } from '../features/import/engine';
 import { ImportError } from '../features/import/parse';
+import { scanFiles } from '../features/import/register/convert';
 import type { WorkerRequest, WorkerResponse } from './import.protocol';
 
 const engine = new ImportEngine();
@@ -19,7 +20,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
         engine.setDecisions(m.decisions);
         break;
       case 'scan':
-        result = await engine.scan(m.file, (phase, done, total) => post({ type: 'progress', id: m.id, phase, done, total }));
+        result = await scanFiles(engine, m.files, (phase, done, total) => post({ type: 'progress', id: m.id, phase, done, total }));
         break;
       case 'state':
         result = engine.addState(m.text);

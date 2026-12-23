@@ -73,9 +73,10 @@ describe('reading the index', () => {
   it('refuses other versions, other formats and foreign layouts', async () => {
     const { p, r } = standardDataset();
     await expect(scanned(buildIndex({ p, r, version: 3 }))).rejects.toThrow(/nowsza wersja narzędzia RPWDL \(wersja indeksu 3\) — CRM trzeba zaktualizować/);
-    await expect(scanned(buildIndex({ p, r, format: 'something-else' }))).rejects.toThrow(/nie jest plik indeksu/);
+    await expect(scanned(buildIndex({ p, r, format: 'something-else' }))).rejects.toMatchObject({ messagePl: MSG_NOT_INDEX });
     // UX-R4-2: another JSON or plain text is "not an index"; a broken index layout says so and tells what to do next
     await expect(scanned('{"a":1}\n')).rejects.toMatchObject({ messagePl: MSG_NOT_INDEX });
+    await expect(scanned('{' + ' '.repeat(9_000_000))).rejects.toMatchObject({ messagePl: MSG_NOT_INDEX });
     await expect(scanned('to jest zwykły tekst\n')).rejects.toMatchObject({ messagePl: MSG_NOT_INDEX });
     await expect(scanned('{"format":"rpwdl-lead-index","version":2}\n')).rejects.toMatchObject({ messagePl: MSG_LAYOUT });
     expect(MSG_LAYOUT).toMatch(/Zapisz indeks ponownie .* wybierz nowy plik/);
