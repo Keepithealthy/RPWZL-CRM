@@ -20,6 +20,9 @@ Projekt: `ivrtdxyymdrykphanotk` (region Frankfurt, eu-central-1).
    konta ręcznie z zaznaczonym „Auto Confirm User” (punkt 2).
 3. **Udostępnij aplikacji tylko schemat `api`.** *Project Settings* → *Data API* → *Exposed schemas*: zostaw
    wyłącznie `api` (usuń `public` i `graphql_public`). Zapisz. Bez tego aplikacja zgłosi błąd połączenia.
+   W obecnym projekcie jest to już ustawione w samej bazie (23.12.2026, rola `authenticator`,
+   `pgrst.db_schemas = 'api'`). To ustawienie ma pierwszeństwo przed panelem: zmiana listy w panelu nie zadziała,
+   dopóki ktoś nie wykona `alter role authenticator reset pgrst.db_schemas; notify pgrst, 'reload config';`.
 4. **Adres strony.** *Authentication* → *URL Configuration* → *Site URL*: adres, pod którym będzie działać CRM
    (np. `https://crm.twojafirma.pl`). Dopóki nie ma hostingu, zostaw domyślny.
 5. **Zastosowanie struktury bazy (migracje)** robi osoba techniczna komendą `supabase db push` z repozytorium,
