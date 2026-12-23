@@ -6,6 +6,7 @@ import { Spinner } from './components/common';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { UiProvider } from './components/ui';
+import { ImportKeeper } from './features/import/ImportStatus';
 import LeadsScreen from './features/leads/LeadsScreen';
 
 const CardScreen = lazy(() => import('./features/card/CardScreen'));
@@ -27,6 +28,7 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <RequireAuth>
+            <ImportKeeper />
             <ErrorBoundary>
             <Suspense fallback={<div className="center-pad"><Spinner /></div>}>
               <Routes>

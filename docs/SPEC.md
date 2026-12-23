@@ -273,8 +273,10 @@ nie zmienia statusów, notatek, zadań ani decyzji walidacji." The proposal line
 after the import: those the database holds as decided and that gain no member are left out (`val_decisions().decidedProposals`; RD3-2).
 
 Step 3 "Zatwierdź import" → progress (batches, time left) → result summary and link "Zobacz zmiany" (report of
-`import_changes`: tabs nowe / zmienione / zniknęły / wróciły, filter "tylko leady z pracą w CRM"). Leaving the page
-during step 3 asks for confirmation; an interrupted import is aborted and can be repeated (idempotent).
+`import_changes`: tabs nowe / zmienione / zniknęły / wróciły, filter "tylko leady z pracą w CRM"). The import
+lives outside the screens (`features/import/session.ts`): it goes on, or waits for approval, while the owner uses other
+screens of the CRM, and the shell shows its state with a link back. Closing or reloading the tab before the end asks
+for confirmation, and so does signing out during step 3 (signing out clears the import); an interrupted import is aborted and can be repeated (idempotent).
 
 History table "Poprzednie importy": date, file, report date, counts, who.
 
