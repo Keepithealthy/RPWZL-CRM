@@ -29,7 +29,7 @@ const apiError = (status: number, type: string, msg = 'x') => Response.json({ ty
 beforeEach(() => {
   vi.stubEnv('VITE_SUPABASE_URL', 'https://db.test');
   vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'pk');
-  vi.stubEnv('ANTHROPIC_API_KEY', 'test-key');
+  vi.stubEnv('RPWZL_CRM_CLAUDE_API_KEY', 'test-key');
   vi.stubEnv('ANTHROPIC_BASE_URL', 'https://claude.test');
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -60,7 +60,7 @@ describe('POST /api/claude', () => {
   it('needs a signed-in user and a key, and asks nobody without them', async () => {
     const calls = network({ rpc: () => null, claude: () => null });
     expect((await call({ action: 'collect' }, '')).status).toBe(401);
-    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    vi.stubEnv('RPWZL_CRM_CLAUDE_API_KEY', '');
     const r = await call({ action: 'start', trial: true });
     expect([r.status, await r.json()]).toEqual([503, { error: 'no_key' }]);
     expect(calls).toEqual([]);

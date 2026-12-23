@@ -1,6 +1,6 @@
 // Assessment of the Walidacja queue by Claude (SPEC 4.7a, CONTRACT 5a). The browser calls POST /api/claude with the signed-in
 // owner's Supabase token; every database access uses that token and the publishable key, so the RPCs decide who may do what and
-// this function holds no database secret. The only secret is ANTHROPIC_API_KEY.
+// this function holds no database secret. The only secret is RPWZL_CRM_CLAUDE_API_KEY.
 //   {"action":"start","trial":true}  claims items, sends them to Claude as one Message Batch
 //   {"action":"collect"}             stores the answers of finished batches
 // Nothing here approves anything: that is api.ai_apply, with the confidence the owner has set. Register data is never logged.
@@ -220,7 +220,7 @@ export async function POST(request: Request): Promise<Response> {
     const authorization = request.headers.get('authorization') ?? '';
     if (!/^Bearer \S+$/.test(authorization)) throw new Refused(401, 'database', 'CR401');
     const body = (await request.json().catch(() => null)) as { action?: unknown; trial?: unknown } | null;
-    const apiKey = process.env.ANTHROPIC_API_KEY;
+    const apiKey = process.env.RPWZL_CRM_CLAUDE_API_KEY;
     if (!apiKey) throw new Refused(503, 'no_key');
     const rpc = rpcAs(authorization);
     const claude = new Anthropic({ apiKey });

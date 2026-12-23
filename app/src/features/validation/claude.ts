@@ -12,8 +12,8 @@ const USD_OUT = 10;
 export const costUsd = (inputTokens: number, outputTokens: number): number => (inputTokens * USD_IN + outputTokens * USD_OUT) / 1e6;
 
 const ERROR_PL: Record<string, string> = {
-  no_key: 'Brakuje klucza Claude. Dodaj w Vercel (projekt rpwzl-crm → Settings → Environment Variables) zmienną ANTHROPIC_API_KEY i wdróż aplikację ponownie.',
-  bad_key: 'Claude odrzucił klucz API. Sprawdź zmienną ANTHROPIC_API_KEY w Vercel albo utwórz nowy klucz w Claude Console.',
+  no_key: 'Brakuje klucza Claude. Dodaj w Vercel (projekt rpwzl-crm → Settings → Environment Variables) zmienną RPWZL_CRM_CLAUDE_API_KEY i wdróż aplikację ponownie.',
+  bad_key: 'Claude odrzucił klucz API. Sprawdź zmienną RPWZL_CRM_CLAUDE_API_KEY w Vercel albo utwórz nowy klucz w Claude Console.',
   no_credit: 'Na koncie Claude Console skończyły się środki. Doładuj je i spróbuj ponownie.',
   claude_busy: 'Claude jest chwilowo przeciążony albo przekroczono limit. Spróbuj ponownie za kilka minut.',
 };

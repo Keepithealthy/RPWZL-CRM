@@ -42,7 +42,7 @@ test.beforeAll(async () => {
   });
   await new Promise<void>((r) => { server.listen(0, '127.0.0.1', r); });
   process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  process.env.ANTHROPIC_API_KEY = 'test-key';
+  process.env.RPWZL_CRM_CLAUDE_API_KEY = 'test-key';
   process.env.VITE_SUPABASE_URL = LOCAL_URL;
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY = LOCAL_PUBLISHABLE_KEY;
 });

@@ -115,7 +115,7 @@ digits are in `nums`.
 | `{"action":"collect"}` | for every open run whose batch has ended: results → `ai_save` | `{finished, open}` |
 
 Errors: `{error, code?}` with `no_key` (503), `bad_key`, `no_credit`, `claude_busy`, `claude_failed`, `not_configured`, `bad_request`, or
-`database` with the RPC's code. The function has one secret, `ANTHROPIC_API_KEY` (Vercel, Production, Sensitive); it reaches the
+`database` with the RPC's code. The function has one secret, `RPWZL_CRM_CLAUDE_API_KEY` (Vercel, Production, Sensitive); it reaches the
 database only with the caller's token, so `require_owner()` runs before anything is spent. It logs error types, never data. A
 batch that cannot be created or recorded releases its items (and is cancelled). Results are kept by Anthropic for 29 days.
 

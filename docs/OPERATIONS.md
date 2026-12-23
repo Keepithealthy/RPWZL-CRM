@@ -131,7 +131,7 @@ Po ustaleniu adresu strony wpisz go w Supabase jako *Site URL* (punkt 1.4).
 1. Wejdź na platform.claude.com i załóż konto (to osobne konto od claude.ai).
 2. W ustawieniach płatności doładuj np. 25 USD i ustaw miesięczny limit wydatków.
 3. W sekcji *API Keys* utwórz klucz i skopiuj go. Nie wysyłaj go nikomu, także na czacie.
-4. W Vercel otwórz projekt *rpwzl-crm* → *Settings* → *Environment Variables* i dodaj zmienną `ANTHROPIC_API_KEY`: wklej klucz,
+4. W Vercel otwórz projekt *rpwzl-crm* → *Settings* → *Environment Variables* i dodaj zmienną `RPWZL_CRM_CLAUDE_API_KEY`: wklej klucz,
    zaznacz *Production* i *Sensitive*, zapisz. Zmienna zacznie działać po następnym wdrożeniu aplikacji.
 
 **Praca.** Na ekranie *Walidacja* kliknij „Zrób próbę na 200 pozycjach”. Wyniki przychodzą zwykle w ciągu godziny; w tym czasie
