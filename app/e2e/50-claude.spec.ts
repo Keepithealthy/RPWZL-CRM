@@ -107,6 +107,6 @@ test('a team member cannot start an assessment', async () => {
   }).then((r) => r.json() as Promise<{ access_token: string }>);
   const sent = batches.size;
   const res = await POST(new Request('http://x/api/claude', { method: 'POST', headers: { authorization: `Bearer ${token.access_token}` }, body: JSON.stringify({ action: 'start', trial: true }) }));
-  expect(await res.json()).toEqual({ error: 'database', code: 'CR403' });
+  expect(await res.json()).toMatchObject({ error: 'database', code: 'CR403' });
   expect(batches.size).toBe(sent);
 });

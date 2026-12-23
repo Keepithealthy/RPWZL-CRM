@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth, useMe } from '../features/auth/AuthProvider';
@@ -6,16 +6,19 @@ import { ImportStatus } from '../features/import/ImportStatus';
 import { getImportState } from '../features/import/session';
 import { rpc } from '../lib/api';
 import { useRefData } from '../lib/queries';
+import { readPref, writePref } from '../lib/prefs';
+import { useBotPanel } from '../features/bot/bot';
 import { daysSince, fmtDate, fmtNum } from '../lib/format';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Spinner } from './common';
 import { useUi } from './ui';
 
-const NAV: Array<{ to: string; label: string; owner?: boolean; badge?: 'today' }> = [
+const NAV: Array<{ to: string; label: string; owner?: boolean; badge?: 'today' | 'bot' }> = [
   { to: '/dzis', label: 'Dziś', badge: 'today' },
   { to: '/leady', label: 'Leady' },
   { to: '/zadania', label: 'Zadania' },
   { to: '/walidacja', label: 'Walidacja' },
+  { to: '/clawbot', label: 'Clawbot', badge: 'bot' },
   { to: '/listy', label: 'Listy' },
   { to: '/szablony', label: 'Szablony' },
   { to: '/import', label: 'Import', owner: true },
@@ -41,9 +44,12 @@ export function Layout() {
   const last = ref?.lastImport ?? null;
   const staleDays = ref?.settings.staleDays ?? 35;
   const age = daysSince(last?.reportDate);
-  const stale = last !== null && age !== null && age > staleDays;
+  // closing the notice hides it until data of another day is imported
+  const [closed, setClosed] = useState(() => readPref<string | null>('staleClosed', null));
+  const stale = last !== null && age !== null && age > staleDays && closed !== last.reportDate;
   const c = today.data?.counts;
-  const badge = c ? c.tasksOverdue + c.tasksToday + c.nextSteps : 0;
+  const bot = useBotPanel().data;
+  const badges = { today: c ? c.tasksOverdue + c.tasksToday + c.nextSteps : 0, bot: bot ? bot.open.filter((m) => m.status !== 'sending').length : 0 };
   const usageMb = usage.data ? usage.data.bytes / 1_048_576 : 0;
 
   return (
@@ -64,7 +70,7 @@ export function Layout() {
             <li key={n.to}>
               <NavLink to={n.to} className={({ isActive }) => (isActive ? 'active' : undefined)}>
                 {n.label}
-                {n.badge === 'today' && badge > 0 ? <span className="badge badge-red" aria-label={`${badge} do zrobienia`}>{fmtNum(badge)}</span> : null}
+                {n.badge && badges[n.badge] > 0 ? <span className="badge badge-red" aria-label={`${badges[n.badge]} do zrobienia`}>{fmtNum(badges[n.badge])}</span> : null}
               </NavLink>
             </li>
           ))}
@@ -72,7 +78,12 @@ export function Layout() {
       </nav>
       <main id="main" className="content" tabIndex={-1}>
         {isOwner ? <ImportStatus /> : null}
-        {stale ? <div className="alert alert-warn" role="status">Dane z rejestru są starsze niż {staleDays} dni — {isOwner ? 'wczytaj świeże pliki z rejestru (menu Import).' : 'poproś właściciela o wczytanie świeżych plików z rejestru.'}</div> : null}
+        {stale ? (
+          <div className="alert alert-warn" role="status">
+            <span>Dane z rejestru są starsze niż {staleDays} dni — {isOwner ? 'wczytaj świeże pliki z rejestru (menu Import).' : 'poproś właściciela o wczytanie świeżych plików z rejestru.'}</span>
+            <button type="button" className="btn-icon" aria-label="Zamknij komunikat" onClick={() => { writePref('staleClosed', last.reportDate); setClosed(last.reportDate); }}>✕</button>
+          </div>
+        ) : null}
         {isOwner && usageMb > 400 ? <div className="alert alert-warn" role="status">Baza zbliża się do limitu 500 MB (zajęte {fmtNum(Math.round(usageMb))} MB). Zajrzyj do Ustawień.</div> : null}
         {/* inside the shell, so a screen that fails to load (offline) keeps the menu visible (E2b) */}
         <ErrorBoundary>

@@ -58,7 +58,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return await rpc('me', {});
       } catch (e) {
         const err = toCrmError(e);
-        if (err.code === ERR.NOT_MEMBER || err.code === ERR.NOT_SIGNED_IN) {
+        // CR403 here means the bot's account, which works only through api/mcp.ts
+        if (err.code === ERR.NOT_MEMBER || err.code === ERR.NOT_SIGNED_IN || err.code === ERR.FORBIDDEN) {
           setNotice(err.messagePl);
           await supabase.auth.signOut();
         }

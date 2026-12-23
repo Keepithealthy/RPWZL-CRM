@@ -4,7 +4,9 @@
   "outputDirectory": "dist",
   "functions": {
     "api/keepalive.ts": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] },
-    "api/claude.ts": { "maxDuration": 120 }
+    "api/claude.ts": { "maxDuration": 120 },
+    "api/mail.ts": { "maxDuration": 60 },
+    "api/mcp.ts": { "maxDuration": 60 }
   },
   "schedules": { "keepalive": { "schedule": "23 */4 * * *", "function": "api/keepalive" } },
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],

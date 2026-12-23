@@ -188,11 +188,19 @@ the lists in SPEC 6.4 (public reference data, no personal data). `auto` rows are
 
 ### 4.5 `crm.ai_run`, `crm.ai_assessment` (writer: `ai_*` RPCs)
 
-`ai_run`: one Message Batch: `status` (preparing / running / done / failed), `trial`, `batch_id`, `model`, `items`, token counts, `error`,
+`ai_run`: one Message Batch: `status` (preparing / running / done / failed), `trial`, `batch_id`, `model`, `effort`, `rules`, `repeat_of`, `items`, token counts, `error`,
 who and when. `ai_assessment`: one row per assessed proposal or entry (`proposal_id` or `entry_id`); rows with the same
 (`run_id`, `item`) are one question to Claude. `subject_md5` identifies what was assessed, so an answer about older data is
 ignored. `applied_at` equals the decision's `decided_at` / `validated_at` while the decision is Claude's; `undo` (first row of the item)
 holds the state to restore. Not in the backup file. About 3 000 rows, under 2 MB, for the whole present queue.
+
+### 4.6 `crm.message`, `crm.bot_log`, `crm.mailbox` (writer: message, mail and `bot_*` RPCs)
+
+`message`: one e-mail or SMS. Out: draft → sending → sent / failed, or rejected; in: new → handled. `gmail_id` is unique, `thread_id` ties a
+conversation, `reply_to` the message answered, `auto` = sent without approval, `created_by` the author (null for a lead). A sent or received
+message is also an `activity`. `bot_log`: every change by the bot, for the daily limit and the log on screen, removed after 180 days.
+`mailbox`: one row with the address and the encrypted token. None of them is in the backup file. A message takes about 1–2 kB with its
+activity copy: 30 a day for a year stay under 25 MB.
 
 ## 5. CRM tables (writer: user RPCs)
 

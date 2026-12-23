@@ -13,6 +13,7 @@ const CardScreen = lazy(() => import('./features/card/CardScreen'));
 const TodayScreen = lazy(() => import('./features/today/TodayScreen'));
 const TasksScreen = lazy(() => import('./features/tasks/TasksScreen'));
 const TemplatesScreen = lazy(() => import('./features/templates/TemplatesScreen'));
+const BotScreen = lazy(() => import('./features/bot/BotScreen'));
 const ListsScreen = lazy(() => import('./features/lists/ListsScreen'));
 const SettingsScreen = lazy(() => import('./features/settings/SettingsScreen'));
 const UsersScreen = lazy(() => import('./features/users/UsersScreen'));
@@ -39,6 +40,7 @@ export function App() {
                   <Route path="/lead/:id" element={<CardScreen />} />
                   <Route path="/zadania" element={<TasksScreen />} />
                   <Route path="/walidacja" element={<ValidationScreen />} />
+                  <Route path="/clawbot" element={<BotScreen />} />
                   <Route path="/listy" element={<ListsScreen />} />
                   <Route path="/szablony" element={<TemplatesScreen />} />
                   <Route path="/import" element={<OwnerOnly><ImportScreen /></OwnerOnly>} />

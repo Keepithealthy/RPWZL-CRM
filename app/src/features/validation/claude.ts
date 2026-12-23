@@ -1,44 +1,40 @@
 /** Browser side of "Sprawdź z Claude": calls of the Vercel function /api/claude and of the ai_* RPCs. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { VALIDATION, type AiAnswer, type LeadRow } from '../../lib/contract';
-import { errorText, rpc, toCrmError } from '../../lib/api';
-import { supabase } from '../../lib/supabase';
+import { EFFORTS, MODELS } from '../../../api/_claude';
+import { VALIDATION, type AiAnswer, type AiEffort, type AiStatus, type LeadRow } from '../../lib/contract';
+import { errorText, rpc } from '../../lib/api';
+import { callFunction } from '../../lib/fn';
 import { useUi } from '../../components/ui';
 import { invalidateValidation } from './hooks';
 
-/** Message Batches price of the model in api/claude.ts, USD per million tokens. */
-const USD_IN = 2;
-const USD_OUT = 10;
-export const costUsd = (inputTokens: number, outputTokens: number): number => (inputTokens * USD_IN + outputTokens * USD_OUT) / 1e6;
+export const modelName = (id: string | null): string => MODELS.find((m) => m.id === id)?.name ?? id ?? '–';
+export const effortName = (id: AiEffort | null): string => EFFORTS.find((e) => e.id === id)?.name ?? '–';
+/** null for a model that is no longer on the list */
+export function costUsd(model: string | null, inputTokens: number, outputTokens: number): number | null {
+  const m = MODELS.find((x) => x.id === model);
+  return m ? (inputTokens * m.usdIn + outputTokens * m.usdOut) / 1e6 : null;
+}
+export const usd = (n: number): string => `${n.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+/** Expected cost of one item with these settings, from the use measured so far: with the same settings, else with any. */
+export function costPerItem(finished: AiStatus['finished'], model: string, effort: AiEffort): number | null {
+  const same = finished.filter((f) => f.model === model && f.effort === effort);
+  const from = same.length > 0 ? same : finished;
+  const sum = (k: 'items' | 'inputTokens' | 'outputTokens') => from.reduce((a, f) => a + f[k], 0);
+  const cost = costUsd(model, sum('inputTokens'), sum('outputTokens'));
+  return cost === null || sum('items') === 0 ? null : cost / sum('items');
+}
 
 const ERROR_PL: Record<string, string> = {
   no_key: 'Brakuje klucza Claude. Dodaj w Vercel (projekt rpwzl-crm → Settings → Environment Variables) zmienną RPWZL_CRM_CLAUDE_API_KEY i wdróż aplikację ponownie.',
   bad_key: 'Claude odrzucił klucz API. Sprawdź zmienną RPWZL_CRM_CLAUDE_API_KEY w Vercel albo utwórz nowy klucz w Claude Console.',
   no_credit: 'Na koncie Claude Console skończyły się środki. Doładuj je i spróbuj ponownie.',
+  unknown_model: 'Wybrany model nie jest już dostępny. Wybierz inny w Ustawieniach, w części „Claude”.',
   claude_busy: 'Claude jest chwilowo przeciążony albo przekroczono limit. Spróbuj ponownie za kilka minut.',
 };
 const FALLBACK_PL = 'Nie udało się połączyć z Claude. Spróbuj ponownie; jeśli się powtarza, daj znać osobie, która opiekuje się CRM.';
 
-export class ClaudeError extends Error {}
-export const claudeErrorText = (e: unknown): string => (e instanceof ClaudeError ? e.message : errorText(e));
-
-async function callClaude<T>(body: { action: 'start'; trial: boolean } | { action: 'collect' }): Promise<T> {
-  const { data } = await supabase.auth.getSession();
-  let res: Response;
-  try {
-    res = await fetch('/api/claude', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
-      body: JSON.stringify(body),
-    });
-  } catch (e) {
-    throw toCrmError(e);
-  }
-  const out = (await res.json().catch(() => null)) as (T & { error?: string; code?: string }) | null;
-  if (res.ok && out) return out;
-  if (out?.error === 'database' && out.code) throw toCrmError({ code: out.code });
-  throw new ClaudeError(ERROR_PL[out?.error ?? ''] ?? FALLBACK_PL);
-}
+type Start = { action: 'start'; trial: boolean; repeatRun?: number };
+const callClaude = <T,>(body: Start | { action: 'collect' }): Promise<T> => callFunction<T>('claude', body, ERROR_PL, FALLBACK_PL);
 
 export function useAiStatus() {
   return useQuery({ queryKey: ['val', 'ai'], queryFn: () => rpc('ai_status', {}) });
@@ -65,6 +61,9 @@ export async function startAll(trial: boolean): Promise<number> {
     if (trial || started === 0) return total;
   }
 }
+
+/** Assesses the items of an earlier run again with the present settings, to compare the two. */
+export const repeatRun = (run: number): Promise<{ started: number }> => callClaude({ action: 'start', trial: true, repeatRun: run });
 
 /** While batches are open, asks every minute whether they are ready; the answers above the threshold are then approved. */
 export function useCollect(enabled: boolean) {

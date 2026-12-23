@@ -134,6 +134,11 @@ Po ustaleniu adresu strony wpisz go w Supabase jako *Site URL* (punkt 1.4).
 4. W Vercel otwórz projekt *rpwzl-crm* → *Settings* → *Environment Variables* i dodaj zmienną `RPWZL_CRM_CLAUDE_API_KEY`: wklej klucz,
    zaznacz *Production* i *Sensitive*, zapisz. Zmienna zacznie działać po następnym wdrożeniu aplikacji.
 
+**Wybór modelu i zasad.** *Ustawienia* → *Claude*. Wybierasz model, dokładność i wielkość próby, możesz dopisać własne zasady i zobaczyć całą
+instrukcję. Na początku ustawiony jest Opus 5.6 ze średnią dokładnością. W tabeli „Historia ocen” widzisz koszt i zgodność z
+waszymi decyzjami. Żeby porównać modele: zmień model, zapisz, kliknij „Powtórz” przy wcześniejszej próbie. Zmiana modelu,
+dokładności albo zasad wyłącza automatyczne zatwierdzanie, dopóki nie włączysz go ponownie.
+
 **Praca.** Na ekranie *Walidacja* kliknij „Zrób próbę na 200 pozycjach”. Wyniki przychodzą zwykle w ciągu godziny; w tym czasie
 możesz zamknąć stronę. Próba niczego nie zatwierdza. Przejrzyj kilkadziesiąt ocenionych pozycji i zdecyduj o nich
 samodzielnie: tabela „Co Claude może zatwierdzać sam” pokaże, jak często się zgadzacie. Potem wybierz próg pewności i kliknij
@@ -142,7 +147,43 @@ samodzielnie: tabela „Co Claude może zatwierdzać sam” pokaże, jak często
 Claude dostaje dane z rejestru (nazwy, adresy, NIP-y, kontakty), nie dostaje waszych notatek ani statusów. Anthropic
 przechowuje je do 30 dni. Koszt widać w panelu.
 
-## 10. Opcja na przyszłość: sprawdzanie NIP w „Białej liście” MF
+## 10. Clawbot
+
+Clawbot (program OpenClaw na Twoim komputerze albo serwerze) pracuje w CRM na własnym koncie. Kolejność:
+
+**A. Konto bota**
+
+1. *Użytkownicy* → *Dodaj użytkownika*: adres e-mail dla bota, nazwa „Clawbot”, rola *bot*.
+2. W Supabase: *Authentication* → *Users* → *Add user* → *Create new user*: ten sam adres, długie hasło, zaznacz *Auto Confirm User*.
+   Nie używaj hasła, które masz gdzie indziej.
+
+**B. Ustawienia.** *Ustawienia* → *Clawbot*: wybierz listę leadów, wpisz zasady (co sprzedajecie, jakim tonem, jakie ceny może podać, kiedy oddać
+rozmowę człowiekowi), podpis i limity, zapisz, a na końcu kliknij „Włącz Clawbota”. Na początek najlepsza jest krótka lista, np. 20 leadów.
+
+**C. Podłączenie OpenClaw.** *Ustawienia* → *Clawbot* → „Jak podłączyć Clawbota”: strona ułoży linię z hasłem i polecenie do skopiowania.
+
+**D. Skrzynka Google** (potrzebna do wysyłania i odbierania e-maili; bez niej szkice wysyłasz ze swojej poczty)
+
+1. W panelu administratora Google Workspace utwórz osobną skrzynkę, np. dla działu handlowego.
+2. Na console.cloud.google.com zaloguj się na konto firmowe i utwórz projekt, np. „RPWZL CRM”.
+3. *APIs & Services* → *Library* → *Gmail API* → *Enable*.
+4. *Google Auth Platform*: podaj nazwę aplikacji i adres kontaktowy, a w *Audience* wybierz *Internal*. Dzięki temu Google nie wymaga weryfikacji aplikacji.
+5. *Clients* → *Create client* → *Web application*. W *Authorized redirect URIs* wpisz dokładnie `https://rpwzl-crm.vercel.app/ustawienia`.
+6. W Vercel (projekt *rpwzl-crm* → *Settings* → *Environment Variables*) dodaj `RPWZL_CRM_GOOGLE_CLIENT_ID` i `RPWZL_CRM_GOOGLE_CLIENT_SECRET` z wartościami od Google;
+   zaznacz *Production*, a przy drugiej także *Sensitive*. Potem trzeba wdrożyć aplikację ponownie.
+7. *Ustawienia* → *Clawbot* → „Połącz skrzynkę Google”. Zaloguj się na skrzynkę z punktu 1 i zgódź się na wysyłanie i czytanie wiadomości.
+
+**Codzienna praca.** Ekran *Clawbot*: zatwierdzasz albo odrzucasz szkice (powód odrzucenia bot przeczyta), widzisz odpowiedzi leadów i dziennik.
+Pierwszy e-mail do leada zawsze czeka na człowieka; w trwającej rozmowie bot odpowiada sam, w ustawionych godzinach i limitach.
+SMS-y wysyłasz ze swojego telefonu.
+
+**Gdy coś idzie źle.** „Wyłącz Clawbota” w Ustawieniach działa od razu. Jeśli hasło bota wyciekło, zmień je w Supabase i wyłącz bota na godzinę: tyle
+może jeszcze działać stare logowanie. Lead może próbować namówić bota do czegoś treścią e-maila; dlatego bot widzi tylko swoją listę, a limity są
+po stronie CRM. Cen i obietnic nie sprawdzi nikt poza Tobą: wpisz je jasno w zasadach.
+
+Kopia danych CRM nie zawiera konta bota, jego ustawień, szkiców ani skrzynki. Po odtworzeniu bazy powtórz A, B i punkt 7.
+
+## 11. Opcja na przyszłość: sprawdzanie NIP w „Białej liście” MF
 
 Nie jest wbudowane. Rządowe API pozwala sprawdzić, czy NIP jest czynnym podatnikiem VAT i jaka jest oficjalna
 nazwa, ale ma dzienny limit (wg źródeł nieoficjalnych ok. 3 000 NIP-ów dziennie), więc nadaje się do sprawdzania

@@ -78,7 +78,7 @@ select is((api.ai_status() ->> 'toAssess')::int, 0, 'claimed items are not offer
 select is(api.ai_claim(false, 500) ->> 'runId', null, 'a second claim finds nothing');
 
 -- answers ------------------------------------------------------------------------------------------------------------------------
-select lives_ok($$select api.ai_started(public.t_run(), 'msgbatch_test', 'claude-test')$$, 'the batch is recorded');
+select lives_ok($$select api.ai_started(public.t_run(), 'msgbatch_test', 'claude-opus-5-6', 'medium')$$, 'the batch is recorded');
 select is(jsonb_array_length(api.ai_status() -> 'openRuns'), 1, 'the run is open');
 insert into ctx values ('check', to_jsonb(public.t_item($$p.kind = 'account_check' and exists (select 1 from unnest(p.members) k where cardinality(private.minority_entries(k)) > 0)$$)));
 insert into ctx values ('net', to_jsonb(public.t_item($$p.kind = 'email'$$)));
@@ -93,7 +93,7 @@ select is((api.ai_save(public.t_run(), jsonb_build_array(
     jsonb_build_object('item', 999999, 'verdict', 'accept', 'confidence', 99, 'reason', 'obcy')), 1000, 500, true, null) ->> 'saved')::int, 4,
   'answers are stored; an unknown item is ignored');
 select is((api.ai_save(public.t_run(), '[]', 9, 9, true, 'x') ->> 'saved')::int, 0, 'a closed run ignores a second collection');
-select is((api.ai_status() #>> '{finished,inputTokens}')::int, 1000, 'token use is kept');
+select is((api.ai_status() #>> '{finished,0,inputTokens}')::int, 1000, 'token use is kept');
 select is((api.ai_status() ->> 'toAssess')::int, (select v::int from ctx where k = 'toassess') - 4, 'items without an answer can be assessed again');
 select is(public.t_int($$select count(*) from jsonb_array_elements(api.val_queue('networks', 0::smallint, null, 0, 200, 'accept')) x where x #>> '{ai,state}' = 'proposed'$$) >= 1, true, 'the queue filters on the answer');
 select throws_ok($$select api.val_queue('networks', 0::smallint, null, 0, 50, 'x')$$, 'CR422', null, 'an unknown answer filter is refused');
@@ -137,7 +137,7 @@ select throws_ok(format('select api.ai_undo(%s)', public.t_int($$select min(a.id
 select public.t_do($$insert into crm.val_proposal (kind, match_value, confidence, group_key, members)
   select 'person', 'npwz:lek:ai-test', 90, 'ai-test', array[(select account_key from crm.reg_entry where entity_type = 5 order by id limit 1), (select account_key from crm.reg_entry where entity_type = 4 order by id desc limit 1)]$$);
 insert into ctx values ('claim2', api.ai_claim(false, 500));
-select lives_ok($$select api.ai_started(public.t_run(), 'msgbatch_test2', 'claude-test')$$, 'second batch');
+select lives_ok($$select api.ai_started(public.t_run(), 'msgbatch_test2', 'claude-opus-5-6', 'medium')$$, 'second batch');
 select lives_ok($$select api.ai_save(public.t_run(), jsonb_build_array(jsonb_build_object('item', public.t_item('p.match_value = ''npwz:lek:ai-test'''), 'verdict', 'accept', 'confidence', 99, 'reason', 'x')), 1, 1, true, null)$$, 'answered');
 select is((api.ai_apply(100) ->> 'refused')::int, 1, 'a merge the rules forbid is refused');
 select is(public.t_int($$select status from crm.val_proposal where match_value = 'npwz:lek:ai-test'$$), 0, 'the proposal stays open');
@@ -152,6 +152,31 @@ select public.t_do($$update crm.ai_run set finished_at = now() - interval '1 hou
 select lives_ok(format($$select api.lead_update(%s, (select (api.lead_get(%s) #>> '{row,version}')::int), '{"validation":2}')$$, id, id), 'a person verifies the record Claude was unsure about')
   from (select public.t_int($$select id from crm.reg_entry where ks = 'P-00004'$$) as id) s;
 select is((select (x ->> 'agreed')::int from jsonb_array_elements(api.ai_status() -> 'levels') x where x ->> 'from' = '70'), 1, 'agreement with the team is measured');
+
+-- the owner's settings, comparison of runs ------------------------------------------------------------------------------------------
+select is(api.ai_config_get() #>> '{config,model}', 'claude-opus-5-6', 'default model');
+select is((select sum((x ->> 'agreed')::int)::int from jsonb_array_elements(api.ai_config_get() -> 'runs') x), 1, 'agreement is counted per run');
+select ok(public.t_int($$select count(*) from crm.app_setting where key = 'val.aiThreshold'$$) = 1, 'the threshold is set');
+select throws_ok($$select api.ai_config_set('{"model":"gpt","effort":"low","trialItems":50,"rules":""}')$$, 'CR422', null, 'a wrong model name is refused');
+select throws_ok($$select api.ai_config_set('{"model":"claude-haiku-5-5","effort":"low","trialItems":5,"rules":""}')$$, 'CR422', null, 'a wrong trial size is refused');
+select lives_ok($$select api.ai_config_set('{"model":"claude-opus-5-6","effort":"medium","trialItems":50,"rules":""}')$$, 'only the trial size changes');
+select ok(public.t_int($$select count(*) from crm.app_setting where key = 'val.aiThreshold'$$) = 1, 'which keeps the threshold');
+select is(api.ai_config_set('{"model":"claude-haiku-5-5","effort":"high","trialItems":50,"rules":"  Sieci aptek odrzucaj.  "}'),
+  '{"model":"claude-haiku-5-5","effort":"high","trialItems":50,"rules":"Sieci aptek odrzucaj."}'::jsonb, 'model, effort and rules are stored');
+select is(api.ai_status() ->> 'threshold', null, 'another model switches automatic approval off');
+select is((select sum((x ->> 'checked')::int)::int from jsonb_array_elements(api.ai_status() -> 'levels') x), 0, 'and the measured agreement starts anew');
+select lives_ok($$select api.ai_threshold_set(50)$$, 'even with a threshold');
+select is((api.ai_apply(100) ->> 'applied')::int, 0, 'answers of the former settings are not approved');
+insert into ctx values ('first', to_jsonb(public.t_int('select min(id) from crm.ai_run')));
+insert into ctx values ('repeat', api.ai_claim(true, 500, (select v::int from ctx where k = 'first')));
+select ok((select count(*) from ctx, jsonb_array_elements(v -> 'items') x where k = 'repeat' and x #>> '{entry,name}' = public.t_text($$select name from crm.reg_entry where ks = 'P-00004'$$)) = 1,
+  'a repeated run takes the item the team has decided on');
+select is((select count(*)::int from ctx, jsonb_array_elements(v -> 'items') x where k = 'repeat' and x #>> '{entry,name}' = public.t_text($$select name from crm.reg_entry where ks = 'P-00003'$$)), 0,
+  'but not one Claude decided itself');
+select lives_ok($$select api.ai_started(public.t_run(), 'msgbatch_rep', 'claude-haiku-5-5', 'high', 'Sieci aptek odrzucaj.')$$, 'started with the new settings');
+select lives_ok($$select api.ai_save(public.t_run(), jsonb_build_array(jsonb_build_object('item', public.t_item('e.ks = ''P-00004'''), 'verdict', 'reject', 'confidence', 88, 'reason', 'x')), 10, 5, true, null)$$, 'answered');
+select is((select (x ->> 'checked') || '/' || (x ->> 'agreed') from jsonb_array_elements(api.ai_status() -> 'levels') x where x ->> 'from' = '85'), '1/0', 'the new settings are compared with the decision of the team');
+select is(jsonb_array_length(api.ai_status() -> 'finished'), 2, 'use is reported per model');
 
 select * from finish();
 rollback;

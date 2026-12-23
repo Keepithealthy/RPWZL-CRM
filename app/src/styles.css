@@ -130,3 +130,7 @@ progress { width: 100%; height: 14px; }
 /* the name is never the narrowest column: a minimum width and a third line below 1366 px (UX-R4-1) */
 .grid td.col-name { min-width: 220px; }
 @media (max-width: 1365px) { .grid td.col-name .name-text { -webkit-line-clamp: 3; } }
+.msg { border-top: 1px solid var(--line); padding: 12px 0; } .msg h3 { margin: 0 0 6px; } .msg-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.quote { margin: 0 0 10px; padding: 6px 12px; border-left: 3px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow-y: auto; }
+.prompt { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow-y: auto; padding: 10px; border: 1px solid var(--line); border-radius: 6px; font-size: .85rem; }
+#claude, #clawbot { scroll-margin-top: 60px; }

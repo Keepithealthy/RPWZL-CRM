@@ -1,8 +1,10 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SYSTEM } from '../../../api/_claude';
 import { POST, answersOf, batchRequests } from '../../../api/claude';
 
 type Json = Record<string, unknown>;
+const config = { model: 'claude-sonnet-5-6', effort: 'low' as const, trialItems: 50, rules: 'Apteki odrzucaj.' };
 const items = (n: number) => Array.from({ length: n }, (_, i) => ({ item: i + 1, question: 'network' }));
 const answer = (item: number, o: Json = {}) => ({ item, verdict: 'accept', confidence: 90, reason: 'Ta sama marka.', network_name: null, fixed_email: null, ...o });
 const message = (results: unknown, o: Json = {}) => ({ stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: JSON.stringify({ results }) }], usage: { input_tokens: 100, output_tokens: 50 }, ...o });
@@ -17,7 +19,7 @@ function network(h: { rpc: (name: string, args: Json) => unknown; claude: (metho
     const isRpc = url.hostname === 'db.test';
     const what = isRpc ? url.pathname.split('/').pop()! : `${init?.method ?? 'GET'} ${url.pathname}`.toUpperCase();
     calls.push({ to: isRpc ? 'rpc' : 'claude', what, body, headers });
-    const out = isRpc ? h.rpc(what, body) : h.claude((init?.method ?? 'GET').toUpperCase(), url.pathname, body);
+    const out = what === 'ai_config_get' ? { config, runs: [] } : isRpc ? h.rpc(what, body) : h.claude((init?.method ?? 'GET').toUpperCase(), url.pathname, body);
     return out instanceof Response ? out : Response.json(out);
   }));
   return calls;
@@ -37,9 +39,15 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(
 
 describe('batchRequests', () => {
   it('puts ten items into a request and names the range', () => {
-    const r = batchRequests(items(23));
+    const r = batchRequests(items(23), config);
     expect(r.map((x) => x.custom_id)).toEqual(['items_1_10', 'items_11_20', 'items_21_23']);
     expect(JSON.parse(r[2]!.params.messages[0]!.content as string)).toEqual({ items: items(23).slice(20) });
+  });
+  it("uses the owner's model, effort and rules", () => {
+    const [r] = batchRequests(items(1), config);
+    expect(r!.params).toMatchObject({ model: 'claude-sonnet-5-6', max_tokens: 16_000, output_config: { effort: 'low' } });
+    expect(r!.params.system).toContain('Apteki odrzucaj.');
+    expect(batchRequests(items(1), { ...config, effort: 'high', rules: ' ' })[0]!.params).toMatchObject({ max_tokens: 64_000, system: SYSTEM });
   });
 });
 
@@ -66,24 +74,31 @@ describe('POST /api/claude', () => {
     expect(calls).toEqual([]);
   });
 
-  it('starts a trial: claims 200, creates the batch, records it; the user token goes to the database only', async () => {
+  it('starts a trial: claims the size set by the owner, creates the batch, records it; the user token goes to the database only', async () => {
     const calls = network({
       rpc: (n) => (n === 'ai_claim' ? { runId: 7, items: items(12) } : { ok: true }),
       claude: () => ({ id: 'msgbatch_1', processing_status: 'in_progress' }),
     });
     const r = await call({ action: 'start', trial: true });
     expect(await r.json()).toEqual({ started: 12 });
-    expect(calls.map((c) => c.what)).toEqual(['ai_claim', 'POST /V1/MESSAGES/BATCHES', 'ai_started']);
-    expect(calls[0]!.body).toEqual({ p_trial: true, p_limit: 200 });
-    expect(calls[2]!.body).toMatchObject({ p_run_id: 7, p_batch_id: 'msgbatch_1' });
+    expect(calls.map((c) => c.what)).toEqual(['ai_config_get', 'ai_claim', 'POST /V1/MESSAGES/BATCHES', 'ai_started']);
+    expect(calls[1]!.body).toEqual({ p_trial: true, p_limit: 50, p_repeat_run: null });
+    expect(calls[3]!.body).toEqual({ p_run_id: 7, p_batch_id: 'msgbatch_1', p_model: 'claude-sonnet-5-6', p_effort: 'low', p_rules: 'Apteki odrzucaj.' });
     expect(calls[0]!.headers.get('authorization')).toBe('Bearer user-token');
-    expect([...calls[1]!.headers.values()].join(' ')).not.toContain('user-token');
+    expect([...calls[2]!.headers.values()].join(' ')).not.toContain('user-token');
+  });
+
+  it('repeats an earlier run with all of its items', async () => {
+    const calls = network({ rpc: (n) => (n === 'ai_claim' ? { runId: 8, items: items(2) } : { ok: true }), claude: () => ({ id: 'msgbatch_2', processing_status: 'in_progress' }) });
+    expect(await (await call({ action: 'start', trial: true, repeatRun: 7 })).json()).toEqual({ started: 2 });
+    expect(calls[1]!.body).toEqual({ p_trial: true, p_limit: 500, p_repeat_run: 7 });
+    expect((await call({ action: 'start', trial: true, repeatRun: 'x' })).status).toBe(400);
   });
 
   it('spends nothing when the database refuses the user', async () => {
     const calls = network({ rpc: () => Response.json({ code: 'CR403', message: 'forbidden' }, { status: 400 }), claude: () => null });
     const r = await call({ action: 'start', trial: true });
-    expect(await r.json()).toEqual({ error: 'database', code: 'CR403' });
+    expect(await r.json()).toEqual({ error: 'database', code: 'CR403', message: 'forbidden' });
     expect(calls.every((c) => c.to === 'rpc')).toBe(true);
   });
 
