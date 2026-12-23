@@ -8,7 +8,7 @@ Ważne zasady na start:
 - Nigdy nie wklejaj nikomu (także Claude) hasła do bazy, „secret key” (`sb_secret_…`) ani haseł użytkowników.
   Aplikacja potrzebuje tylko adresu projektu i klucza publicznego („publishable key”, `sb_publishable_…`).
 - Projekt Supabase jest na planie darmowym (Free): baza do 500 MB, **bez kopii zapasowych**, a projekt
-  **usypia się po 7 dniach bez używania**. Dlatego raz w miesiącu pobieraj „Kopię danych CRM” (punkt 6).
+  **może usnąć po 7 dniach bez używania** (punkt 7). Dlatego raz w miesiącu pobieraj „Kopię danych CRM” (punkt 6).
 
 ## 1. Jednorazowe przygotowanie projektu Supabase
 
@@ -48,7 +48,7 @@ Ostatniego właściciela nie da się usunąć ani zdegradować.
 ## 3. Comiesięczne odświeżenie danych z rejestru
 
 1. Pobierz aktualne pliki ZIP z rejestru RPWDL (te same co zwykle, 9 plików).
-2. Otwórz narzędzie RPWDL (plik `leadfilter.html`), przeciągnij pliki ZIP, poczekaj na wczytanie.
+2. Otwórz narzędzie RPWDL (plik `rpwdl-leadfilter.html`), przeciągnij pliki ZIP, poczekaj na wczytanie.
 3. Kliknij „Zapisz indeks do pliku” — powstanie `rpwdl-index-RRRR-MM-DD.json.gz` (ok. 60 MB).
 4. W CRM: *Import* → wybierz ten plik. CRM porówna go z bazą i pokaże „Co się zmieni”: nowe wpisy, zmienione
    kontakty, wpisy, które zniknęły z rejestru. Plik nie jest nigdzie wysyłany w całości — tylko zmiany.
@@ -100,7 +100,9 @@ Plik zawiera dane osobowe: przechowuj go na firmowym dysku, nie wysyłaj e-maile
 
 - Po 7 dniach bez używania Supabase usypia darmowy projekt; CRM wtedy się nie łączy. Wejdź do panelu Supabase,
   otwórz projekt i kliknij „Restore project”. Po kilku minutach CRM działa jak wcześniej (dane zostają).
-  Aby tego uniknąć, wystarczy, że ktoś z zespołu zaloguje się do CRM przynajmniej raz w tygodniu.
+  CRM na Vercelu sam odpytuje bazę co 4 godziny, żeby temu zapobiec. Supabase nie daje na to gwarancji (daje ją
+  tylko płatny plan), więc gdy przyjdzie e-mail z ostrzeżeniem o uśpieniu, otwórz projekt w panelu Supabase.
+  Sprawdzenie: Vercel → projekt → *Observability* → *Schedules* → `keepalive`. Na innym hostingu to nie działa.
 - Jeśli projekt zostałby utracony: osoba techniczna zakłada nowy projekt i stosuje migracje (punkt 1), Ty
   dodajesz siebie jako właściciela, importujesz plik indeksu rejestru (punkt 3), a potem *Ustawienia* →
   „Przywróć z kopii…” i wskazujesz ostatni plik `crm-kopia-…`. Stracisz tylko zmiany od daty tej kopii.

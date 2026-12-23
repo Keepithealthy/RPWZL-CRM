@@ -11,6 +11,7 @@ Customer.io). Polish UI, three users, Supabase Free plan.
 | `docs/CONTRACT.md` | RPCs, payloads, import mapping, directory ownership |
 | `docs/OPERATIONS.md` | owner manual (Polish): users, import, export, backup, paused project |
 | `app/` | Vite + React + TypeScript SPA (static; `app/src/lib/contract.ts` = typed contract) |
+| `tools/rpwdl-leadfilter/` | offline HTML tool that turns the RPWDL ZIPs into the index file the CRM imports |
 | `supabase/` | Supabase CLI project: `config.toml`, `migrations/`, `tests/` (pgTAP), `seed.sql` (synthetic) |
 
 ## Quick start (developers)

@@ -1,0 +1,459 @@
+[
+ {
+  "c": "HC.1.",
+  "n": "Usługi lecznicze",
+  "k": [
+   {
+    "c": "HC.1.1.",
+    "n": "Leczenie stacjonarne",
+    "k": []
+   },
+   {
+    "c": "HC.1.2.",
+    "n": "Leczenie stacjonarne \"jednego dnia\"",
+    "k": []
+   },
+   {
+    "c": "HC.1.3.",
+    "n": "Leczenie ambulatoryjne",
+    "k": [
+     {
+      "c": "HC.1.3.1.",
+      "n": "Leczenie w ramach podstawowej opieki zdrowotnej",
+      "k": []
+     },
+     {
+      "c": "HC.1.3.2.",
+      "n": "Leczenie stomatologiczne",
+      "k": []
+     },
+     {
+      "c": "HC.1.3.3.",
+      "n": "Leczenie ambulatoryjne specjalistyczne",
+      "k": []
+     },
+     {
+      "c": "HC.1.3.4.",
+      "n": "Leczenie w trybie hostelowym",
+      "k": []
+     },
+     {
+      "c": "HC.1.3.5.",
+      "n": "Leczenie w domu pacjenta",
+      "k": []
+     },
+     {
+      "c": "HC.1.3.9.",
+      "n": "Pozostała opieka ambulatoryjna",
+      "k": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "c": "HC.2.",
+  "n": "Usługi rehabilitacyjne",
+  "k": [
+   {
+    "c": "HC.2.1.",
+    "n": "Rehabilitacja stacjonarna",
+    "k": []
+   },
+   {
+    "c": "HC.2.2.",
+    "n": "Rehabilitacja dzienna",
+    "k": []
+   },
+   {
+    "c": "HC.2.3.",
+    "n": "Rehabilitacja ambulatoryjna",
+    "k": []
+   },
+   {
+    "c": "HC.2.4.",
+    "n": "Rehabilitacja w domu pacjenta",
+    "k": []
+   },
+   {
+    "c": "HC.2.9.",
+    "n": "Pozostała rehabilitacja ambulatoryjna",
+    "k": []
+   }
+  ]
+ },
+ {
+  "c": "HC.3.",
+  "n": "Długoterminowa opieka pielęgnacyjna",
+  "k": [
+   {
+    "c": "HC.3.1.",
+    "n": "Stacjonarna długoterminowa opieka pielęgnacyjna",
+    "k": []
+   },
+   {
+    "c": "HC.3.2.",
+    "n": "Długoterminowa dzienna opieka pielęgnacyjna",
+    "k": []
+   },
+   {
+    "c": "HC.3.3.",
+    "n": "Długoterminowa opieka pielęgnacyjna świadczona w domu pacjenta",
+    "k": []
+   },
+   {
+    "c": "HC.3.4.",
+    "n": "Długoterminowa opieka pielęgnacyjna świadczona w trybie hostelowym",
+    "k": []
+   }
+  ]
+ },
+ {
+  "c": "HC.4.",
+  "n": "Pomocnicze usługi opieki zdrowotnej",
+  "k": [
+   {
+    "c": "HC.4.1.",
+    "n": "Badania laboratoryjne",
+    "k": []
+   },
+   {
+    "c": "HC.4.2.",
+    "n": "Diagnostyka obrazowa",
+    "k": [
+     {
+      "c": "HC.4.2.1.",
+      "n": "USG",
+      "k": []
+     },
+     {
+      "c": "HC.4.2.2.",
+      "n": "Tomografia komputerowa",
+      "k": []
+     },
+     {
+      "c": "HC.4.2.3.",
+      "n": "Rentgenodiagnostyka",
+      "k": []
+     },
+     {
+      "c": "HC.4.2.4.",
+      "n": "Rezonans magnetyczny",
+      "k": []
+     },
+     {
+      "c": "HC.4.2.5.",
+      "n": "Scyntygrafia",
+      "k": []
+     },
+     {
+      "c": "HC.4.2.6.",
+      "n": "Angiografia",
+      "k": []
+     },
+     {
+      "c": "HC.4.2.7.",
+      "n": "Endoskopia",
+      "k": []
+     },
+     {
+      "c": "HC.4.2.8.",
+      "n": "Pozytonowa tomografia emisyjna",
+      "k": []
+     },
+     {
+      "c": "HC.4.2.9.",
+      "n": "Inne",
+      "k": []
+     }
+    ]
+   },
+   {
+    "c": "HC.4.3.",
+    "n": "Pomoc doraźna i ratownictwo medyczne",
+    "k": [
+     {
+      "c": "HC.4.3.1.",
+      "n": "Wyjazdowa pomoc lekarska",
+      "k": [
+       {
+        "c": "HC.4.3.1.1.",
+        "n": "Nocna i świąteczna pomoc lekarska",
+        "k": []
+       },
+       {
+        "c": "HC.4.3.1.2.",
+        "n": "Dzienna pomoc lekarska",
+        "k": []
+       }
+      ]
+     },
+     {
+      "c": "HC.4.3.2.",
+      "n": "Pomoc doraźna - świadczenia udzielane na miejscu w zakładzie leczniczym",
+      "k": []
+     },
+     {
+      "c": "HC.4.3.3.",
+      "n": "Ratownictwo medyczne naziemne",
+      "k": []
+     },
+     {
+      "c": "HC.4.3.4.",
+      "n": "Ratownictwo medyczne lotnicze",
+      "k": []
+     },
+     {
+      "c": "HC.4.3.5.",
+      "n": "Ratownictwo medyczne wodne",
+      "k": []
+     },
+     {
+      "c": "HC.4.3.9.",
+      "n": "Pozostałe",
+      "k": []
+     }
+    ]
+   },
+   {
+    "c": "HC.4.4.",
+    "n": "Usługi w zakresie dializowania",
+    "k": []
+   },
+   {
+    "c": "HC.4.5.",
+    "n": "Pobieranie oraz magazynowanie krwi, narządów, tkanek oraz szpiku kostnego",
+    "k": [
+     {
+      "c": "HC.4.5.1.",
+      "n": "Pobieranie oraz magazynowanie krwi",
+      "k": []
+     },
+     {
+      "c": "HC.4.5.2.",
+      "n": "Pobieranie oraz magazynowanie narządów, tkanek oraz szpiku kostnego",
+      "k": []
+     }
+    ]
+   },
+   {
+    "c": "HC.4.6.",
+    "n": "Usługi pielęgnacyjne",
+    "k": []
+   },
+   {
+    "c": "HC.4.7.",
+    "n": "Opieka nad osobami w starszym wieku",
+    "k": []
+   },
+   {
+    "c": "HC.4.8.",
+    "n": "Diagnostyka patomorfologiczna",
+    "k": [
+     {
+      "c": "HC.4.8.1.",
+      "n": "Cytologia",
+      "k": []
+     },
+     {
+      "c": "HC.4.8.2.",
+      "n": "Histopatologia",
+      "k": []
+     },
+     {
+      "c": "HC.4.8.3.",
+      "n": "Techniki specjalne",
+      "k": []
+     },
+     {
+      "c": "HC.4.8.4.",
+      "n": "Badania molekularne",
+      "k": []
+     }
+    ]
+   },
+   {
+    "c": "HC.4.9.",
+    "n": "Pozostałe usługi pomocnicze",
+    "k": []
+   }
+  ]
+ },
+ {
+  "c": "HC.5.",
+  "n": "Dostarczanie produktów leczniczych lub wyrobów dla pacjentów ambulatoryjnych",
+  "k": [
+   {
+    "c": "HC.5.1.",
+    "n": "Produkty lecznicze",
+    "k": []
+   },
+   {
+    "c": "HC.5.2.",
+    "n": "Wyroby",
+    "k": [
+     {
+      "c": "HC.5.2.1.",
+      "n": "Okulary i pozostałe produkty optyczne",
+      "k": []
+     },
+     {
+      "c": "HC.5.2.2.",
+      "n": "Przedmioty ortopedyczne i środki pomocnicze",
+      "k": []
+     },
+     {
+      "c": "HC.5.2.3.",
+      "n": "Środki wspomagania słuchu",
+      "k": []
+     },
+     {
+      "c": "HC.5.2.4.",
+      "n": "Urządzenia medyczne",
+      "k": []
+     },
+     {
+      "c": "HC.5.2.5.",
+      "n": "Przedmioty protetyki stomatologicznej",
+      "k": []
+     },
+     {
+      "c": "HC.5.2.9.",
+      "n": "Pozostałe wyroby",
+      "k": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "c": "HC.6.",
+  "n": "Profilaktyka i zdrowie publiczne",
+  "k": [
+   {
+    "c": "HC.6.1.",
+    "n": "Opieka nad rodziną, matką i dzieckiem",
+    "k": [
+     {
+      "c": "HC.6.1.1.",
+      "n": "Planowanie rodziny i poradnictwo rodzinne",
+      "k": []
+     },
+     {
+      "c": "HC.6.1.2.",
+      "n": "Zdrowie matki i dziecka",
+      "k": []
+     },
+     {
+      "c": "HC.6.1.3.",
+      "n": "Opieka nad zdrowym dzieckiem",
+      "k": []
+     },
+     {
+      "c": "HC.6.1.9.",
+      "n": "Inna",
+      "k": []
+     }
+    ]
+   },
+   {
+    "c": "HC.6.2.",
+    "n": "Medycyna szkolna",
+    "k": []
+   },
+   {
+    "c": "HC.6.3.",
+    "n": "Zapobieganie chorobom zakaźnym",
+    "k": [
+     {
+      "c": "HC.6.3.1.",
+      "n": "Szczepienia",
+      "k": []
+     },
+     {
+      "c": "HC.6.3.9.",
+      "n": "Pozostałe usługi w zakresie zapobiegania chorobom zakaźnym",
+      "k": []
+     }
+    ]
+   },
+   {
+    "c": "HC.6.4.",
+    "n": "Zapobieganie chorobom niezakaźnym",
+    "k": []
+   },
+   {
+    "c": "HC.6.5.",
+    "n": "Medycyna pracy",
+    "k": [
+     {
+      "c": "HC.6.5.1.",
+      "n": "Badania kierowców",
+      "k": []
+     },
+     {
+      "c": "HC.6.5.9.",
+      "n": "Pozostałe usługi w zakresie medycyny pracy",
+      "k": []
+     }
+    ]
+   },
+   {
+    "c": "HC.6.6.",
+    "n": "Medycyna sportowa",
+    "k": []
+   },
+   {
+    "c": "HC.6.7.",
+    "n": "Oświata i promocja zdrowia",
+    "k": []
+   },
+   {
+    "c": "HC.6.9.",
+    "n": "Pozostałe usługi w zakresie zdrowia publicznego",
+    "k": []
+   }
+  ]
+ },
+ {
+  "c": "HC.R.",
+  "n": "Funkcje powiązane z ochroną zdrowia",
+  "k": [
+   {
+    "c": "HC.R.2.",
+    "n": "Kształcenie i szkolenie personelu medycznego",
+    "k": []
+   },
+   {
+    "c": "HC.R.3.",
+    "n": "Badania i rozwój w ochronie zdrowia",
+    "k": []
+   },
+   {
+    "c": "HC.R.4.",
+    "n": "Kontrola żywności, higieny i wody pitnej",
+    "k": []
+   },
+   {
+    "c": "HC.R.5.",
+    "n": "Zdrowie środowiskowe",
+    "k": []
+   },
+   {
+    "c": "HC.R.6.",
+    "n": "Nadzór radiologiczny",
+    "k": []
+   },
+   {
+    "c": "HC.R.7.",
+    "n": "Nadzór i kontrola sanitarna",
+    "k": []
+   },
+   {
+    "c": "HC.R.8.",
+    "n": "Nadzór epidemiologiczny",
+    "k": []
+   }
+  ]
+ }
+]

@@ -1,0 +1,3064 @@
+{
+ "spec": {
+  "0010": {
+   "name": "Poradnia (gabinet) lekarza podstawowej opieki zdrowotnej",
+   "group": "0"
+  },
+  "0011": {
+   "name": "Poradnia (gabinet) lekarza podstawowej opieki zdrowotnej dla dzieci",
+   "group": "0"
+  },
+  "0012": {
+   "name": "Poradnia (gabinet) podstawowej opieki zdrowotnej",
+   "group": "0"
+  },
+  "0013": {
+   "name": "Poradnia (gabinet) podstawowej opieki zdrowotnej dla dzieci",
+   "group": "0"
+  },
+  "0014": {
+   "name": "Poradnia (gabinet) lekarza rodzinnego",
+   "group": "0"
+  },
+  "0015": {
+   "name": "Poradnia (gabinet) lekarza rodzinnego dla dzieci",
+   "group": "0"
+  },
+  "0016": {
+   "name": "Poradnia (gabinet) nocnej i świątecznej opieki zdrowotnej",
+   "group": "0"
+  },
+  "0017": {
+   "name": "Poradnia (gabinet) nocnej i świątecznej opieki zdrowotnej dla dzieci",
+   "group": "0"
+  },
+  "0020": {
+   "name": "Punkt felczerski",
+   "group": "0"
+  },
+  "0021": {
+   "name": "Punkt felczerski dla dzieci",
+   "group": "0"
+  },
+  "0032": {
+   "name": "Poradnia (gabinet) pielęgniarki podstawowej opieki zdrowotnej",
+   "group": "0"
+  },
+  "0033": {
+   "name": "Poradnia (gabinet) pielęgniarki podstawowej opieki zdrowotnej dla dzieci",
+   "group": "0"
+  },
+  "0034": {
+   "name": "Poradnia (gabinet) położnej podstawowej opieki zdrowotnej",
+   "group": "0"
+  },
+  "0035": {
+   "name": "Poradnia (gabinet) położnej podstawowej opieki zdrowotnej dla dzieci",
+   "group": "0"
+  },
+  "0036": {
+   "name": "Poradnia (gabinet) pielęgniarki rodzinnej",
+   "group": "0"
+  },
+  "0037": {
+   "name": "Poradnia (gabinet) pielęgniarki rodzinnej dla dzieci",
+   "group": "0"
+  },
+  "0038": {
+   "name": "Poradnia (gabinet) położnej rodzinnej",
+   "group": "0"
+  },
+  "0039": {
+   "name": "Poradnia (gabinet) położnej rodzinnej dla dzieci",
+   "group": "0"
+  },
+  "0040": {
+   "name": "Gabinet profilaktyki zdrowotnej i pomocy przedlekarskiej",
+   "group": "0"
+  },
+  "0041": {
+   "name": "Gabinet profilaktyki zdrowotnej i pomocy przedlekarskiej dla dzieci",
+   "group": "0"
+  },
+  "1000": {
+   "name": "Poradnia chorób wewnętrznych",
+   "group": "1"
+  },
+  "1001": {
+   "name": "Poradnia chorób wewnętrznych dla dzieci",
+   "group": "1"
+  },
+  "1008": {
+   "name": "Poradnia chorób metabolicznych",
+   "group": "1"
+  },
+  "1009": {
+   "name": "Poradnia chorób metabolicznych dla dzieci",
+   "group": "1"
+  },
+  "1010": {
+   "name": "Poradnia alergologiczna",
+   "group": "1"
+  },
+  "1011": {
+   "name": "Poradnia alergologiczna dla dzieci",
+   "group": "1"
+  },
+  "1020": {
+   "name": "Poradnia diabetologiczna",
+   "group": "1"
+  },
+  "1021": {
+   "name": "Poradnia diabetologiczna dla dzieci",
+   "group": "1"
+  },
+  "1022": {
+   "name": "Poradnia leczenia zespołu stopy cukrzycowej",
+   "group": "1"
+  },
+  "1023": {
+   "name": "Poradnia leczenia zespołu stopy cukrzycowej dla dzieci",
+   "group": "1"
+  },
+  "1024": {
+   "name": "Poradnia leczenia ran przewlekłych",
+   "group": "1"
+  },
+  "1025": {
+   "name": "Poradnia leczenia ran przewlekłych dla dzieci",
+   "group": "1"
+  },
+  "1027": {
+   "name": "Poradnia endokrynologii i diabetologii dziecięcej",
+   "group": "1"
+  },
+  "1030": {
+   "name": "Poradnia endokrynologiczna",
+   "group": "1"
+  },
+  "1031": {
+   "name": "Poradnia endokrynologiczna dla dzieci",
+   "group": "1"
+  },
+  "1032": {
+   "name": "Poradnia endokrynologiczno-ginekologiczna",
+   "group": "1"
+  },
+  "1033": {
+   "name": "Poradnia endokrynologiczno-ginekologiczna dla dzieci",
+   "group": "1"
+  },
+  "1034": {
+   "name": "Poradnia andrologiczna",
+   "group": "1"
+  },
+  "1035": {
+   "name": "Poradnia andrologiczna dla dzieci",
+   "group": "1"
+  },
+  "1036": {
+   "name": "Poradnia leczenia niepłodności",
+   "group": "1"
+  },
+  "1037": {
+   "name": "Poradnia leczenia niepłodności dla dzieci",
+   "group": "1"
+  },
+  "1038": {
+   "name": "Poradnia chorób tarczycy",
+   "group": "1"
+  },
+  "1039": {
+   "name": "Poradnia chorób tarczycy dla dzieci",
+   "group": "1"
+  },
+  "1040": {
+   "name": "Poradnia endokrynologiczna osteoporozy",
+   "group": "1"
+  },
+  "1041": {
+   "name": "Poradnia endokrynologiczna osteoporozy dla dzieci",
+   "group": "1"
+  },
+  "1050": {
+   "name": "Poradnia gastroenterologiczna",
+   "group": "1"
+  },
+  "1051": {
+   "name": "Poradnia gastroenterologiczna dla dzieci",
+   "group": "1"
+  },
+  "1056": {
+   "name": "Poradnia hepatologiczna",
+   "group": "1"
+  },
+  "1057": {
+   "name": "Poradnia hepatologiczna dla dzieci",
+   "group": "1"
+  },
+  "1060": {
+   "name": "Poradnia geriatryczna",
+   "group": "1"
+  },
+  "1070": {
+   "name": "Poradnia hematologiczna",
+   "group": "1"
+  },
+  "1071": {
+   "name": "Poradnia hematologiczna dla dzieci",
+   "group": "1"
+  },
+  "1072": {
+   "name": "Poradnia nowotworów krwi",
+   "group": "1"
+  },
+  "1073": {
+   "name": "Poradnia nowotworów krwi dla dzieci",
+   "group": "1"
+  },
+  "1080": {
+   "name": "Poradnia immunologiczna",
+   "group": "1"
+  },
+  "1081": {
+   "name": "Poradnia immunologiczna dla dzieci",
+   "group": "1"
+  },
+  "1100": {
+   "name": "Poradnia kardiologiczna",
+   "group": "1"
+  },
+  "1101": {
+   "name": "Poradnia kardiologiczna dla dzieci",
+   "group": "1"
+  },
+  "1102": {
+   "name": "Poradnia wad serca",
+   "group": "1"
+  },
+  "1103": {
+   "name": "Poradnia wad serca  dla dzieci",
+   "group": "1"
+  },
+  "1104": {
+   "name": "Poradnia nadciśnienia tętniczego",
+   "group": "1"
+  },
+  "1105": {
+   "name": "Poradnia nadciśnienia tętniczego dla dzieci",
+   "group": "1"
+  },
+  "1120": {
+   "name": "Poradnia chorób naczyń",
+   "group": "1"
+  },
+  "1121": {
+   "name": "Poradnia chorób naczyń dla dzieci",
+   "group": "1"
+  },
+  "1130": {
+   "name": "Poradnia nefrologiczna",
+   "group": "1"
+  },
+  "1131": {
+   "name": "Poradnia nefrologiczna dla dzieci",
+   "group": "1"
+  },
+  "1150": {
+   "name": "Poradnia toksykologiczna",
+   "group": "1"
+  },
+  "1151": {
+   "name": "Poradnia toksykologiczna dla dzieci",
+   "group": "1"
+  },
+  "1160": {
+   "name": "Poradnia medycyny pracy",
+   "group": "1"
+  },
+  "1161": {
+   "name": "Poradnia medycyny pracy dla dzieci",
+   "group": "1"
+  },
+  "1180": {
+   "name": "Poradnia medycyny paliatywnej",
+   "group": "1"
+  },
+  "1181": {
+   "name": "Poradnia medycyny paliatywnej dla dzieci",
+   "group": "1"
+  },
+  "1200": {
+   "name": "Poradnia dermatologiczna",
+   "group": "1"
+  },
+  "1201": {
+   "name": "Poradnia dermatologiczna dla dzieci",
+   "group": "1"
+  },
+  "1202": {
+   "name": "Poradnia wenerologiczna",
+   "group": "1"
+  },
+  "1203": {
+   "name": "Poradnia wenerologiczna dla dzieci",
+   "group": "1"
+  },
+  "1210": {
+   "name": "Poradnia genetyczna",
+   "group": "1"
+  },
+  "1211": {
+   "name": "Poradnia genetyczna dla dzieci",
+   "group": "1"
+  },
+  "1212": {
+   "name": "Poradnia genetyczno-onkologiczna",
+   "group": "1"
+  },
+  "1213": {
+   "name": "Poradnia genetyczno-onkologiczna dla dzieci",
+   "group": "1"
+  },
+  "1220": {
+   "name": "Poradnia neurologiczna",
+   "group": "1"
+  },
+  "1221": {
+   "name": "Poradnia neurologiczna dla dzieci",
+   "group": "1"
+  },
+  "1222": {
+   "name": "Poradnia leczenia bólu",
+   "group": "1"
+  },
+  "1223": {
+   "name": "Poradnia leczenia bólu  dla dzieci",
+   "group": "1"
+  },
+  "1240": {
+   "name": "Poradnia onkologiczna",
+   "group": "1"
+  },
+  "1241": {
+   "name": "Poradnia onkologiczna dla dzieci",
+   "group": "1"
+  },
+  "1242": {
+   "name": "Poradnia chemioterapii",
+   "group": "1"
+  },
+  "1243": {
+   "name": "Poradnia chemioterapii dla dzieci",
+   "group": "1"
+  },
+  "1244": {
+   "name": "Poradnia radioterapii",
+   "group": "1"
+  },
+  "1245": {
+   "name": "Poradnia radioterapii dla dzieci",
+   "group": "1"
+  },
+  "1249": {
+   "name": "Poradnia onkologii i hematologii dziecięcej",
+   "group": "1"
+  },
+  "1250": {
+   "name": "Poradnia medycyny nuklearnej",
+   "group": "1"
+  },
+  "1251": {
+   "name": "Poradnia medycyny nuklearnej dla dzieci",
+   "group": "1"
+  },
+  "1270": {
+   "name": "Poradnia gruźlicy i chorób płuc",
+   "group": "1"
+  },
+  "1271": {
+   "name": "Poradnia gruźlicy i chorób płuc dla dzieci",
+   "group": "1"
+  },
+  "1272": {
+   "name": "Poradnia chorób płuc",
+   "group": "1"
+  },
+  "1273": {
+   "name": "Poradnia chorób płuc dla dzieci",
+   "group": "1"
+  },
+  "1276": {
+   "name": "Poradnia leczenia mukowiscydozy",
+   "group": "1"
+  },
+  "1277": {
+   "name": "Poradnia leczenia mukowiscydozy dla dzieci",
+   "group": "1"
+  },
+  "1280": {
+   "name": "Poradnia reumatologiczna",
+   "group": "1"
+  },
+  "1281": {
+   "name": "Poradnia reumatologiczna dla dzieci",
+   "group": "1"
+  },
+  "1300": {
+   "name": "Poradnia rehabilitacyjna",
+   "group": "1"
+  },
+  "1301": {
+   "name": "Poradnia rehabilitacyjna dla dzieci",
+   "group": "1"
+  },
+  "1302": {
+   "name": "Poradnia rehabilitacji narządu ruchu",
+   "group": "1"
+  },
+  "1303": {
+   "name": "Poradnia rehabilitacji narządu ruchu dla dzieci",
+   "group": "1"
+  },
+  "1304": {
+   "name": "Poradnia zaopatrzenia ortopedycznego",
+   "group": "1"
+  },
+  "1305": {
+   "name": "Poradnia zaopatrzenia ortopedycznego dla dzieci",
+   "group": "1"
+  },
+  "1306": {
+   "name": "Poradnia rehabilitacji neurologicznej",
+   "group": "1"
+  },
+  "1307": {
+   "name": "Poradnia rehabilitacji neurologicznej dla dzieci",
+   "group": "1"
+  },
+  "1308": {
+   "name": "Poradnia rehabilitacji kardiologicznej",
+   "group": "1"
+  },
+  "1309": {
+   "name": "Poradnia rehabilitacji kardiologicznej dla dzieci",
+   "group": "1"
+  },
+  "1310": {
+   "name": "Dział (pracownia) fizjoterapii",
+   "group": "1"
+  },
+  "1311": {
+   "name": "Dział (pracownia) fizjoterapii dla dzieci",
+   "group": "1"
+  },
+  "1312": {
+   "name": "Dział (pracownia) fizykoterapii",
+   "group": "1"
+  },
+  "1313": {
+   "name": "Dział (pracownia) fizykoterapii dla dzieci",
+   "group": "1"
+  },
+  "1314": {
+   "name": "Dział (pracownia) kinezyterapii",
+   "group": "1"
+  },
+  "1315": {
+   "name": "Dział (pracownia) kinezyterapii dla dzieci",
+   "group": "1"
+  },
+  "1316": {
+   "name": "Dział (pracownia) hydroterapii",
+   "group": "1"
+  },
+  "1317": {
+   "name": "Dział (pracownia) hydroterapii dla dzieci",
+   "group": "1"
+  },
+  "1318": {
+   "name": "Dział (pracownia) krioterapii",
+   "group": "1"
+  },
+  "1319": {
+   "name": "Dział (pracownia) krioterapii dla dzieci",
+   "group": "1"
+  },
+  "1320": {
+   "name": "Dział (pracownia) masażu leczniczego",
+   "group": "1"
+  },
+  "1321": {
+   "name": "Dział (pracownia) masażu leczniczego dla dzieci",
+   "group": "1"
+  },
+  "1330": {
+   "name": "Dział (pracownia) balneoterapii",
+   "group": "1"
+  },
+  "1331": {
+   "name": "Dział (pracownia) balneoterapii dla dzieci",
+   "group": "1"
+  },
+  "1340": {
+   "name": "Poradnia chorób zakaźnych",
+   "group": "1"
+  },
+  "1341": {
+   "name": "Poradnia chorób zakaźnych dla dzieci",
+   "group": "1"
+  },
+  "1342": {
+   "name": "Poradnia profilaktyczno-lecznicza (HIV/AIDS)",
+   "group": "1"
+  },
+  "1343": {
+   "name": "Poradnia profilaktyczno-lecznicza (HIV/AIDS) dla dzieci",
+   "group": "1"
+  },
+  "1346": {
+   "name": "Poradnia chorób tropikalnych",
+   "group": "1"
+  },
+  "1347": {
+   "name": "Poradnia chorób tropikalnych dla dzieci",
+   "group": "1"
+  },
+  "1348": {
+   "name": "Poradnia chorób odzwierzęcych i pasożytniczych",
+   "group": "1"
+  },
+  "1349": {
+   "name": "Poradnia chorób odzwierzęcych i pasożytniczych dla dzieci",
+   "group": "1"
+  },
+  "1370": {
+   "name": "Poradnia medycyny sportowej",
+   "group": "1"
+  },
+  "1371": {
+   "name": "Poradnia medycyny sportowej dla dzieci",
+   "group": "1"
+  },
+  "1390": {
+   "name": "Poradnia leczenia obrzęku limfatycznego",
+   "group": "1"
+  },
+  "1391": {
+   "name": "Poradnia leczenia obrzęku limfatycznego dla dzieci",
+   "group": "1"
+  },
+  "1401": {
+   "name": "Poradnia pediatryczna",
+   "group": "1"
+  },
+  "1405": {
+   "name": "Poradnia zaburzeń i wad rozwojowych dzieci",
+   "group": "1"
+  },
+  "1409": {
+   "name": "Poradnia pediatryczna szczepień dla dzieci z grup wysokiego ryzyka",
+   "group": "1"
+  },
+  "1421": {
+   "name": "Poradnia neonatologiczna",
+   "group": "1"
+  },
+  "1450": {
+   "name": "Poradnia położniczo-ginekologiczna",
+   "group": "1"
+  },
+  "1451": {
+   "name": "Poradnia położniczo-ginekologiczna dla dzieci",
+   "group": "1"
+  },
+  "1452": {
+   "name": "Poradnia ginekologiczna",
+   "group": "1"
+  },
+  "1453": {
+   "name": "Poradnia ginekologiczna dla dziewcząt",
+   "group": "1"
+  },
+  "1454": {
+   "name": "Poradnia patologii ciąży",
+   "group": "1"
+  },
+  "1455": {
+   "name": "Poradnia patologii ciąży dla dzieci",
+   "group": "1"
+  },
+  "1458": {
+   "name": "Poradnia profilaktyki chorób piersi",
+   "group": "1"
+  },
+  "1459": {
+   "name": "Poradnia profilaktyki chorób piersi dla dzieci",
+   "group": "1"
+  },
+  "1460": {
+   "name": "Poradnia ginekologii onkologicznej",
+   "group": "1"
+  },
+  "1461": {
+   "name": "Poradnia ginekologii onkologicznej dla dzieci",
+   "group": "1"
+  },
+  "1470": {
+   "name": "Poradnia planowania rodziny i rozrodczości",
+   "group": "1"
+  },
+  "1471": {
+   "name": "Poradnia planowania rodziny i rozrodczości dla dzieci",
+   "group": "1"
+  },
+  "1472": {
+   "name": "Szkoła rodzenia",
+   "group": "1"
+  },
+  "1473": {
+   "name": "Szkoła rodzenia dla dzieci",
+   "group": "1"
+  },
+  "1474": {
+   "name": "Poradnia laktacyjna",
+   "group": "1"
+  },
+  "1475": {
+   "name": "Poradnia laktacyjna dla dzieci",
+   "group": "1"
+  },
+  "1500": {
+   "name": "Poradnia chirurgii ogólnej",
+   "group": "1"
+  },
+  "1501": {
+   "name": "Poradnia chirurgii ogólnej dla dzieci",
+   "group": "1"
+  },
+  "1506": {
+   "name": "Poradnia proktologiczna",
+   "group": "1"
+  },
+  "1507": {
+   "name": "Poradnia proktologiczna dla dzieci",
+   "group": "1"
+  },
+  "1520": {
+   "name": "Poradnia chirurgii klatki piersiowej",
+   "group": "1"
+  },
+  "1521": {
+   "name": "Poradnia chirurgii klatki piersiowej dla dzieci",
+   "group": "1"
+  },
+  "1530": {
+   "name": "Poradnia chirurgii naczyniowej",
+   "group": "1"
+  },
+  "1531": {
+   "name": "Poradnia chirurgii naczyniowej dla dzieci",
+   "group": "1"
+  },
+  "1540": {
+   "name": "Poradnia chirurgii onkologicznej",
+   "group": "1"
+  },
+  "1541": {
+   "name": "Poradnia chirurgii onkologicznej dla dzieci",
+   "group": "1"
+  },
+  "1550": {
+   "name": "Poradnia chirurgii plastycznej",
+   "group": "1"
+  },
+  "1551": {
+   "name": "Poradnia chirurgii plastycznej dla dzieci",
+   "group": "1"
+  },
+  "1552": {
+   "name": "Poradnia chirurgii ręki",
+   "group": "1"
+  },
+  "1553": {
+   "name": "Poradnia chirurgii ręki dla dzieci",
+   "group": "1"
+  },
+  "1554": {
+   "name": "Poradnia leczenia oparzeń",
+   "group": "1"
+  },
+  "1555": {
+   "name": "Poradnia leczenia oparzeń dla dzieci",
+   "group": "1"
+  },
+  "1560": {
+   "name": "Poradnia kardiochirurgiczna",
+   "group": "1"
+  },
+  "1561": {
+   "name": "Poradnia kardiochirurgiczna dla dzieci",
+   "group": "1"
+  },
+  "1562": {
+   "name": "Poradnia kontroli rozruszników i kardiowerterów",
+   "group": "1"
+  },
+  "1563": {
+   "name": "Poradnia kontroli rozruszników i kardiowerterów dla dzieci",
+   "group": "1"
+  },
+  "1570": {
+   "name": "Poradnia neurochirurgiczna",
+   "group": "1"
+  },
+  "1571": {
+   "name": "Poradnia neurochirurgiczna dla dzieci",
+   "group": "1"
+  },
+  "1572": {
+   "name": "Poradnia kontroli systemów neuromodulacji",
+   "group": "1"
+  },
+  "1573": {
+   "name": "Poradnia kontroli systemów neuromodulacji dla dzieci",
+   "group": "1"
+  },
+  "1580": {
+   "name": "Poradnia chirurgii urazowo-ortopedycznej",
+   "group": "1"
+  },
+  "1581": {
+   "name": "Poradnia chirurgii urazowo-ortopedycznej dla dzieci",
+   "group": "1"
+  },
+  "1583": {
+   "name": "Poradnia wad postawy",
+   "group": "1"
+  },
+  "1584": {
+   "name": "Poradnia osteoporozy",
+   "group": "1"
+  },
+  "1585": {
+   "name": "Poradnia osteoporozy dla dzieci",
+   "group": "1"
+  },
+  "1587": {
+   "name": "Poradnia preluksacyjna",
+   "group": "1"
+  },
+  "1600": {
+   "name": "Poradnia okulistyczna",
+   "group": "1"
+  },
+  "1601": {
+   "name": "Poradnia okulistyczna dla dzieci",
+   "group": "1"
+  },
+  "1604": {
+   "name": "Poradnia leczenia zeza",
+   "group": "1"
+  },
+  "1605": {
+   "name": "Poradnia leczenia zeza dla dzieci",
+   "group": "1"
+  },
+  "1610": {
+   "name": "Poradnia otorynolaryngologiczna",
+   "group": "1"
+  },
+  "1611": {
+   "name": "Poradnia otorynolaryngologiczna dla dzieci",
+   "group": "1"
+  },
+  "1612": {
+   "name": "Poradnia audiologiczna",
+   "group": "1"
+  },
+  "1613": {
+   "name": "Poradnia audiologiczna dla dzieci",
+   "group": "1"
+  },
+  "1614": {
+   "name": "Poradnia foniatryczna",
+   "group": "1"
+  },
+  "1615": {
+   "name": "Poradnia foniatryczna dla dzieci",
+   "group": "1"
+  },
+  "1616": {
+   "name": "Poradnia logopedyczna",
+   "group": "1"
+  },
+  "1617": {
+   "name": "Poradnia logopedyczna dla dzieci",
+   "group": "1"
+  },
+  "1630": {
+   "name": "Poradnia chirurgii szczękowo-twarzowej",
+   "group": "1"
+  },
+  "1631": {
+   "name": "Poradnia chirurgii szczękowo-twarzowej dla dzieci",
+   "group": "1"
+  },
+  "1640": {
+   "name": "Poradnia urologiczna",
+   "group": "1"
+  },
+  "1641": {
+   "name": "Poradnia urologiczna dla dzieci",
+   "group": "1"
+  },
+  "1642": {
+   "name": "Ambulatoryjna stacja dializ",
+   "group": "1"
+  },
+  "1643": {
+   "name": "Ambulatoryjna stacja dializ dla dzieci",
+   "group": "1"
+  },
+  "1650": {
+   "name": "Poradnia transplantologiczna",
+   "group": "1"
+  },
+  "1651": {
+   "name": "Poradnia transplantologiczna dla dzieci",
+   "group": "1"
+  },
+  "1670": {
+   "name": "Poradnia anestezjologiczna",
+   "group": "1"
+  },
+  "1671": {
+   "name": "Poradnia anestezjologiczna dla dzieci",
+   "group": "1"
+  },
+  "1700": {
+   "name": "Poradnia zdrowia psychicznego",
+   "group": "1"
+  },
+  "1701": {
+   "name": "Poradnia zdrowia psychicznego dla dzieci",
+   "group": "1"
+  },
+  "1704": {
+   "name": "Poradnia psychogeriatryczna",
+   "group": "1"
+  },
+  "1706": {
+   "name": "Poradnia leczenia nerwic",
+   "group": "1"
+  },
+  "1707": {
+   "name": "Poradnia leczenia nerwic dla dzieci",
+   "group": "1"
+  },
+  "1708": {
+   "name": "Poradnia dla osób z autyzmem dziecięcym",
+   "group": "1"
+  },
+  "1709": {
+   "name": "Poradnia dla osób z autyzmem dziecięcym dla dzieci",
+   "group": "1"
+  },
+  "1710": {
+   "name": "Poradnia psychosomatyczna",
+   "group": "1"
+  },
+  "1711": {
+   "name": "Poradnia psychosomatyczna dla dzieci",
+   "group": "1"
+  },
+  "1740": {
+   "name": "Poradnia leczenia uzależnień",
+   "group": "1"
+  },
+  "1741": {
+   "name": "Poradnia leczenia uzależnień dla dzieci",
+   "group": "1"
+  },
+  "1742": {
+   "name": "Poradnia antynikotynowa",
+   "group": "1"
+  },
+  "1743": {
+   "name": "Poradnia antynikotynowa dla dzieci",
+   "group": "1"
+  },
+  "1744": {
+   "name": "Poradnia terapii uzależnienia od alkoholu i współuzależnienia",
+   "group": "1"
+  },
+  "1745": {
+   "name": "Poradnia terapii uzależnienia od alkoholu i współuzależnienia dla dzieci",
+   "group": "1"
+  },
+  "1746": {
+   "name": "Poradnia terapii uzależnienia od substancji psychoaktywnych",
+   "group": "1"
+  },
+  "1747": {
+   "name": "Poradnia terapii uzależnienia od substancji psychoaktywnych dla dzieci",
+   "group": "1"
+  },
+  "1750": {
+   "name": "Poradnia promocji zdrowia psychicznego",
+   "group": "1"
+  },
+  "1751": {
+   "name": "Poradnia promocji zdrowia psychicznego dla dzieci",
+   "group": "1"
+  },
+  "1780": {
+   "name": "Poradnia seksuologiczna i patologii współżycia",
+   "group": "1"
+  },
+  "1781": {
+   "name": "Poradnia seksuologiczna i patologii współżycia dla dzieci",
+   "group": "1"
+  },
+  "1790": {
+   "name": "Poradnia psychologiczna",
+   "group": "1"
+  },
+  "1791": {
+   "name": "Poradnia psychologiczna dla dzieci",
+   "group": "1"
+  },
+  "1800": {
+   "name": "Poradnia stomatologiczna",
+   "group": "1"
+  },
+  "1801": {
+   "name": "Poradnia stomatologiczna dla dzieci",
+   "group": "1"
+  },
+  "1810": {
+   "name": "Poradnia periodontologiczna oraz chorób błon śluzowych przyzębia",
+   "group": "1"
+  },
+  "1811": {
+   "name": "Poradnia periodontologiczna oraz chorób błon śluzowych przyzębia dla dzieci",
+   "group": "1"
+  },
+  "1820": {
+   "name": "Poradnia ortodontyczna",
+   "group": "1"
+  },
+  "1821": {
+   "name": "Poradnia ortodontyczna dla dzieci",
+   "group": "1"
+  },
+  "1830": {
+   "name": "Poradnia protetyki stomatologicznej",
+   "group": "1"
+  },
+  "1831": {
+   "name": "Poradnia protetyki stomatologicznej dla dzieci",
+   "group": "1"
+  },
+  "1840": {
+   "name": "Poradnia chirurgii stomatologicznej",
+   "group": "1"
+  },
+  "1841": {
+   "name": "Poradnia chirurgii stomatologicznej dla dzieci",
+   "group": "1"
+  },
+  "1850": {
+   "name": "Poradnia uzdrowiskowa",
+   "group": "1"
+  },
+  "1851": {
+   "name": "Poradnia uzdrowiskowa dla dzieci",
+   "group": "1"
+  },
+  "1860": {
+   "name": "Poradnia domowego leczenia tlenem",
+   "group": "1"
+  },
+  "1861": {
+   "name": "Poradnia domowego leczenia tlenem dla dzieci",
+   "group": "1"
+  },
+  "1870": {
+   "name": "Poradnia żywieniowa",
+   "group": "1"
+  },
+  "1871": {
+   "name": "Poradnia żywieniowa dla dzieci",
+   "group": "1"
+  },
+  "2130": {
+   "name": "Zespół domowej dializoterapii otrzewnowej",
+   "group": "2"
+  },
+  "2131": {
+   "name": "Zespół domowej dializoterapii otrzewnowej dla dzieci",
+   "group": "2"
+  },
+  "2140": {
+   "name": "Zespół długoterminowej opieki domowej",
+   "group": "2"
+  },
+  "2141": {
+   "name": "Zespół długoterminowej opieki domowej dla dzieci",
+   "group": "2"
+  },
+  "2142": {
+   "name": "Pielęgniarska opieka długoterminowa domowa",
+   "group": "2"
+  },
+  "2143": {
+   "name": "Pielęgniarska opieka długoterminowa domowa dla dzieci",
+   "group": "2"
+  },
+  "2146": {
+   "name": "Zespół rehabilitacji domowej",
+   "group": "2"
+  },
+  "2147": {
+   "name": "Zespół rehabilitacji domowej dla dzieci",
+   "group": "2"
+  },
+  "2180": {
+   "name": "Hospicjum domowe / Zespół domowej opieki paliatywnej",
+   "group": "2"
+  },
+  "2181": {
+   "name": "Hospicjum domowe / Zespół domowej opieki paliatywnej dla dzieci",
+   "group": "2"
+  },
+  "2182": {
+   "name": "Dzienny ośrodek opieki paliatywnej lub hospicyjnej",
+   "group": "2"
+  },
+  "2183": {
+   "name": "Dzienny ośrodek opieki paliatywnej lub hospicyjnej dla dzieci",
+   "group": "2"
+  },
+  "2184": {
+   "name": "Hospicjum stacjonarne / Stacjonarny ośrodek opieki paliatywnej",
+   "group": "2"
+  },
+  "2185": {
+   "name": "Hospicjum stacjonarne / Stacjonarny ośrodek opieki paliatywnej dla dzieci",
+   "group": "2"
+  },
+  "2200": {
+   "name": "Dzienny ośrodek opieki geriatrycznej",
+   "group": "2"
+  },
+  "2202": {
+   "name": "Geriatryczny zespół opieki domowej",
+   "group": "2"
+  },
+  "2300": {
+   "name": "Zakład/Ośrodek rehabilitacji leczniczej dziennej",
+   "group": "2"
+  },
+  "2301": {
+   "name": "Zakład/Ośrodek rehabilitacji leczniczej dziennej dla dzieci",
+   "group": "2"
+  },
+  "2302": {
+   "name": "Zakład/Ośrodek rehabilitacji kardiologicznej",
+   "group": "2"
+  },
+  "2303": {
+   "name": "Zakład/Ośrodek rehabilitacji kardiologicznej dla dzieci",
+   "group": "2"
+  },
+  "2304": {
+   "name": "Zakład/Ośrodek rehabilitacji pulmonologicznej",
+   "group": "2"
+  },
+  "2305": {
+   "name": "Zakład/Ośrodek rehabilitacji pulmonologicznej dla dzieci",
+   "group": "2"
+  },
+  "2306": {
+   "name": "Zakład/Ośrodek rehabilitacji leczniczej",
+   "group": "2"
+  },
+  "2307": {
+   "name": "Zakład/Ośrodek rehabilitacji leczniczej dla dzieci",
+   "group": "2"
+  },
+  "2308": {
+   "name": "Zakład/Ośrodek rehabilitacji kardiologicznej dziennej",
+   "group": "2"
+  },
+  "2309": {
+   "name": "Zakład/Ośrodek rehabilitacji kardiologicznej dziennej dla dzieci",
+   "group": "2"
+  },
+  "2310": {
+   "name": "Zakład/Ośrodek rehabilitacji pulmonologicznej dziennej",
+   "group": "2"
+  },
+  "2311": {
+   "name": "Zakład/Ośrodek rehabilitacji pulmonologicznej dziennej dla dzieci",
+   "group": "2"
+  },
+  "2312": {
+   "name": "Zakład/Ośrodek rehabilitacji neurologicznej dziennej",
+   "group": "2"
+  },
+  "2313": {
+   "name": "Zakład/Ośrodek rehabilitacji neurologicznej dziennej dla dzieci",
+   "group": "2"
+  },
+  "2314": {
+   "name": "Zakład/Ośrodek rehabilitacji neurologicznej",
+   "group": "2"
+  },
+  "2315": {
+   "name": "Zakład/Ośrodek rehabilitacji neurologicznej dla dzieci",
+   "group": "2"
+  },
+  "2401": {
+   "name": "Izba chorych dla dzieci",
+   "group": "2"
+  },
+  "2400": {
+   "name": "Izba chorych",
+   "group": "2"
+  },
+  "2700": {
+   "name": "Oddział dzienny psychiatryczny (ogólny)",
+   "group": "2"
+  },
+  "2701": {
+   "name": "Oddział dzienny psychiatryczny (ogólny) dla dzieci",
+   "group": "2"
+  },
+  "2702": {
+   "name": "Oddział dzienny psychiatryczny rehabilitacyjny",
+   "group": "2"
+  },
+  "2703": {
+   "name": "Oddział dzienny psychiatryczny rehabilitacyjny dla dzieci",
+   "group": "2"
+  },
+  "2704": {
+   "name": "Oddział dzienny psychogeriatryczny",
+   "group": "2"
+  },
+  "2706": {
+   "name": "Oddział dzienny zaburzeń nerwicowych",
+   "group": "2"
+  },
+  "2707": {
+   "name": "Oddział dzienny zaburzeń nerwicowych dla dzieci",
+   "group": "2"
+  },
+  "2708": {
+   "name": "Oddział dzienny dla osób z autyzmem dziecięcym",
+   "group": "2"
+  },
+  "2710": {
+   "name": "Oddział/Ośrodek alzheimerowski",
+   "group": "2"
+  },
+  "2711": {
+   "name": "Oddział/Ośrodek alzheimerowski dla dzieci",
+   "group": "2"
+  },
+  "2712": {
+   "name": "Oddział dzienny terapii uzależnienia od alkoholu",
+   "group": "2"
+  },
+  "2713": {
+   "name": "Oddział dzienny terapii uzależnienia od alkoholu dla dzieci",
+   "group": "2"
+  },
+  "2714": {
+   "name": "Oddział dzienny terapii uzależnienia od substancji psychoaktywnych",
+   "group": "2"
+  },
+  "2715": {
+   "name": "Oddział dzienny terapii uzależnienia od substancji psychoaktywnych dla dzieci",
+   "group": "2"
+  },
+  "2720": {
+   "name": "Hostel dla osób z zaburzeniami psychicznymi",
+   "group": "2"
+  },
+  "2721": {
+   "name": "Hostel dla osób z zaburzeniami psychicznymi dla dzieci",
+   "group": "2"
+  },
+  "2724": {
+   "name": "Hostel dla uzależnionych od alkoholu",
+   "group": "2"
+  },
+  "2725": {
+   "name": "Hostel dla uzależnionych od alkoholu dla dzieci",
+   "group": "2"
+  },
+  "2726": {
+   "name": "Hostel dla uzależnionych od substancji psychoaktywnych",
+   "group": "2"
+  },
+  "2727": {
+   "name": "Hostel dla uzależnionych od substancji psychoaktywnych dla dzieci",
+   "group": "2"
+  },
+  "2730": {
+   "name": "Zespół leczenia środowiskowego (domowego)",
+   "group": "2"
+  },
+  "2731": {
+   "name": "Zespół leczenia środowiskowego (domowego) dla dzieci",
+   "group": "2"
+  },
+  "2732": {
+   "name": "Opieka domowa, rodzinna",
+   "group": "2"
+  },
+  "2733": {
+   "name": "Opieka domowa, rodzinna dla dzieci",
+   "group": "2"
+  },
+  "2734": {
+   "name": "Zespół leczenia środowiskowego (domowego) dla osób z autyzmem",
+   "group": "2"
+  },
+  "2735": {
+   "name": "Zespół leczenia środowiskowego (domowego) dla osób z autyzmem dla dzieci",
+   "group": "2"
+  },
+  "2740": {
+   "name": "Ośrodek leczenia uzależnień bliżej niescharakteryzowanych",
+   "group": "2"
+  },
+  "2741": {
+   "name": "Ośrodek leczenia uzależnień bliżej niescharakteryzowanych dla dzieci",
+   "group": "2"
+  },
+  "2742": {
+   "name": "Ośrodek leczenia uzależnień stacjonarny",
+   "group": "2"
+  },
+  "2743": {
+   "name": "Ośrodek leczenia uzależnień stacjonarny dla dzieci",
+   "group": "2"
+  },
+  "2744": {
+   "name": "Ośrodek terapii uzależnienia od alkoholu",
+   "group": "2"
+  },
+  "2745": {
+   "name": "Ośrodek terapii uzależnienia od alkoholu dla dzieci",
+   "group": "2"
+  },
+  "2746": {
+   "name": "Ośrodek terapii uzależnienia od substancji psychoaktywnych",
+   "group": "2"
+  },
+  "2747": {
+   "name": "Ośrodek terapii uzależnienia od substancji psychoaktywnych dla dzieci",
+   "group": "2"
+  },
+  "2748": {
+   "name": "Ośrodek leczenia alkoholowych zespołów abstynencyjnych (detoksykacji)",
+   "group": "2"
+  },
+  "2749": {
+   "name": "Ośrodek leczenia alkoholowych zespołów abstynencyjnych (detoksykacji) dla dzieci",
+   "group": "2"
+  },
+  "2750": {
+   "name": "Ośrodek leczenia zespołów abstynencyjnych po substancjach psychoaktywnych (detoksykacji)",
+   "group": "2"
+  },
+  "2751": {
+   "name": "Ośrodek leczenia zespołów abstynencyjnych po substancjach psychoaktywnych (detoksykacji) dla dzieci",
+   "group": "2"
+  },
+  "2752": {
+   "name": "Ośrodek rehabilitacyjny dla uzależnionych od substancji psychoaktywnych",
+   "group": "2"
+  },
+  "2753": {
+   "name": "Ośrodek rehabilitacyjny dla uzależnionych od substancji psychoaktywnych dla dzieci",
+   "group": "2"
+  },
+  "2754": {
+   "name": "Ośrodek terapii dla uzależnionych od alkoholu ze współistniejącymi zaburzeniami psychotycznymi",
+   "group": "2"
+  },
+  "2755": {
+   "name": "Ośrodek terapii dla uzależnionych od alkoholu ze współistniejącymi zaburzeniami psychotycznymi dla dzieci",
+   "group": "2"
+  },
+  "2756": {
+   "name": "Ośrodek terapii dla uzależnionych od substancji psychoaktywnych ze współistniejącymi zaburzeniami psychotycznymi",
+   "group": "2"
+  },
+  "2757": {
+   "name": "Ośrodek terapii dla uzależnionych od substancji psychoaktywnych ze współistniejącymi zaburzeniami psychotycznymi dla dzieci",
+   "group": "2"
+  },
+  "2758": {
+   "name": "Ośrodek rehabilitacji dla uzależnionych od substancji psychoaktywnych ze współistniejącymi zaburzeniami psychotycznymi",
+   "group": "2"
+  },
+  "2759": {
+   "name": "Ośrodek rehabilitacji dla uzależnionych od substancji psychoaktywnych ze współistniejącymi zaburzeniami psychotycznymi dla dzieci",
+   "group": "2"
+  },
+  "2800": {
+   "name": "Ośrodek opieki medycznej dzienny",
+   "group": "2"
+  },
+  "2801": {
+   "name": "Ośrodek opieki medycznej dzienny dla dzieci",
+   "group": "2"
+  },
+  "3010": {
+   "name": "Ambulatorium ogólne",
+   "group": "3"
+  },
+  "3011": {
+   "name": "Ambulatorium ogólne dla dzieci",
+   "group": "3"
+  },
+  "3012": {
+   "name": "Ambulatorium chirurgiczne",
+   "group": "3"
+  },
+  "3013": {
+   "name": "Ambulatorium chirurgiczne dla dzieci",
+   "group": "3"
+  },
+  "3016": {
+   "name": "Ambulatorium okulistyczne",
+   "group": "3"
+  },
+  "3017": {
+   "name": "Ambulatorium okulistyczne dla dzieci",
+   "group": "3"
+  },
+  "3040": {
+   "name": "Ambulatorium stomatologiczne",
+   "group": "3"
+  },
+  "3041": {
+   "name": "Ambulatorium stomatologiczne dla dzieci",
+   "group": "3"
+  },
+  "3112": {
+   "name": "Zespół ratownictwa medycznego podstawowy",
+   "group": "3"
+  },
+  "3113": {
+   "name": "Zespół ratownictwa medycznego podstawowy dla dzieci",
+   "group": "3"
+  },
+  "3114": {
+   "name": "Zespół ratownictwa medycznego specjalistyczny",
+   "group": "3"
+  },
+  "3115": {
+   "name": "Zespół ratownictwa medycznego specjalistyczny dla dzieci",
+   "group": "3"
+  },
+  "3118": {
+   "name": "Wyjazdowy zespół sanitarny typu N",
+   "group": "3"
+  },
+  "3119": {
+   "name": "Wyjazdowy zespół sanitarny typu N dla dzieci",
+   "group": "3"
+  },
+  "3152": {
+   "name": "Wodny zespół ratownictwa medycznego podstawowy",
+   "group": "3"
+  },
+  "3153": {
+   "name": "Wodny zespół ratownictwa medycznego podstawowy dla dzieci",
+   "group": "3"
+  },
+  "3154": {
+   "name": "Wodny zespół ratownictwa medycznego specjalistyczny",
+   "group": "3"
+  },
+  "3155": {
+   "name": "Wodny zespół ratownictwa medycznego specjalistyczny dla dzieci",
+   "group": "3"
+  },
+  "3200": {
+   "name": "Lotniczy zespół transportu sanitarnego",
+   "group": "3"
+  },
+  "3201": {
+   "name": "Lotniczy zespół transportu sanitarnego dla dzieci",
+   "group": "3"
+  },
+  "3210": {
+   "name": "Lotniczy zespół ratownictwa medycznego",
+   "group": "3"
+  },
+  "3211": {
+   "name": "Lotniczy zespół ratownictwa medycznego dla dzieci",
+   "group": "3"
+  },
+  "4000": {
+   "name": "Oddział chorób wewnętrznych",
+   "group": "4"
+  },
+  "4002": {
+   "name": "Oddział wieloprofilowy zachowawczy",
+   "group": "4"
+  },
+  "4003": {
+   "name": "Oddział wieloprofilowy zachowawczy dla dzieci",
+   "group": "4"
+  },
+  "4008": {
+   "name": "Oddział chorób metabolicznych",
+   "group": "4"
+  },
+  "4009": {
+   "name": "Oddział chorób metabolicznych dla dzieci",
+   "group": "4"
+  },
+  "4010": {
+   "name": "Oddział alergologiczny",
+   "group": "4"
+  },
+  "4011": {
+   "name": "Oddział alergologiczny dla dzieci",
+   "group": "4"
+  },
+  "4020": {
+   "name": "Oddział diabetologiczny",
+   "group": "4"
+  },
+  "4021": {
+   "name": "Oddział diabetologiczny dla dzieci",
+   "group": "4"
+  },
+  "4030": {
+   "name": "Oddział endokrynologiczny",
+   "group": "4"
+  },
+  "4031": {
+   "name": "Oddział endokrynologiczny dla dzieci",
+   "group": "4"
+  },
+  "4050": {
+   "name": "Oddział gastroenterologiczny",
+   "group": "4"
+  },
+  "4051": {
+   "name": "Oddział gastroenterologiczny dla dzieci",
+   "group": "4"
+  },
+  "4060": {
+   "name": "Oddział geriatryczny",
+   "group": "4"
+  },
+  "4070": {
+   "name": "Oddział hematologiczny",
+   "group": "4"
+  },
+  "4071": {
+   "name": "Oddział hematologiczny dla dzieci",
+   "group": "4"
+  },
+  "4072": {
+   "name": "Oddział nowotworów krwi",
+   "group": "4"
+  },
+  "4073": {
+   "name": "Oddział nowotworów krwi dla dzieci",
+   "group": "4"
+  },
+  "4080": {
+   "name": "Oddział immunologii klinicznej",
+   "group": "4"
+  },
+  "4081": {
+   "name": "Oddział immunologii klinicznej dla dzieci",
+   "group": "4"
+  },
+  "4100": {
+   "name": "Oddział kardiologiczny",
+   "group": "4"
+  },
+  "4101": {
+   "name": "Oddział kardiologiczny dla dzieci",
+   "group": "4"
+  },
+  "4106": {
+   "name": "Oddział intensywnego nadzoru kardiologicznego",
+   "group": "4"
+  },
+  "4107": {
+   "name": "Oddział intensywnego nadzoru kardiologicznego dla dzieci",
+   "group": "4"
+  },
+  "4120": {
+   "name": "Oddział angiologiczny",
+   "group": "4"
+  },
+  "4121": {
+   "name": "Oddział angiologiczny dla dzieci",
+   "group": "4"
+  },
+  "4122": {
+   "name": "Oddział hipertensjologiczny",
+   "group": "4"
+  },
+  "4123": {
+   "name": "Oddział hipertensjologiczny dla dzieci",
+   "group": "4"
+  },
+  "4130": {
+   "name": "Oddział nefrologiczny",
+   "group": "4"
+  },
+  "4131": {
+   "name": "Oddział nefrologiczny dla dzieci",
+   "group": "4"
+  },
+  "4132": {
+   "name": "Stacja dializ",
+   "group": "4"
+  },
+  "4133": {
+   "name": "Stacja dializ dla dzieci",
+   "group": "4"
+  },
+  "4140": {
+   "name": "Oddział medycyny nuklearnej",
+   "group": "4"
+  },
+  "4141": {
+   "name": "Oddział medycyny nuklearnej dla dzieci",
+   "group": "4"
+  },
+  "4150": {
+   "name": "Oddział toksykologiczny",
+   "group": "4"
+  },
+  "4151": {
+   "name": "Oddział toksykologiczny dla dzieci",
+   "group": "4"
+  },
+  "4170": {
+   "name": "Oddział dla przewlekle chorych",
+   "group": "4"
+  },
+  "4171": {
+   "name": "Oddział dla przewlekle chorych dla dzieci",
+   "group": "4"
+  },
+  "4180": {
+   "name": "Oddział medycyny paliatywnej",
+   "group": "4"
+  },
+  "4181": {
+   "name": "Oddział medycyny paliatywnej dla dzieci",
+   "group": "4"
+  },
+  "4200": {
+   "name": "Oddział dermatologiczny",
+   "group": "4"
+  },
+  "4201": {
+   "name": "Oddział dermatologiczny dla dzieci",
+   "group": "4"
+  },
+  "4220": {
+   "name": "Oddział neurologiczny",
+   "group": "4"
+  },
+  "4221": {
+   "name": "Oddział neurologiczny dla dzieci",
+   "group": "4"
+  },
+  "4222": {
+   "name": "Oddział udarowy",
+   "group": "4"
+  },
+  "4223": {
+   "name": "Oddział udarowy dla dzieci",
+   "group": "4"
+  },
+  "4240": {
+   "name": "Oddział onkologiczny",
+   "group": "4"
+  },
+  "4241": {
+   "name": "Oddział onkologiczny dla dzieci",
+   "group": "4"
+  },
+  "4242": {
+   "name": "Oddział onkologii klinicznej/chemioterapii",
+   "group": "4"
+  },
+  "4243": {
+   "name": "Oddział onkologii klinicznej/chemioterapii dla dzieci",
+   "group": "4"
+  },
+  "4244": {
+   "name": "Oddział radioterapii",
+   "group": "4"
+  },
+  "4245": {
+   "name": "Oddział radioterapii dla dzieci",
+   "group": "4"
+  },
+  "4249": {
+   "name": "Oddział onkologii i hematologii dziecięcej",
+   "group": "4"
+  },
+  "4260": {
+   "name": "Oddział anestezjologii i intensywnej terapii",
+   "group": "4"
+  },
+  "4261": {
+   "name": "Oddział anestezjologii i intensywnej terapii dla dzieci",
+   "group": "4"
+  },
+  "4270": {
+   "name": "Oddział gruźlicy i chorób płuc",
+   "group": "4"
+  },
+  "4271": {
+   "name": "Oddział gruźlicy i chorób płuc dla dzieci",
+   "group": "4"
+  },
+  "4272": {
+   "name": "Oddział chorób płuc",
+   "group": "4"
+  },
+  "4273": {
+   "name": "Oddział chorób płuc dla dzieci",
+   "group": "4"
+  },
+  "4274": {
+   "name": "Oddział leczenia gruźlicy",
+   "group": "4"
+  },
+  "4275": {
+   "name": "Oddział leczenia gruźlicy dla dzieci",
+   "group": "4"
+  },
+  "4280": {
+   "name": "Oddział reumatologiczny",
+   "group": "4"
+  },
+  "4281": {
+   "name": "Oddział reumatologiczny dla dzieci",
+   "group": "4"
+  },
+  "4300": {
+   "name": "Oddział rehabilitacyjny",
+   "group": "4"
+  },
+  "4301": {
+   "name": "Oddział rehabilitacyjny dla dzieci",
+   "group": "4"
+  },
+  "4302": {
+   "name": "Oddział rehabilitacji narządu ruchu",
+   "group": "4"
+  },
+  "4303": {
+   "name": "Oddział rehabilitacji narządu ruchu dla dzieci",
+   "group": "4"
+  },
+  "4304": {
+   "name": "Oddział paraplegii i tetraplegii",
+   "group": "4"
+  },
+  "4305": {
+   "name": "Oddział paraplegii i tetraplegii dla dzieci",
+   "group": "4"
+  },
+  "4306": {
+   "name": "Oddział rehabilitacji neurologicznej",
+   "group": "4"
+  },
+  "4307": {
+   "name": "Oddział rehabilitacji neurologicznej dla dzieci",
+   "group": "4"
+  },
+  "4308": {
+   "name": "Oddział rehabilitacji kardiologicznej",
+   "group": "4"
+  },
+  "4309": {
+   "name": "Oddział rehabilitacji kardiologicznej dla dzieci",
+   "group": "4"
+  },
+  "4310": {
+   "name": "Oddział rehabilitacji pulmonologicznej",
+   "group": "4"
+  },
+  "4311": {
+   "name": "Oddział rehabilitacji pulmonologicznej dla dzieci",
+   "group": "4"
+  },
+  "4340": {
+   "name": "Oddział chorób zakaźnych",
+   "group": "4"
+  },
+  "4341": {
+   "name": "Oddział chorób zakaźnych dla dzieci",
+   "group": "4"
+  },
+  "4342": {
+   "name": "Oddział leczenia AIDS",
+   "group": "4"
+  },
+  "4343": {
+   "name": "Oddział leczenia AIDS dla dzieci",
+   "group": "4"
+  },
+  "4346": {
+   "name": "Oddział chorób tropikalnych",
+   "group": "4"
+  },
+  "4347": {
+   "name": "Oddział chorób tropikalnych dla dzieci",
+   "group": "4"
+  },
+  "4348": {
+   "name": "Oddział obserwacyjno-zakaźny",
+   "group": "4"
+  },
+  "4349": {
+   "name": "Oddział obserwacyjno-zakaźny dla dzieci",
+   "group": "4"
+  },
+  "4350": {
+   "name": "Oddział chorób zawodowych",
+   "group": "4"
+  },
+  "4351": {
+   "name": "Oddział chorób zawodowych dla dzieci",
+   "group": "4"
+  },
+  "4401": {
+   "name": "Oddział pediatryczny",
+   "group": "4"
+  },
+  "4403": {
+   "name": "Oddział niemowlęcy",
+   "group": "4"
+  },
+  "4421": {
+   "name": "Oddział neonatologiczny",
+   "group": "4"
+  },
+  "4450": {
+   "name": "Oddział położniczo-ginekologiczny",
+   "group": "4"
+  },
+  "4451": {
+   "name": "Oddział położniczo-ginekologiczny dla dzieci",
+   "group": "4"
+  },
+  "4452": {
+   "name": "Oddział ginekologiczny",
+   "group": "4"
+  },
+  "4453": {
+   "name": "Oddział ginekologiczny dla dzieci",
+   "group": "4"
+  },
+  "4454": {
+   "name": "Oddział patologii ciąży",
+   "group": "4"
+  },
+  "4455": {
+   "name": "Oddział patologii ciąży dla dzieci",
+   "group": "4"
+  },
+  "4456": {
+   "name": "Oddział położniczy",
+   "group": "4"
+  },
+  "4457": {
+   "name": "Oddział położniczy dla dzieci",
+   "group": "4"
+  },
+  "4458": {
+   "name": "Oddział położnictwa i neonatologii",
+   "group": "4"
+  },
+  "4459": {
+   "name": "Oddział położnictwa i neonatologii dla dzieci",
+   "group": "4"
+  },
+  "4460": {
+   "name": "Oddział ginekologii onkologicznej",
+   "group": "4"
+  },
+  "4461": {
+   "name": "Oddział ginekologii onkologicznej dla dzieci",
+   "group": "4"
+  },
+  "4500": {
+   "name": "Oddział chirurgiczny ogólny",
+   "group": "4"
+  },
+  "4501": {
+   "name": "Oddział chirurgiczny ogólny dla dzieci",
+   "group": "4"
+  },
+  "4510": {
+   "name": "Oddział wieloprofilowy zabiegowy",
+   "group": "4"
+  },
+  "4511": {
+   "name": "Oddział wieloprofilowy zabiegowy dla dzieci",
+   "group": "4"
+  },
+  "4520": {
+   "name": "Oddział chirurgii klatki piersiowej",
+   "group": "4"
+  },
+  "4521": {
+   "name": "Oddział chirurgii klatki piersiowej dla dzieci",
+   "group": "4"
+  },
+  "4530": {
+   "name": "Oddział chirurgii naczyniowej",
+   "group": "4"
+  },
+  "4531": {
+   "name": "Oddział chirurgii naczyniowej dla dzieci",
+   "group": "4"
+  },
+  "4540": {
+   "name": "Oddział chirurgii onkologicznej",
+   "group": "4"
+  },
+  "4541": {
+   "name": "Oddział chirurgii onkologicznej dla dzieci",
+   "group": "4"
+  },
+  "4550": {
+   "name": "Oddział chirurgii plastycznej",
+   "group": "4"
+  },
+  "4551": {
+   "name": "Oddział chirurgii plastycznej dla dzieci",
+   "group": "4"
+  },
+  "4554": {
+   "name": "Oddział leczenia oparzeń",
+   "group": "4"
+  },
+  "4555": {
+   "name": "Oddział leczenia oparzeń dla dzieci",
+   "group": "4"
+  },
+  "4560": {
+   "name": "Oddział kardiochirurgiczny",
+   "group": "4"
+  },
+  "4561": {
+   "name": "Oddział kardiochirurgiczny dla dzieci",
+   "group": "4"
+  },
+  "4570": {
+   "name": "Oddział neurochirurgiczny",
+   "group": "4"
+  },
+  "4571": {
+   "name": "Oddział neurochirurgiczny dla dzieci",
+   "group": "4"
+  },
+  "4580": {
+   "name": "Oddział chirurgii urazowo-ortopedycznej",
+   "group": "4"
+  },
+  "4581": {
+   "name": "Oddział chirurgii urazowo-ortopedycznej dla dzieci",
+   "group": "4"
+  },
+  "4590": {
+   "name": "Oddział obrażeń wielonarządowych",
+   "group": "4"
+  },
+  "4591": {
+   "name": "Oddział obrażeń wielonarządowych dla dzieci",
+   "group": "4"
+  },
+  "4600": {
+   "name": "Oddział okulistyczny",
+   "group": "4"
+  },
+  "4601": {
+   "name": "Oddział okulistyczny dla dzieci",
+   "group": "4"
+  },
+  "4610": {
+   "name": "Oddział otorynolaryngologiczny",
+   "group": "4"
+  },
+  "4611": {
+   "name": "Oddział otorynolaryngologiczny dla dzieci",
+   "group": "4"
+  },
+  "4620": {
+   "name": "Oddział audiologiczno-foniatryczny",
+   "group": "4"
+  },
+  "4621": {
+   "name": "Oddział audiologiczno-foniatryczny dla dzieci",
+   "group": "4"
+  },
+  "4630": {
+   "name": "Oddział chirurgii szczękowo-twarzowej",
+   "group": "4"
+  },
+  "4631": {
+   "name": "Oddział chirurgii szczękowo-twarzowej dla dzieci",
+   "group": "4"
+  },
+  "4640": {
+   "name": "Oddział urologiczny",
+   "group": "4"
+  },
+  "4641": {
+   "name": "Oddział urologiczny dla dzieci",
+   "group": "4"
+  },
+  "4650": {
+   "name": "Oddział transplantologiczny",
+   "group": "4"
+  },
+  "4651": {
+   "name": "Oddział transplantologiczny dla dzieci",
+   "group": "4"
+  },
+  "4652": {
+   "name": "Oddział transplantacji nerek",
+   "group": "4"
+  },
+  "4653": {
+   "name": "Oddział transplantacji nerek dla dzieci",
+   "group": "4"
+  },
+  "4654": {
+   "name": "Oddział transplantacji wątroby",
+   "group": "4"
+  },
+  "4655": {
+   "name": "Oddział transplantacji wątroby dla dzieci",
+   "group": "4"
+  },
+  "4656": {
+   "name": "Oddział transplantacji serca",
+   "group": "4"
+  },
+  "4657": {
+   "name": "Oddział transplantacji serca dla dzieci",
+   "group": "4"
+  },
+  "4658": {
+   "name": "Oddział transplantacji szpiku",
+   "group": "4"
+  },
+  "4659": {
+   "name": "Oddział transplantacji szpiku dla dzieci",
+   "group": "4"
+  },
+  "4660": {
+   "name": "Oddział transplantacji trzustki",
+   "group": "4"
+  },
+  "4661": {
+   "name": "Oddział transplantacji trzustki dla dzieci",
+   "group": "4"
+  },
+  "4662": {
+   "name": "Oddział transplantacji płuc",
+   "group": "4"
+  },
+  "4663": {
+   "name": "Oddział transplantacji płuc dla dzieci",
+   "group": "4"
+  },
+  "4670": {
+   "name": "Oddział leczenia jednego dnia",
+   "group": "4"
+  },
+  "4671": {
+   "name": "Oddział leczenia jednego dnia dla dzieci",
+   "group": "4"
+  },
+  "4700": {
+   "name": "Oddział psychiatryczny (ogólny)",
+   "group": "4"
+  },
+  "4701": {
+   "name": "Oddział psychiatryczny (ogólny) dla dzieci",
+   "group": "4"
+  },
+  "4702": {
+   "name": "Oddział rehabilitacji psychiatrycznej",
+   "group": "4"
+  },
+  "4703": {
+   "name": "Oddział rehabilitacji psychiatrycznej dla dzieci",
+   "group": "4"
+  },
+  "4704": {
+   "name": "Oddział leczenia zaburzeń nerwicowych",
+   "group": "4"
+  },
+  "4705": {
+   "name": "Oddział leczenia zaburzeń nerwicowych dla dzieci",
+   "group": "4"
+  },
+  "4710": {
+   "name": "Oddział psychiatryczny dla chorych somatycznie",
+   "group": "4"
+  },
+  "4711": {
+   "name": "Oddział psychiatryczny dla chorych somatycznie dla dzieci",
+   "group": "4"
+  },
+  "4712": {
+   "name": "Oddział psychogeriatryczny",
+   "group": "4"
+  },
+  "4714": {
+   "name": "Oddział psychiatryczny dla chorych na gruźlicę",
+   "group": "4"
+  },
+  "4715": {
+   "name": "Oddział psychiatryczny dla chorych na gruźlicę dla dzieci",
+   "group": "4"
+  },
+  "4716": {
+   "name": "Oddział psychiatryczny dla przewlekle chorych",
+   "group": "4"
+  },
+  "4717": {
+   "name": "Oddział psychiatryczny dla przewlekle chorych dla dzieci",
+   "group": "4"
+  },
+  "4730": {
+   "name": "Oddział psychiatrii sądowej",
+   "group": "4"
+  },
+  "4731": {
+   "name": "Oddział psychiatrii sądowej dla dzieci",
+   "group": "4"
+  },
+  "4732": {
+   "name": "Oddział psychiatrii sądowej o wzmocnionym zabezpieczeniu",
+   "group": "4"
+  },
+  "4733": {
+   "name": "Oddział psychiatrii sądowej o wzmocnionym zabezpieczeniu dla dzieci",
+   "group": "4"
+  },
+  "4734": {
+   "name": "Oddział psychiatrii sądowej o maksymalnym zabezpieczeniu",
+   "group": "4"
+  },
+  "4736": {
+   "name": "Oddział odwykowy o wzmocnionym zabezpieczeniu",
+   "group": "4"
+  },
+  "4737": {
+   "name": "Oddział odwykowy o wzmocnionym zabezpieczeniu dla dzieci",
+   "group": "4"
+  },
+  "4740": {
+   "name": "Oddział leczenia uzależnień",
+   "group": "4"
+  },
+  "4741": {
+   "name": "Oddział leczenia uzależnień dla dzieci",
+   "group": "4"
+  },
+  "4742": {
+   "name": "Oddział leczenia alkoholowych zespołów abstynencyjnych (detoksykacji)",
+   "group": "4"
+  },
+  "4743": {
+   "name": "Oddział leczenia alkoholowych zespołów abstynencyjnych (detoksykacji) dla dzieci",
+   "group": "4"
+  },
+  "4744": {
+   "name": "Oddział terapii uzależnienia od alkoholu",
+   "group": "4"
+  },
+  "4745": {
+   "name": "Oddział terapii uzależnienia od alkoholu dla dzieci",
+   "group": "4"
+  },
+  "4746": {
+   "name": "Oddział terapii uzależnienia od substancji psychoaktywnych",
+   "group": "4"
+  },
+  "4747": {
+   "name": "Oddział terapii uzależnienia od substancji psychoaktywnych dla dzieci",
+   "group": "4"
+  },
+  "4748": {
+   "name": "Oddział leczenia zespołów abstynencyjnych po substancjach psychoaktywnych (detoksykacji)",
+   "group": "4"
+  },
+  "4749": {
+   "name": "Oddział leczenia zespołów abstynencyjnych po substancjach psychoaktywnych (detoksykacji) dla dzieci",
+   "group": "4"
+  },
+  "4750": {
+   "name": "Oddział rehabilitacyjny dla uzależnionych od substancji psychoaktywnych",
+   "group": "4"
+  },
+  "4751": {
+   "name": "Oddział rehabilitacyjny dla uzależnionych od substancji psychoaktywnych dla dzieci",
+   "group": "4"
+  },
+  "4752": {
+   "name": "Oddział terapii dla uzależnionych od alkoholu ze współistniejącymi zaburzeniami psychotycznymi",
+   "group": "4"
+  },
+  "4753": {
+   "name": "Oddział terapii dla uzależnionych od alkoholu ze współistniejącymi zaburzeniami psychotycznymi dla dzieci",
+   "group": "4"
+  },
+  "4754": {
+   "name": "Oddział terapii dla uzależnionych od substancji psychoaktywnych ze współistniejącymi zaburzeniami psychotycznymi",
+   "group": "4"
+  },
+  "4755": {
+   "name": "Oddział terapii dla uzależnionych od substancji psychoaktywnych ze współistniejącymi zaburzeniami psychotycznymi dla dzieci",
+   "group": "4"
+  },
+  "4756": {
+   "name": "Oddział rehabilitacji dla uzależnionych od substancji psychoaktywnych ze współistniejącymi zaburzeniami psychotycznymi",
+   "group": "4"
+  },
+  "4757": {
+   "name": "Oddział rehabilitacji dla uzależnionych od substancji psychoaktywnych ze współistniejącymi zaburzeniami psychotycznymi dla dzieci",
+   "group": "4"
+  },
+  "4840": {
+   "name": "Oddział chirurgii stomatologicznej",
+   "group": "4"
+  },
+  "4841": {
+   "name": "Oddział chirurgii stomatologicznej dla dzieci",
+   "group": "4"
+  },
+  "4900": {
+   "name": "Izba przyjęć szpitala",
+   "group": "4"
+  },
+  "4901": {
+   "name": "Izba przyjęć szpitala dla dzieci",
+   "group": "4"
+  },
+  "4902": {
+   "name": "Szpitalny oddział ratunkowy",
+   "group": "4"
+  },
+  "4903": {
+   "name": "Szpitalny oddział ratunkowy dla dzieci",
+   "group": "4"
+  },
+  "4910": {
+   "name": "Blok operacyjny",
+   "group": "4"
+  },
+  "4911": {
+   "name": "Blok operacyjny dla dzieci",
+   "group": "4"
+  },
+  "4912": {
+   "name": "Sala porodowa",
+   "group": "4"
+  },
+  "4913": {
+   "name": "Sala porodowa dla dzieci",
+   "group": "4"
+  },
+  "4922": {
+   "name": "Apteka szpitalna albo zakładowa",
+   "group": "4"
+  },
+  "4923": {
+   "name": "Apteka szpitalna albo zakładowa dla dzieci",
+   "group": "4"
+  },
+  "4924": {
+   "name": "Dział farmacji",
+   "group": "4"
+  },
+  "4925": {
+   "name": "Dział farmacji dla dzieci",
+   "group": "4"
+  },
+  "4950": {
+   "name": "Oddział anestezjologii",
+   "group": "4"
+  },
+  "4951": {
+   "name": "Oddział anestezjologii dla dzieci",
+   "group": "4"
+  },
+  "5160": {
+   "name": "Zakład/Oddział pielęgnacyjno-opiekuńczy",
+   "group": "5"
+  },
+  "5161": {
+   "name": "Zakład/Oddział pielęgnacyjno-opiekuńczy dla dzieci",
+   "group": "5"
+  },
+  "5162": {
+   "name": "Zakład/Oddział pielęgnacyjno-opiekuńczy psychiatryczny",
+   "group": "5"
+  },
+  "5163": {
+   "name": "Zakład/Oddział pielęgnacyjno-opiekuńczy psychiatryczny dla dzieci",
+   "group": "5"
+  },
+  "5170": {
+   "name": "Zakład/Oddział opiekuńczo-leczniczy",
+   "group": "5"
+  },
+  "5171": {
+   "name": "Zakład/Oddział opiekuńczo-leczniczy dla dzieci",
+   "group": "5"
+  },
+  "5172": {
+   "name": "Zakład/Oddział opiekuńczo-leczniczy psychiatryczny",
+   "group": "5"
+  },
+  "5173": {
+   "name": "Zakład/Oddział opiekuńczo-leczniczy psychiatryczny dla dzieci",
+   "group": "5"
+  },
+  "5260": {
+   "name": "Zakład/Oddział dzienny pielęgnacyjno-opiekuńczy psychiatryczny",
+   "group": "5"
+  },
+  "5261": {
+   "name": "Zakład/Oddział dzienny pielęgnacyjno-opiekuńczy psychiatryczny dla dzieci",
+   "group": "5"
+  },
+  "5272": {
+   "name": "Zakład/Oddział dzienny opiekuńczo-leczniczy psychiatryczny",
+   "group": "5"
+  },
+  "5273": {
+   "name": "Zakład/Oddział dzienny opiekuńczo-leczniczy psychiatryczny dla dzieci",
+   "group": "5"
+  },
+  "5360": {
+   "name": "Zespół opieki domowej przy zakładzie/oddziale pielęgnacyjno-opiekuńczym lub opiekuńczo-leczniczym psychiatrycznym",
+   "group": "5"
+  },
+  "5361": {
+   "name": "Zespół opieki domowej przy zakładzie/oddziale pielęgnacyjno-opiekuńczym lub opiekuńczo-leczniczym psychiatrycznym dla dzieci",
+   "group": "5"
+  },
+  "6100": {
+   "name": "Oddział uzdrowiskowy szpitalny",
+   "group": "6"
+  },
+  "6101": {
+   "name": "Oddział uzdrowiskowy szpitalny dla dzieci",
+   "group": "6"
+  },
+  "6200": {
+   "name": "Oddział uzdrowiskowy szpitalny w urządzonym podziemnym wyrobisku górniczym",
+   "group": "6"
+  },
+  "6201": {
+   "name": "Oddział uzdrowiskowy szpitalny w urządzonym podziemnym wyrobisku górniczym dla dzieci",
+   "group": "6"
+  },
+  "6300": {
+   "name": "Oddział uzdrowiskowy rehabilitacji szpitalnej",
+   "group": "6"
+  },
+  "6301": {
+   "name": "Oddział uzdrowiskowy rehabilitacji szpitalnej dla dzieci",
+   "group": "6"
+  },
+  "6500": {
+   "name": "Oddział uzdrowiskowy sanatoryjny",
+   "group": "6"
+  },
+  "6501": {
+   "name": "Oddział uzdrowiskowy sanatoryjny dla dzieci",
+   "group": "6"
+  },
+  "6600": {
+   "name": "Oddział uzdrowiskowy sanatoryjny w urządzonym podziemnym wyrobisku górniczym",
+   "group": "6"
+  },
+  "6601": {
+   "name": "Oddział uzdrowiskowy sanatoryjny w urządzonym podziemnym wyrobisku górniczym dla dzieci",
+   "group": "6"
+  },
+  "6700": {
+   "name": "Oddział uzdrowiskowy rehabilitacji sanatoryjnej",
+   "group": "6"
+  },
+  "6701": {
+   "name": "Oddział uzdrowiskowy rehabilitacji sanatoryjnej dla dzieci",
+   "group": "6"
+  },
+  "7100": {
+   "name": "Medyczne laboratorium diagnostyczne (laboratorium)",
+   "group": "7"
+  },
+  "7101": {
+   "name": "Medyczne laboratorium diagnostyczne (laboratorium) dla dzieci",
+   "group": "7"
+  },
+  "7102": {
+   "name": "Pracownia genetyczna",
+   "group": "7"
+  },
+  "7103": {
+   "name": "Pracownia genetyczna dla dzieci",
+   "group": "7"
+  },
+  "7104": {
+   "name": "Pracownia toksykologiczna",
+   "group": "7"
+  },
+  "7105": {
+   "name": "Pracownia toksykologiczna dla dzieci",
+   "group": "7"
+  },
+  "7110": {
+   "name": "Punkt pobrań materiałów do badań",
+   "group": "7"
+  },
+  "7111": {
+   "name": "Punkt pobrań materiałów do badań dla dzieci",
+   "group": "7"
+  },
+  "7120": {
+   "name": "Pracownia diagnostyki mikrobiologicznej",
+   "group": "7"
+  },
+  "7121": {
+   "name": "Pracownia diagnostyki mikrobiologicznej dla dzieci",
+   "group": "7"
+  },
+  "7130": {
+   "name": "Pracownia serologiczna",
+   "group": "7"
+  },
+  "7131": {
+   "name": "Pracownia serologiczna dla dzieci",
+   "group": "7"
+  },
+  "7140": {
+   "name": "Pracownia cytologiczna",
+   "group": "7"
+  },
+  "7141": {
+   "name": "Pracownia cytologiczna dla dzieci",
+   "group": "7"
+  },
+  "7150": {
+   "name": "Pracownia histopatologii",
+   "group": "7"
+  },
+  "7151": {
+   "name": "Pracownia histopatologii dla dzieci",
+   "group": "7"
+  },
+  "7210": {
+   "name": "Pracownia USG",
+   "group": "7"
+  },
+  "7211": {
+   "name": "Pracownia USG dla dzieci",
+   "group": "7"
+  },
+  "7220": {
+   "name": "Pracownia tomografii komputerowej",
+   "group": "7"
+  },
+  "7221": {
+   "name": "Pracownia tomografii komputerowej dla dzieci",
+   "group": "7"
+  },
+  "7222": {
+   "name": "Pracownia pozytonowej tomografii emisyjnej",
+   "group": "7"
+  },
+  "7223": {
+   "name": "Pracownia pozytonowej tomografii emisyjnej dla dzieci",
+   "group": "7"
+  },
+  "7230": {
+   "name": "Pracownia radiologii zabiegowej",
+   "group": "7"
+  },
+  "7231": {
+   "name": "Pracownia radiologii zabiegowej dla dzieci",
+   "group": "7"
+  },
+  "7232": {
+   "name": "Pracownia hemodynamiki",
+   "group": "7"
+  },
+  "7233": {
+   "name": "Pracownia hemodynamiki dla dzieci",
+   "group": "7"
+  },
+  "7234": {
+   "name": "Pracownia elektrofizjologii",
+   "group": "7"
+  },
+  "7235": {
+   "name": "Pracownia elektrofizjologii dla dzieci",
+   "group": "7"
+  },
+  "7236": {
+   "name": "Pracownia urządzeń wszczepialnych serca",
+   "group": "7"
+  },
+  "7237": {
+   "name": "Pracownia urządzeń wszczepialnych serca dla dzieci",
+   "group": "7"
+  },
+  "7240": {
+   "name": "Pracownia rentgenodiagnostyki ogólnej",
+   "group": "7"
+  },
+  "7241": {
+   "name": "Pracownia rentgenodiagnostyki ogólnej dla dzieci",
+   "group": "7"
+  },
+  "7242": {
+   "name": "Pracownia mammografii",
+   "group": "7"
+  },
+  "7243": {
+   "name": "Pracownia mammografii dla dzieci",
+   "group": "7"
+  },
+  "7244": {
+   "name": "Pracownia densytometryczna",
+   "group": "7"
+  },
+  "7245": {
+   "name": "Pracownia densytometryczna dla dzieci",
+   "group": "7"
+  },
+  "7250": {
+   "name": "Pracownia rezonansu magnetycznego",
+   "group": "7"
+  },
+  "7251": {
+   "name": "Pracownia rezonansu magnetycznego dla dzieci",
+   "group": "7"
+  },
+  "7290": {
+   "name": "Mobilna pracownia badań diagnostycznych",
+   "group": "7"
+  },
+  "7291": {
+   "name": "Mobilna pracownia badań diagnostycznych dla dzieci",
+   "group": "7"
+  },
+  "7300": {
+   "name": "Zakład patomorfologii",
+   "group": "7"
+  },
+  "7301": {
+   "name": "Zakład patomorfologii dla dzieci",
+   "group": "7"
+  },
+  "7400": {
+   "name": "Zakład rehabilitacji leczniczej",
+   "group": "7"
+  },
+  "7401": {
+   "name": "Zakład rehabilitacji leczniczej dla dzieci",
+   "group": "7"
+  },
+  "7500": {
+   "name": "Ośrodek terapii hiperbarycznej",
+   "group": "7"
+  },
+  "7501": {
+   "name": "Ośrodek terapii hiperbarycznej dla dzieci",
+   "group": "7"
+  },
+  "7910": {
+   "name": "Pracownia endoskopii",
+   "group": "7"
+  },
+  "7911": {
+   "name": "Pracownia endoskopii dla dzieci",
+   "group": "7"
+  },
+  "7912": {
+   "name": "Pracownia urodynamiczna",
+   "group": "7"
+  },
+  "7913": {
+   "name": "Pracownia urodynamiczna dla dzieci",
+   "group": "7"
+  },
+  "7920": {
+   "name": "Pracownia badań słuchu",
+   "group": "7"
+  },
+  "7921": {
+   "name": "Pracownia badań słuchu dla dzieci",
+   "group": "7"
+  },
+  "7930": {
+   "name": "Pracownia dopasowania systemów implantów słuchowych",
+   "group": "7"
+  },
+  "7931": {
+   "name": "Pracownia dopasowania systemów implantów słuchowych dla dzieci",
+   "group": "7"
+  },
+  "7950": {
+   "name": "Pracownia lub zakład medycyny nuklearnej",
+   "group": "7"
+  },
+  "7951": {
+   "name": "Pracownia lub zakład medycyny nuklearnej dla dzieci",
+   "group": "7"
+  },
+  "7960": {
+   "name": "Pracownia lub zakład teleradioterapii",
+   "group": "7"
+  },
+  "7961": {
+   "name": "Pracownia lub zakład teleradioterapii dla dzieci",
+   "group": "7"
+  },
+  "7962": {
+   "name": "Pracownia lub zakład brachyterapii",
+   "group": "7"
+  },
+  "7963": {
+   "name": "Pracownia lub zakład brachyterapii dla dzieci",
+   "group": "7"
+  },
+  "7998": {
+   "name": "Inne pracownie diagnostyczne lub zabiegowe",
+   "group": "7"
+  },
+  "7999": {
+   "name": "Inne pracownie diagnostyczne lub zabiegowe dla dzieci",
+   "group": "7"
+  },
+  "8100": {
+   "name": "Pracownia protetyki dentystycznej",
+   "group": "8"
+  },
+  "8101": {
+   "name": "Pracownia protetyki dentystycznej dla dzieci",
+   "group": "8"
+  },
+  "8200": {
+   "name": "Pracownia lub punkt zaopatrzenia w środki pomocnicze",
+   "group": "8"
+  },
+  "8201": {
+   "name": "Pracownia lub punkt zaopatrzenia w środki pomocnicze dla dzieci",
+   "group": "8"
+  },
+  "8210": {
+   "name": "Pracownia lub punkt zaopatrzenia w środki wspomagania słuchu",
+   "group": "8"
+  },
+  "8211": {
+   "name": "Pracownia lub punkt zaopatrzenia w środki wspomagania słuchu dla dzieci",
+   "group": "8"
+  },
+  "8220": {
+   "name": "Pracownia lub punkt zaopatrzenia w środki optyczne",
+   "group": "8"
+  },
+  "8221": {
+   "name": "Pracownia lub punkt zaopatrzenia w środki optyczne dla dzieci",
+   "group": "8"
+  },
+  "8230": {
+   "name": "Pracownia lub punkt zaopatrzenia w wyroby medyczne będące przedmiotami ortopedycznymi",
+   "group": "8"
+  },
+  "8231": {
+   "name": "Pracownia lub punkt zaopatrzenia w wyroby medyczne będące przedmiotami ortopedycznymi dla dzieci",
+   "group": "8"
+  },
+  "8500": {
+   "name": "Bank krwi",
+   "group": "8"
+  },
+  "8501": {
+   "name": "Bank krwi dla dzieci",
+   "group": "8"
+  },
+  "8502": {
+   "name": "Punkt pobrań krwi",
+   "group": "8"
+  },
+  "8503": {
+   "name": "Punkt pobrań krwi dla dzieci",
+   "group": "8"
+  },
+  "8510": {
+   "name": "Bank tkanek i komórek",
+   "group": "8"
+  },
+  "8511": {
+   "name": "Bank tkanek i komórek dla dzieci",
+   "group": "8"
+  },
+  "8512": {
+   "name": "Punkt pobrań tkanek i szpiku kostnego",
+   "group": "8"
+  },
+  "8513": {
+   "name": "Punkt pobrań tkanek i szpiku kostnego dla dzieci",
+   "group": "8"
+  },
+  "8520": {
+   "name": "Dział krwiodawstwa i krwiolecznictwa",
+   "group": "8"
+  },
+  "8521": {
+   "name": "Dział krwiodawstwa i krwiolecznictwa dla dzieci",
+   "group": "8"
+  },
+  "9000": {
+   "name": "Inna i nieokreślona komórka działalności medycznej",
+   "group": "9"
+  },
+  "9001": {
+   "name": "Inna i nieokreślona komórka działalności medycznej dla dzieci",
+   "group": "9"
+  },
+  "9010": {
+   "name": "Pracownia akupresury i akupunktury",
+   "group": "9"
+  },
+  "9011": {
+   "name": "Pracownia akupresury i akupunktury dla dzieci",
+   "group": "9"
+  },
+  "9012": {
+   "name": "Pracownia ziołolecznictwa",
+   "group": "9"
+  },
+  "9013": {
+   "name": "Pracownia ziołolecznictwa dla dzieci",
+   "group": "9"
+  },
+  "9200": {
+   "name": "Dział higieny i epidemiologii",
+   "group": "9"
+  },
+  "9201": {
+   "name": "Dział higieny i epidemiologii dla dzieci",
+   "group": "9"
+  },
+  "9202": {
+   "name": "Dział nadzoru radiologicznego",
+   "group": "9"
+  },
+  "9203": {
+   "name": "Dział nadzoru radiologicznego dla dzieci",
+   "group": "9"
+  },
+  "9204": {
+   "name": "Dział nadzoru sanitarnego",
+   "group": "9"
+  },
+  "9205": {
+   "name": "Dział nadzoru sanitarnego dla dzieci",
+   "group": "9"
+  },
+  "9206": {
+   "name": "Dział nadzoru zapobiegawczego",
+   "group": "9"
+  },
+  "9207": {
+   "name": "Dział nadzoru zapobiegawczego dla dzieci",
+   "group": "9"
+  },
+  "9210": {
+   "name": "Dział oświaty i promocji zdrowia",
+   "group": "9"
+  },
+  "9211": {
+   "name": "Dział oświaty i promocji zdrowia dla dzieci",
+   "group": "9"
+  },
+  "9220": {
+   "name": "Dział żywności, żywienia i przedmiotów użytku",
+   "group": "9"
+  },
+  "9221": {
+   "name": "Dział żywności, żywienia i przedmiotów użytku dla dzieci",
+   "group": "9"
+  },
+  "9230": {
+   "name": "Dział orzecznictwa o stanie zdrowia",
+   "group": "9"
+  },
+  "9231": {
+   "name": "Dział orzecznictwa o stanie zdrowia dla dzieci",
+   "group": "9"
+  },
+  "9250": {
+   "name": "Zespół transportu medycznego - świadczenia zdrowotne udzielane w specjalistycznym środku transportu",
+   "group": "9"
+  },
+  "9251": {
+   "name": "Zespół transportu medycznego - świadczenia zdrowotne udzielane w specjalistycznym środku transportu dla dzieci",
+   "group": "9"
+  },
+  "9400": {
+   "name": "Szpitalny zespół wspierający opieki paliatywnej",
+   "group": "9"
+  },
+  "9401": {
+   "name": "Szpitalny zespół wspierający opieki paliatywnej dla dzieci",
+   "group": "9"
+  },
+  "9450": {
+   "name": "Gabinet diagnostyczno-zabiegowy",
+   "group": "9"
+  },
+  "9451": {
+   "name": "Gabinet diagnostyczno-zabiegowy dla dzieci",
+   "group": "9"
+  },
+  "9600": {
+   "name": "Punkt szczepień",
+   "group": "9"
+  },
+  "9601": {
+   "name": "Punkt szczepień dla dzieci",
+   "group": "9"
+  },
+  "9700": {
+   "name": "Poradnia promocji zdrowia",
+   "group": "9"
+  },
+  "9701": {
+   "name": "Poradnia promocji zdrowia dla dzieci",
+   "group": "9"
+  },
+  "9800": {
+   "name": "Dyspozytornia medyczna",
+   "group": "9"
+  },
+  "9801": {
+   "name": "Dyspozytornia medyczna dla dzieci",
+   "group": "9"
+  }
+ },
+ "groups": [
+  {
+   "code": "0",
+   "name": "Podstawowa opieka zdrowotna"
+  },
+  {
+   "code": "1",
+   "name": "Poradnie specjalistyczne"
+  },
+  {
+   "code": "2",
+   "name": "Ośrodki (zespoły) opieki pozaszpitalnej"
+  },
+  {
+   "code": "3",
+   "name": "Pomoc doraźna i ratownictwo medyczne"
+  },
+  {
+   "code": "4",
+   "name": "Oddziały szpitalne i inne komórki opieki szpitalnej"
+  },
+  {
+   "code": "5",
+   "name": "Zakłady opiekuńczo-lecznicze i pielęgnacyjno-opiekuńcze"
+  },
+  {
+   "code": "6",
+   "name": "Jednostki lecznictwa uzdrowiskowego"
+  },
+  {
+   "code": "7",
+   "name": "Pracownie diagnostyczne lub zabiegowe"
+  },
+  {
+   "code": "8",
+   "name": "Pracownie protetyczne, przedmiotów ortopedycznych, środków pomocniczych, krwi i tkanek"
+  },
+  {
+   "code": "9",
+   "name": "Inne komórki organizacyjne działalności medycznej"
+  }
+ ],
+ "funkcje": [
+  {
+   "group": "Usługi lecznicze",
+   "items": [
+    "Leczenie stacjonarne",
+    "Leczenie stacjonarne \"jednego dnia\"",
+    "Leczenie ambulatoryjne"
+   ]
+  },
+  {
+   "group": "Usługi rehabilitacyjne",
+   "items": [
+    "Rehabilitacja stacjonarna",
+    "Rehabilitacja dzienna",
+    "Rehabilitacja ambulatoryjna",
+    "Rehabilitacja w domu pacjenta",
+    "Pozostała rehabilitacja ambulatoryjna"
+   ]
+  },
+  {
+   "group": "Długoterminowa opieka pielęgnacyjna",
+   "items": [
+    "Stacjonarna długoterminowa opieka pielęgnacyjna",
+    "Długoterminowa dzienna opieka pielęgnacyjna",
+    "Długoterminowa opieka pielęgnacyjna świadczona w domu pacjenta",
+    "Długoterminowa opieka pielęgnacyjna świadczona w trybie hostelowym"
+   ]
+  },
+  {
+   "group": "Pomocnicze usługi opieki zdrowotnej",
+   "items": [
+    "Badania laboratoryjne",
+    "Diagnostyka obrazowa",
+    "Pomoc doraźna i ratownictwo medyczne",
+    "Usługi w zakresie dializowania",
+    "Pobieranie oraz magazynowanie krwi, narządów, tkanek oraz szpiku kostnego",
+    "Usługi pielęgnacyjne",
+    "Opieka nad osobami w starszym wieku",
+    "Diagnostyka patomorfologiczna",
+    "Pozostałe usługi pomocnicze"
+   ]
+  },
+  {
+   "group": "Dostarczanie produktów leczniczych lub wyrobów dla pacjentów ambulatoryjnych",
+   "items": [
+    "Produkty lecznicze",
+    "Wyroby"
+   ]
+  },
+  {
+   "group": "Profilaktyka i zdrowie publiczne",
+   "items": [
+    "Opieka nad rodziną, matką i dzieckiem",
+    "Medycyna szkolna",
+    "Zapobieganie chorobom zakaźnym",
+    "Zapobieganie chorobom niezakaźnym",
+    "Medycyna pracy",
+    "Medycyna sportowa",
+    "Oświata i promocja zdrowia",
+    "Pozostałe usługi w zakresie zdrowia publicznego"
+   ]
+  },
+  {
+   "group": "Funkcje powiązane z ochroną zdrowia",
+   "items": [
+    "Kształcenie i szkolenie personelu medycznego",
+    "Badania i rozwój w ochronie zdrowia",
+    "Kontrola żywności, higieny i wody pitnej",
+    "Zdrowie środowiskowe",
+    "Nadzór radiologiczny",
+    "Nadzór i kontrola sanitarna",
+    "Nadzór epidemiologiczny"
+   ]
+  }
+ ],
+ "dziedziny": [
+  "Alergologia",
+  "Anestezjologia i intensywna terapia",
+  "Angiologia",
+  "Audiologia i foniatria",
+  "Balneologia i medycyna fizykalna",
+  "Chirurgia dziecięca",
+  "Chirurgia klatki piersiowej",
+  "Chirurgia naczyniowa",
+  "Chirurgia ogólna",
+  "Chirurgia onkologiczna",
+  "Chirurgia plastyczna",
+  "Chirurgia stomatologiczna",
+  "Chirurgia szczękowo-twarzowa",
+  "Choroby płuc",
+  "Choroby płuc dzieci",
+  "Choroby wewnętrzne",
+  "Choroby zakaźne",
+  "Dermatologia i wenerologia",
+  "Diabetologia",
+  "Diagnostyka laboratoryjna",
+  "Endokrynologia",
+  "Endokrynologia ginekologiczna i rozrodczość",
+  "Endokrynologia i diabetologia dziecięca",
+  "Epidemiologia",
+  "Farmakologia kliniczna",
+  "Fizjoterapia",
+  "Fizyka medyczna",
+  "Gastroenterologia",
+  "Gastroenterologia dziecięca",
+  "Genetyka kliniczna",
+  "Geriatria",
+  "Ginekologia onkologiczna",
+  "Hematologia",
+  "Hipertensjologia",
+  "Immunologia kliniczna",
+  "Intensywna terapia",
+  "Kardiochirurgia",
+  "Kardiologia",
+  "Kardiologia dziecięca",
+  "Medycyna lotnicza",
+  "Medycyna morska i tropikalna",
+  "Medycyna nuklearna",
+  "Medycyna paliatywna",
+  "Medycyna pracy",
+  "Medycyna ratunkowa",
+  "Medycyna rodzinna",
+  "Medycyna sportowa",
+  "Medycyna sądowa",
+  "Medycyna transportu",
+  "Mikrobiologia",
+  "Mikrobiologia lekarska",
+  "Nefrologia",
+  "Nefrologia dziecięca",
+  "Neonatologia",
+  "Neurochirurgia",
+  "Neurologia",
+  "Neurologia dziecięca",
+  "Neurologopedia",
+  "Neuropatologia",
+  "Okulistyka",
+  "Onkologia i hematologia dziecięca",
+  "Onkologia kliniczna",
+  "Ortodoncja",
+  "Ortopedia i traumatologia narządu ruchu",
+  "Otorynolaryngologia",
+  "Otorynolaryngologia dziecięca",
+  "Patomorfologia",
+  "Pediatria",
+  "Pediatria metaboliczna",
+  "Perinatologia",
+  "Periodontologia",
+  "Pielęgniarstwo anestezjologiczne i intensywnej opieki",
+  "Pielęgniarstwo chirurgiczne",
+  "Pielęgniarstwo diabetologiczne",
+  "Pielęgniarstwo epidemiologiczne",
+  "Pielęgniarstwo geriatryczne",
+  "Pielęgniarstwo ginekologiczne",
+  "Pielęgniarstwo ginekologiczno-położnicze",
+  "Pielęgniarstwo internistyczne",
+  "Pielęgniarstwo kardiologiczne",
+  "Pielęgniarstwo nefrologiczne",
+  "Pielęgniarstwo neonatologiczne",
+  "Pielęgniarstwo neurologiczne",
+  "Pielęgniarstwo onkologiczne",
+  "Pielęgniarstwo operacyjne",
+  "Pielęgniarstwo opieki długoterminowej",
+  "Pielęgniarstwo opieki paliatywnej",
+  "Pielęgniarstwo pediatryczne",
+  "Pielęgniarstwo położnicze",
+  "Pielęgniarstwo promocji zdrowia i edukacji zdrowotnej",
+  "Pielęgniarstwo psychiatryczne",
+  "Pielęgniarstwo ratunkowe",
+  "Pielęgniarstwo rodzinne dla pielęgniarek",
+  "Pielęgniarstwo rodzinne dla położnych",
+  "Pielęgniarstwo w ochronie zdrowia pracujących",
+  "Pielęgniarstwo zachowawcze",
+  "Pielęgniarstwo środowiska nauczania i wychowania",
+  "Położnictwo i ginekologia",
+  "Promocja zdrowia i edukacja zdrowotna",
+  "Protetyka stomatologiczna",
+  "Psychiatria",
+  "Psychiatria dzieci i młodzieży",
+  "Psychologia kliniczna",
+  "Radiofarmacja",
+  "Radiologia i diagnostyka obrazowa",
+  "Radioterapia onkologiczna",
+  "Rehabilitacja medyczna",
+  "Reumatologia",
+  "Seksuologia",
+  "Stomatologia dziecięca",
+  "Stomatologia zachowawcza z endodoncją",
+  "Surdologopedia",
+  "Toksykologia",
+  "Toksykologia kliniczna",
+  "Transfuzjologia kliniczna",
+  "Transplantologia kliniczna",
+  "Urologia",
+  "Urologia dziecięca",
+  "Zdrowie publiczne",
+  "Zdrowie środowiskowe"
+ ],
+ "formy": [
+  "samodzielny publiczny zakład opieki zdrowotnej",
+  "jednostka budżetowa",
+  "instytut badawczy",
+  "kościół, kościelna osoba prawna lub związek wyznaniowy",
+  "fundacja, związek zawodowy, samorząd zawodowy, stowarzyszenie",
+  "spółdzielnia",
+  "działalność gospodarcza prowadzona przez osobę fizyczną",
+  "spółka cywilna",
+  "spółka jawna",
+  "spółka partnerska",
+  "spółka komandytowa",
+  "spółka komandytowo-akcyjna",
+  "spółka z ograniczoną odpowiedzialnością",
+  "spółka z ograniczoną odpowiedzialnością, w której Skarb Państwa, jednostka samorządu terytorialnego albo uczelnia medyczna posiadają udziały albo akcje reprezentujące co najmniej 51% kapitału zakładowego",
+  "spółka z ograniczoną odpowiedzialnością, w której Skarb Państwa, jednostka samorządu terytorialnego albo uczelnia medyczna posiadają udziały albo akcje reprezentujące mniej niż 51% kapitału zakładowego",
+  "spółka akcyjna",
+  "spółka akcyjna, w której Skarb Państwa, jednostka samorządu terytorialnego albo uczelnia medyczna posiadają udziały albo akcje reprezentujące co najmniej 51% kapitału zakładowego",
+  "spółka akcyjna, w której Skarb Państwa, jednostka samorządu terytorialnego albo uczelnia medyczna posiadają udziały albo akcje reprezentujące mniej niż 51% kapitału zakładowego",
+  "inna",
+  "samodzielny publiczny zakład opieki zdrowotnej bez celu osiągania zysku",
+  "jednostka budżetowa bez celu osiągania zysku",
+  "instytut badawczy bez celu osiągania zysku",
+  "kościół, kościelna osoba prawna lub związek wyznaniowy bez celu osiągania zysku",
+  "fundacja, związek zawodowy, samorząd zawodowy, stowarzyszenie bez celu osiągania zysku",
+  "inna bez celu osiągania zysku",
+  "spółdzielnia bez celu osiągania zysku",
+  "działalność gospodarcza prowadzona przez osobę fizyczną bez celu osiągania zysku",
+  "spółka cywilna bez celu osiągania zysku",
+  "spółka jawna bez celu osiągania zysku",
+  "spółka partnerska bez celu osiągania zysku",
+  "spółka komandytowa bez celu osiągania zysku",
+  "spółka komandytowo-akcyjna bez celu osiągania zysku",
+  "spółka z ograniczoną odpowiedzialnością bez celu osiągania zysku",
+  "spółka z ograniczoną odpowiedzialnością, w której Skarb Państwa, jednostka samorządu terytorialnego albo uczelnia medyczna posiadają udziały albo akcje reprezentujące co najmniej 51% kapitału zakładowego bez celu osiągania zysku",
+  "spółka z ograniczoną odpowiedzialnością, w której Skarb Państwa, jednostka samorządu terytorialnego albo uczelnia medyczna posiadają udziały albo akcje reprezentujące mniej niż 51% kapitału zakładowego bez celu osiągania zysku",
+  "spółka akcyjna bez celu osiągania zysku",
+  "spółka akcyjna, w której Skarb Państwa, jednostka samorządu terytorialnego albo uczelnia medyczna posiadają udziały albo akcje reprezentujące co najmniej 51% kapitału zakładowego bez celu osiągania zysku",
+  "spółka akcyjna, w której Skarb Państwa, jednostka samorządu terytorialnego albo uczelnia medyczna posiadają udziały albo akcje reprezentujące mniej niż 51% kapitału zakładowego bez celu osiągania zysku"
+ ],
+ "activity": [
+  "Stacjonarne i całodobowe świadczenia szpitalne",
+  "Stacjonarne i całodobowe świadczenia zdrowotne inne niż szpitalne",
+  "Ambulatoryjne świadczenia zdrowotne"
+ ]
+}
