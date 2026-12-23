@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ENTITY_TYPE, NIP_STATUS, QFLAG, type ValDecisions } from '../../lib/contract';
 import { ImportEngine, SEND, type EngineRec } from './engine';
 import { buildIndex, fakePodmiot, fakePraktyka, gzipText, standardDataset, validNip } from './fixtures';
-import { MSG_CORRUPT, MSG_FORMAT_CHANGED, MSG_LAYOUT, MSG_NOT_INDEX, MSG_RESAVE, MSG_V1 } from './parse';
+import { MSG_CORRUPT, MSG_FORMAT_CHANGED, MSG_LAYOUT, MSG_NOT_INDEX, MSG_RAW, MSG_RESAVE, MSG_V1 } from './parse';
 import { REC_SOFT_LIMIT } from './map';
 
 const blobOf = (data: string | Uint8Array, name = 'rpwdl-index-test.json.gz') => {
@@ -76,6 +76,11 @@ describe('reading the index', () => {
     await expect(scanned(buildIndex({ p, r, format: 'something-else' }))).rejects.toThrow(/nie jest plik indeksu/);
     // UX-R4-2: another JSON or plain text is "not an index"; a broken index layout says so and tells what to do next
     await expect(scanned('{"a":1}\n')).rejects.toMatchObject({ messagePl: MSG_NOT_INDEX });
+    // the register's own files: one endless line of JSON (short and over the line limit), or the ZIP itself
+    const raw = '[{"stanNaDzien":"2024-01-01"}';
+    await expect(scanned(`${raw}]`)).rejects.toMatchObject({ messagePl: MSG_RAW });
+    await expect(scanned(raw + ',{}'.repeat(3_000_000))).rejects.toMatchObject({ messagePl: MSG_RAW });
+    await expect(scanned('PK\u0003\u0004\n')).rejects.toMatchObject({ messagePl: MSG_RAW });
     await expect(scanned('to jest zwykły tekst\n')).rejects.toMatchObject({ messagePl: MSG_NOT_INDEX });
     await expect(scanned('{"format":"rpwdl-lead-index","version":2}\n')).rejects.toMatchObject({ messagePl: MSG_LAYOUT });
     expect(MSG_LAYOUT).toMatch(/Zapisz indeks ponownie .* wybierz nowy plik/);

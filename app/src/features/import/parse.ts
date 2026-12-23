@@ -28,6 +28,8 @@ export const MSG_V1 =
 /** What to do next after a file error (UX-R4-2): every message that only diagnoses ends with it. */
 export const MSG_RESAVE = 'Zapisz indeks ponownie w narzędziu RPWDL (przycisk „Zapisz indeks do pliku”) i wybierz nowy plik. Jeśli błąd się powtarza, przekaż ten komunikat administratorowi CRM.';
 export const MSG_NOT_INDEX = 'To nie jest plik indeksu zapisany przez narzędzie RPWDL. Zapisz indeks w narzędziu RPWDL (przycisk „Zapisz indeks do pliku”) i wybierz ten plik.';
+/** The register's own file (a ZIP or its Wpisy_*.json) was picked instead of the index made from it. */
+export const MSG_RAW = 'To jest plik pobrany z rejestru RPWDL, a nie plik indeksu. Otwórz narzędzie RPWDL, wczytaj w nim pliki ZIP z rejestru, kliknij „Zapisz indeks do pliku” i wybierz tutaj zapisany plik (nazwa zaczyna się od „rpwdl-index-”).';
 /** A stream or decompression error (truncated or corrupt gzip, interrupted copy): the file itself is damaged (UX-R5-1). */
 export const MSG_CORRUPT = `Plik jest niekompletny albo uszkodzony (np. przerwane pobieranie). ${MSG_RESAVE}`;
 export const MSG_LAYOUT = `Układ pliku jest nieznany — wygląda na uszkodzony albo zapisany inną wersją narzędzia. ${MSG_RESAVE}`;
@@ -193,10 +195,18 @@ export type IndexItem =
   | { type: 'header'; header: IndexHeader }
   | { type: 'record'; kind: Kind; line: string };
 
+/** Why a first line (or the start of an endless one) is not an index header. Register files are a JSON array or a ZIP. */
+function notIndexMessage(line: string): string {
+  if (/^\s*\[|^PK/.test(line)) return MSG_RAW;
+  // a file that never names the index format (plain text, another JSON) is not an index at all (UX-R4-2)
+  return line.includes(`"${INDEX_FORMAT}"`) ? MSG_LAYOUT : MSG_NOT_INDEX;
+}
+
 async function* textLines(stream: ReadableStream<Uint8Array>): AsyncGenerator<string> {
   const reader = stream.getReader();
   const dec = new TextDecoder('utf-8');
   let tail = '';
+  let first = true;
   try {
     for (;;) {
       let chunk: ReadableStreamReadResult<Uint8Array>;
@@ -214,8 +224,10 @@ async function* textLines(stream: ReadableStream<Uint8Array>): AsyncGenerator<st
         if (k < 0) break;
         yield k > s && tail.charCodeAt(k - 1) === 13 ? tail.slice(s, k - 1) : tail.slice(s, k);
         s = k + 1;
+        first = false;
       }
       tail = s > 0 ? tail.slice(s) : tail;
+      if (tail.length > MAX_LINE_CHARS && first) throw new ImportError(notIndexMessage(tail));
       if (tail.length > MAX_LINE_CHARS) throw new ImportError(`Plik indeksu zawiera nienormalnie długi wiersz — wygląda na uszkodzony. ${MSG_RESAVE}`);
     }
     tail += dec.decode();
@@ -274,8 +286,7 @@ export async function* iterateIndex(stream: ReadableStream<Uint8Array>): AsyncGe
   for await (let line of textLines(stream)) {
     if (first) {
       first = false;
-      // a file that never names the index format (plain text, another JSON) is not an index at all (UX-R4-2)
-      if (!/"records":\{\s*$/.test(line)) throw new ImportError(line.includes(`"${INDEX_FORMAT}"`) ? MSG_LAYOUT : MSG_NOT_INDEX);
+      if (!/"records":\{\s*$/.test(line)) throw new ImportError(notIndexMessage(line));
       yield { type: 'header', header: parseHeader(line.trimEnd()) };
       continue;
     }
