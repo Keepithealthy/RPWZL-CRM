@@ -93,7 +93,7 @@ digits are in `nums`.
 | `lists_list`, `list_upsert`, `list_delete` | member | delete: creator or owner; members added via `leads_bulk` |
 | `views_list`, `view_upsert`, `view_delete` | member | `system` scope: owner only; `private`: creator only |
 | `val_summary` | member | `p_filter` restricts counts to proposals touching entries of the filter |
-| `val_queue` | member | `p_queue` = `accounts` (kinds `account_check`, `person`, `reg_duplicate`) or `networks` (`email`, `domain`, `www`, `phone`, `partner`); `records` → `CR422` (the records queue is `leads_search` with `validation: [1]`); sorted by confidence desc, member count desc; hides confidence < `val.minConfidence` |
+| `val_queue` | member | `p_queue` = `accounts` (kinds `account_check`, `person`, `reg_duplicate`) or `networks` (`email`, `domain`, `www`, `phone`); `p_ai` = `accept` / `reject` / `unsure` / `none` / `applied` filters on Claude's answer; `records` → `CR422` (the records queue is `leads_search` with `validation: [1]`); sorted by confidence desc, member count desc; hides confidence < `val.minConfidence` |
 | `val_proposal_get` | member | entries of all member accounts (max 100); an open `account_check` also has `detachIds` (entries a reject detaches) |
 | `val_decide` | member | accept: networks queue → adds member accounts to `networkId` or a new network `newNetworkName` (default name = first member's name); accounts queue → marks confirmed. reject: keeps members out. Writes a `validation` activity on each member's primary entry |
 | `val_account_link` | member | `detach`: entry gets `account_key = 'e:<hex>'`; `attach`: entry joins `p_account_key`; stores `val_decision`; recomputes `account_size`/`is_account_primary` for the affected accounts only |
@@ -104,6 +104,29 @@ digits are in `nums`.
 | `status_upsert`, `status_delete` | owner | delete requires `p_reassign_to`; leads move, activities keep history |
 | `tag_upsert` | member | create/rename; `tag_delete` owner |
 | `generic_domain_upsert` | owner | `p_kind` null deletes an owner/auto row |
+
+## 5a. Assessment by Claude
+
+`app/api/claude.ts` is a Vercel function, `POST /api/claude` with `Authorization: Bearer <Supabase access token>`:
+
+| body | does | returns |
+|---|---|---|
+| `{"action":"start","trial":bool}` | `ai_claim` → one Message Batch (10 items per request) → `ai_started` | `{started}` (0 = nothing left) |
+| `{"action":"collect"}` | for every open run whose batch has ended: results → `ai_save` | `{finished, open}` |
+
+Errors: `{error, code?}` with `no_key` (503), `bad_key`, `no_credit`, `claude_busy`, `claude_failed`, `not_configured`, `bad_request`, or
+`database` with the RPC's code. The function has one secret, `ANTHROPIC_API_KEY` (Vercel, Production, Sensitive); it reaches the
+database only with the caller's token, so `require_owner()` runs before anything is spent. It logs error types, never data. A
+batch that cannot be created or recorded releases its items (and is cancelled). Results are kept by Anthropic for 29 days.
+
+| RPC | role | notes |
+|---|---|---|
+| `ai_status` | member | `AiStatus`: threshold, open runs, items to assess, waiting answers, agreement per confidence level, tokens |
+| `ai_for_entries` | member | answers for up to 200 entries; `null` = entries whose status Claude set |
+| `ai_undo` | member | takes back a decision made by `ai_apply`; `CR409 undo_conflict` when the data changed since |
+| `ai_threshold_set` | owner | null or 50–100 (`app_setting` key `val.aiThreshold`) |
+| `ai_apply` | owner | approves up to `p_limit` (≤ 200) waiting answers at or above the threshold through `val_decide` / `lead_update`; call until `remaining` is 0 |
+| `ai_claim`, `ai_started`, `ai_save` | owner | used by the function: take ≤ 500 items, record the batch, store the answers (a closed run ignores repeats) |
 
 ## 6. Import
 
@@ -578,3 +601,10 @@ Recorded by the round-3 fixer (2026-11-15, after the third security, real-data, 
     RD2-3: DATA_MODEL 9.3, SPEC 9.3 and OPERATIONS 5 carry the re-measured sizes (projection 374–396 MB); the per-import
     `last_run` rewrite of `val_proposal` (≈ 2 MB) is left as is. REG2-N1: textbook placeholder names in `issues.test.ts`
     are now synthetic. REG2-N2: unchanged, as documented in item 70.
+76. **Slim queue and Claude (2026-12-23).** `private.qflag_problem_mask()` = `QFLAG_PROBLEM_MASK` = 110 (NIP errors, e-mail errors);
+    the derived validation status no longer looks at open proposals. `partner` left `val_queue`, `val_summary`, `today` and
+    `lead_get.proposals`; `lead_get.partners` carries the related entries (max 50) instead. On the real register this took the
+    records queue from 21 205 to 264. `recordNums` / `parsePhone` take the postcode for local numbers, `Light` gained `kod`;
+    `qflags` in the database follow with the next import. New: section 5a, tables `ai_run`, `ai_assessment`, the pinned
+    dependency `@anthropic-ai/sdk` (used by `app/api/` only, not in the browser bundle). The e2e spec `50-claude` runs the real
+    function against a local imitation of the Claude API; the quality of real answers is measured by the trial, not by tests.

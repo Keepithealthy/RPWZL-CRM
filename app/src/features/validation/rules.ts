@@ -11,7 +11,8 @@ import { ENTITY_TYPE, NIP_STATUS, QFLAG, type EntityType, type NipStatus } from 
  * Phones (national numbering plan, Dz.U. 2024 poz. 1862)
  * ---------------------------------------------------------------------------------------------------------------- */
 export type PhoneClass = 'kom' | 'stac' | 'inny' | 'zly';
-export interface ParsedPhone { n: string; cls: Exclude<PhoneClass, 'zly'> }
+/** `completed`: the area code was added by localNumber(), it is not in the register. */
+export interface ParsedPhone { n: string; cls: Exclude<PhoneClass, 'zly'>; completed?: true }
 
 const PHONE_CLS: PhoneClass[] = (() => {
   const t: PhoneClass[] = new Array<PhoneClass>(100).fill('zly');
@@ -38,8 +39,47 @@ const PH_INVIS_RE = /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g;
 const PH_SEG_RE = /[,;|\n\r]|[ \t]+(?:lub|albo|oraz|i)[ \t]+/;
 const PH_EXT_RE = /wew|ext|w\./;
 
-/** Every dialable national number found in a raw phone string, in order, distinct. */
-export function parsePhone(raw: string | null | undefined): ParsedPhone[] {
+/**
+ * Area code by the first three digits of the postcode, for old local numbers written without one ("123 45 67"). Measured on the
+ * register on 2026-12-23: for each prefix, the code that at least 60 % of its landlines have. Checked on 121 local numbers whose
+ * full form the same person gives in another entry: 119 right (98 %). Postcodes that straddle two zones are left out.
+ */
+const AREA_CODES =
+  '12:300-321,324;13:362,382,384-387;14:327,328,331,332,392;15:233,275,276,282,374,394;16:372,375-377;'
+  + '17:350-353,355,356,359-361,371,373,381,391,393;18:333,344-347,383;22:000-052,054,055,058;23:061,064,065,091,093,132;'
+  + '24:092,094,095,991,993;25:053,071,081,083,084,214;29:062,063,072-074;'
+  + '32:323,325,400-409,411-419,424-426,431,432,436,441-443,474;33:326,341-343,433,434;34:421,422,427,463;'
+  + '41:250-262,272,274,281,283-285,291,322;42:900,903-905,907,910-918,920,921,923-926,930-936,940-944,950-952;43:982,983;'
+  + '44:972-975;46:961,962,965,994;48:056,264,266-269,271,273;52:850-861,881,883,884,891,892,894-896;54:875-878,882;'
+  + '55:144,145,821-825;56:133,862,863,871-874;58:800-808,810-818,830-834,841,842;59:762,771-773,843;'
+  + '61:600-618,620,622,623,630,631,643,645,646;62:565,628,632-637,984;63:624-627;65:562,638-641;67:621,647-649,774,786,893;'
+  + '68:642,650-662,666,671,673,681-683;71:500-505,510-516,521-524,530-536,540-546,550-553,563,564,571;74:572-575,581-583;'
+  + '75:584,585,596-599;76:591-595,672;77:450,452-462,471-473,481-483,491-493;81:085,200-211,231,232,241-243;82:221-223;'
+  + '83:082,212,213,215;84:224-226,234;85:150-158,160-162,171,172,181,191;86:182-185,192;87:115,116,122,163-165,193-195;'
+  + '89:100-114,117,121,131,141-143;91:700-708,710-718,720-726,731,733,741,742,745;94:750-760,781-785;'
+  + '95:663-665,691,692,732,743,744';
+const AREA_BY_POSTCODE: ReadonlyMap<string, string> = (() => {
+  const m = new Map<string, string>();
+  for (const zone of AREA_CODES.split(';')) {
+    const [area, list] = zone.split(':') as [string, string];
+    for (const r of list.split(',')) {
+      const [from, to = from] = r.split('-') as [string, string?];
+      for (let k = Number(from); k <= Number(to); k++) m.set(String(k).padStart(3, '0'), area);
+    }
+  }
+  return m;
+})();
+
+/** National number of a 7-digit local one, by the postcode of the address; null when it cannot be told. */
+export function localNumber(raw: string, postcode: string | null | undefined): string | null {
+  const d = raw.replace(/[^0-9]/g, '');
+  if (d.length !== 7 || d[0] === '0' || d[0] === '1' || /^(\d)\1{6}$/.test(d)) return null;
+  const area = AREA_BY_POSTCODE.get((postcode ?? '').replace(/[^0-9]/g, '').slice(0, 3));
+  return area ? area + d : null;
+}
+
+/** Every dialable national number found in a raw phone string, in order, distinct. With a postcode, 7-digit local numbers get their area code. */
+export function parsePhone(raw: string | null | undefined, postcode?: string | null): ParsedPhone[] {
   const out: ParsedPhone[] = [];
   if (typeof raw !== 'string' || raw === '') return out;
   const t = raw.replace(PH_SPACE_RE, ' ').replace(PH_INVIS_RE, '').toLowerCase();
@@ -54,7 +94,11 @@ export function parsePhone(raw: string | null | undefined): ParsedPhone[] {
     else if (L === 11 && d.slice(0, 2) === '48') c = [d.slice(2)];
     else if (L === 13 && d.slice(0, 4) === '0048') c = [d.slice(4)];
     else if (L === 18) c = [d.slice(0, 9), d.slice(9)];
-    else continue;
+    else {
+      const n = localNumber(d, postcode);
+      if (n && !out.some((o) => o.n === n)) out.push({ n, cls: 'stac', completed: true });
+      continue;
+    }
     for (const n of c) {
       const cls = phoneClass(n);
       if (cls === 'zly') continue;
@@ -65,11 +109,11 @@ export function parsePhone(raw: string | null | undefined): ParsedPhone[] {
 }
 
 /** Distinct dialable numbers of `tel` followed by `phones[]` (V2.1.3 `nums`). */
-export function recordNums(tel: string | null | undefined, phones: readonly string[] | null | undefined): ParsedPhone[] {
+export function recordNums(tel: string | null | undefined, phones: readonly string[] | null | undefined, postcode?: string | null): ParsedPhone[] {
   const out: ParsedPhone[] = [];
   const seen = new Set<string>();
   const add = (raw: string | null | undefined) => {
-    for (const p of parsePhone(raw)) {
+    for (const p of parsePhone(raw, postcode)) {
       if (!seen.has(p.n)) {
         seen.add(p.n);
         out.push(p);

@@ -30,3 +30,6 @@
 .val-checklist .field { margin: 6px 0; }
 .val-pick { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
 .val-pick label { display: flex; gap: 8px; align-items: flex-start; }
+.val-claude { margin: 6px 0; padding: 6px 10px; border-left: 3px solid #b7664a; background: #fbf5f1; font-size: .92rem; }
+.val-claude-panel { margin-bottom: 12px; }
+.val-levels { max-width: 520px; margin: 8px 0; }

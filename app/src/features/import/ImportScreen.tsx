@@ -278,7 +278,9 @@ function Preview({ analysis, ticks, onTick, onCancel, onConfirm }: {
   const toSend = plan.total.new + plan.total.changed + plan.total.returned;
   // measured on the hosted Free database: about 120 podmioty/s and 330 praktyki/s (a local one takes about 1,900/s)
   const minutes = Math.max(1, Math.round(toSend / 270 / 60));
-  const proposalTotal = Object.values(scan.proposalCounts).reduce((a, b) => a + b, 0);
+  // 'partner' relations are shown on the record card and never wait for a decision
+  const proposalCounts = (Object.entries(scan.proposalCounts) as Array<[ProposalKind, number]>).filter(([k]) => k !== 'partner');
+  const proposalTotal = proposalCounts.reduce((a, [, n]) => a + n, 0);
   const missing = SOURCES.filter((id) => !scan.header.sources.some((s) => s.id === id));
   const nothing = toSend === 0 && plan.total.gone === 0 && plan.total.derivedOnly === 0;
   return (
@@ -319,7 +321,7 @@ function Preview({ analysis, ticks, onTick, onCancel, onConfirm }: {
 
       <h3>Walidacja („kto jest kim”)</h3>
       <p>Gdy import się zakończy, na ekranie Walidacja znajdziesz propozycje do przejrzenia ({fmtNum(proposalTotal)})
-        {proposalTotal > 0 ? <>: {(Object.entries(scan.proposalCounts) as Array<[ProposalKind, number]>).map(([k, n]) => `${PROPOSAL_KIND_PL[k].split(' (')[0]}: ${fmtNum(n)}`).join(' · ')}</> : null}.
+        {proposalTotal > 0 ? <>: {proposalCounts.map(([k, n]) => `${PROPOSAL_KIND_PL[k].split(' (')[0]}: ${fmtNum(n)}`).join(' · ')}</> : null}.
         {scan.autoGenericDomains.length > 0 ? <> Uznano za zbyt popularne, by łączyć podmioty: {scan.autoGenericDomains.length} domen e-mail.</> : null}</p>
 
       {crm.goneTotal + crm.contactTotal > 0 ? (

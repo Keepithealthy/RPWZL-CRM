@@ -19,6 +19,8 @@ directory ownership), `app/src/lib/contract.ts` (typed contract; change it only 
   `tests/*.sql` (pgTAP), `seed.sql` (synthetic only).
 - `app/api/keepalive.ts` — private Vercel function run by the `keepalive` schedule in `app/vercel.json`; keeps the Free
   Supabase project from pausing.
+- `app/api/claude.ts` — Vercel function behind „Sprawdź z Claude” (CONTRACT 5a); needs `ANTHROPIC_API_KEY`. Calling the real Claude API
+  costs the owner money: tests use the local imitation in `app/e2e/50-claude.spec.ts`.
 - `tools/rpwdl-leadfilter/` — sources of the offline HTML tool; its extraction and `app/src/features/import/register/extract.ts` must stay identical (CONTRACT 6.5a).
 - `docs/` — specs and the owner manual.
 

@@ -42,6 +42,8 @@ export interface Light {
   email: string | null;
   /** all e-mails as in the register (podmioty: `emails`; practices: `[email]` when present) */
   emails: string[];
+  /** postcode of the address, for the area code of local phone numbers */
+  kod?: string | null;
   tel: string | null;
   phones: string[];
   www: string | null;
@@ -342,9 +344,10 @@ export function deriveAll(lights: readonly Light[], decisions: ValDecisions | nu
         if (l.woj) ds.woj.add(l.woj);
       }
     }
-    const parsed = recordNums(l.tel, l.phones);
+    const parsed = recordNums(l.tel, l.phones, l.kod);
     nums[i] = parsed.map((p) => p.n);
     for (const p of parsed) {
+      if (p.completed) continue; // an area code we added is no evidence that two accounts share a number
       add(phoneAccounts, p.n, ak);
       if (l.kind === 'p') add(phonePodmiotAccounts, p.n, ak);
     }

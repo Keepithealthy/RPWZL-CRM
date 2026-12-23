@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ENTITY_TYPE_PL, P_FACETS, R_FACETS, VALIDATION_PL, type EntityType, type FacetKey, type LeadFilter, type NipStatus, type ValidationStatus } from '../../lib/contract';
+import { ENTITY_TYPE_PL, P_FACETS, QFLAG_CONTACT_MASK, R_FACETS, VALIDATION_PL, type EntityType, type FacetKey, type LeadFilter, type NipStatus, type ValidationStatus } from '../../lib/contract';
 import { rpc } from '../../lib/api';
 import { cleanFilter } from '../../lib/filterCodec';
 import { FACET_TITLE, VALUE_LABEL } from '../../lib/describeFilter';
@@ -135,6 +135,7 @@ export function FilterPanel({ filter, onChange }: Props) {
           {([['email', 'ma e-mail'], ['tel', 'ma telefon'], ['mobile', 'ma komórkę'], ['www', 'ma stronę www'], ['nip', 'ma NIP']] as const).map(([k, l]) => (
             <label key={k}><input type="checkbox" checked={Boolean(contact[k])} onChange={(e) => setContact(k, e.target.checked)} /> {l}</label>
           ))}
+          <label><input type="checkbox" checked={filter.qflagsAny === QFLAG_CONTACT_MASK} onChange={(e) => patch({ qflagsAny: e.target.checked ? QFLAG_CONTACT_MASK : undefined })} /> brak kontaktu lub telefon nie do wybrania</label>
         </fieldset>
         <div className="field">
           <span className="field-label">Data wpisu do rejestru</span>

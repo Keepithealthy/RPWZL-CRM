@@ -28,13 +28,14 @@ describe('suggestStatus', () => {
 describe('reasons and badge', () => {
   it('lists only the problem bits as reasons', () => {
     expect(validationReasons(QFLAG.STALE | QFLAG.EMAIL_FREE)).toEqual([]);
+    expect(validationReasons(QFLAG.NO_CONTACT | QFLAG.PHONE_UNPARSEABLE | QFLAG.ACCOUNT_CHECK)).toEqual([]); // a filter in Leady, or a proposal
     expect(validationReasons(QFLAG.NIP_CHECKSUM | QFLAG.STALE)).toEqual(['NIP z błędną sumą kontrolną']);
   });
   it('renders the derived status in italics', () => {
-    renderApp(<><ValidationStatusBadge status={1} derived /><ValidationStatusBadge status={2} /><ValidationReasons qflags={QFLAG.NO_CONTACT} /></>);
+    renderApp(<><ValidationStatusBadge status={1} derived /><ValidationStatusBadge status={2} /><ValidationReasons qflags={QFLAG.NIP_CHECKSUM} /></>);
     expect(screen.getByText('Do sprawdzenia').tagName).toBe('EM');
     expect(screen.getByText('Zweryfikowany').tagName).not.toBe('EM');
-    expect(screen.getByText('brak działającego kontaktu')).toBeTruthy();
+    expect(screen.getByText('NIP z błędną sumą kontrolną')).toBeTruthy();
   });
 });
 

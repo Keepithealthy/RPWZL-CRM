@@ -6,6 +6,7 @@ import { Badge } from '../../components/common';
 import { accountCheckReason, confidenceTone, describeProposal, entriesByAccount, splitEntries, type ProposalGroup } from './grouping';
 import { useProposalDetail, useDetach, type QueueName } from './hooks';
 import { qflagLabels } from './rules';
+import { ClaudeNote } from './ClaudeNote';
 
 const NIP_MASK = QFLAG.NIP_MISSING | QFLAG.NIP_BAD_FORMAT | QFLAG.NIP_PLACEHOLDER | QFLAG.NIP_CHECKSUM;
 
@@ -40,6 +41,7 @@ interface Props {
   onReject: () => void;
   onLater: () => void;
   onReopen: () => void;
+  onUndoClaude: (assessmentId: number) => void;
   busy: boolean;
 }
 
@@ -59,8 +61,9 @@ function personCheck(accounts: ReadonlyArray<{ entries: readonly LeadRow[] }>, c
 }
 
 /** One proposal (or several with identical members): reasons, confidence, entries side by side, decision buttons. */
-export const ProposalCard = forwardRef<HTMLElement, Props>(function ProposalCard({ group, queue, active, skipped, onActivate, onAccept, onReject, onLater, onReopen, busy }, ref) {
+export const ProposalCard = forwardRef<HTMLElement, Props>(function ProposalCard({ group, queue, active, skipped, onActivate, onAccept, onReject, onLater, onReopen, onUndoClaude, busy }, ref) {
   const first = group.proposals[0];
+  const ai = group.proposals.find((p) => p.ai)?.ai ?? null;
   const open = group.proposals.every((p) => p.status === PROPOSAL_STATUS.OPEN);
   const stale = group.proposals.every((p) => p.status === PROPOSAL_STATUS.STALE);
   const detail = useProposalDetail(active || !open ? (first?.id ?? null) : null);
@@ -104,6 +107,8 @@ export const ProposalCard = forwardRef<HTMLElement, Props>(function ProposalCard
         </ul>
       ) : null}
 
+      {ai ? <ClaudeNote ai={ai} verdictText={{ accept: acceptLabel, reject: rejectLabel }} /> : null}
+
       {active || !open ? (
         detail.isLoading ? <p className="muted" role="status">Wczytywanie wpisów…</p> : detail.isError ? <p className="alert alert-error" role="alert">Nie udało się wczytać wpisów tej propozycji.</p> : (
           <div className="val-accounts">
@@ -133,8 +138,10 @@ export const ProposalCard = forwardRef<HTMLElement, Props>(function ProposalCard
         </div>
       ) : (
         <div className="val-actions">
-          {decided ? <span className="muted">Decyzja: {fmtDateTime(first?.decidedAt)}{first?.note ? ` — ${first.note}` : ''}</span> : null}
-          <button type="button" className="btn btn-sm" disabled={busy} onClick={(e) => { e.stopPropagation(); onReopen(); }}>Cofnij decyzję</button>
+          {decided ? <span className="muted">Decyzja: {fmtDateTime(first?.decidedAt)}{first?.note && ai?.state !== 'applied' ? ` — ${first.note}` : ''}</span> : null}
+          {ai?.state === 'applied'
+            ? <button type="button" className="btn btn-sm" disabled={busy} onClick={(e) => { e.stopPropagation(); onUndoClaude(ai.id); }}>Cofnij decyzję Claude</button>
+            : <button type="button" className="btn btn-sm" disabled={busy} onClick={(e) => { e.stopPropagation(); onReopen(); }}>Cofnij decyzję</button>}
         </div>
       )}
       {open && splitHint.length > 0 ? <p className="val-note">„{rejectLabel}” rozdzieli konto: {splitHint.length === 1 ? 'wpis' : 'wpisy'} „{splitHint.map((e) => e.name ?? '(bez nazwy)').join('”, „')}” {splitHint.length === 1 ? 'dostanie' : 'dostaną'} własne konto.</p> : null}

@@ -2,7 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "functions": { "api/keepalive.ts": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] } },
+  "functions": {
+    "api/keepalive.ts": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] },
+    "api/claude.ts": { "maxDuration": 120 }
+  },
   "schedules": { "keepalive": { "schedule": "23 */4 * * *", "function": "api/keepalive" } },
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [

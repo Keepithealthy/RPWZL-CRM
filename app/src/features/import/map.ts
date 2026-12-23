@@ -209,6 +209,7 @@ export function lightOf(p: Prepared): Light {
     email: n.email,
     emails: n.k === 'p' ? n.emails : n.email ? [n.email] : wwwMail ? [wwwMail] : [],
     emailFromWww: wwwMail !== null,
+    kod: n.kod,
     tel: n.tel,
     phones: n.phones,
     www: n.www,

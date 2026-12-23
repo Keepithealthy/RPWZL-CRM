@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ENTITY_TYPE, NIP_STATUS, QFLAG } from '../../lib/contract';
 import {
   classifyDomain, cleanName, editDistance, emailDomain, emailQuality, emailRole, entityType, firstMobile, formTypeOf,
-  isStale, isValidEmail, nipKey, nipStatus, normalizeEmail, normalizeWww, parsePhone, phoneClass, phoneQuality,
+  isStale, isValidEmail, localNumber, nipKey, nipStatus, normalizeEmail, normalizeWww, parsePhone, phoneClass, phoneQuality,
   qflagLabels, qualityLabel, recordNums, spec1Count, wwwQuality, type DomainTable,
 } from './rules';
 
@@ -43,7 +43,7 @@ describe('phones', () => {
   });
 
   it('rejects what is not dialable without guessing', () => {
-    expect(parsePhone('123 45 67')).toEqual([]); // 7-digit local number
+    expect(parsePhone('123 45 67')).toEqual([]); // 7-digit local number, no postcode
     expect(parsePhone('-')).toEqual([]);
     expect(parsePhone('.')).toEqual([]);
     expect(parsePhone('')).toEqual([]);
@@ -72,6 +72,26 @@ describe('phones', () => {
     expect(phoneQuality('kom', 10, false)).toBe(50);
     expect(phoneQuality('stac', 10, true)).toBe(25);
     expect(phoneQuality(null, 1, false)).toBe(0);
+  });
+});
+
+describe('area code by postcode', () => {
+  it('completes a local number', () => {
+    expect(parsePhone('765 43 21', '00-950')).toEqual([{ n: '227654321', cls: 'stac', completed: true }]);
+    expect(parsePhone('765-43-21 wew. 5', '30-001')).toEqual([{ n: '127654321', cls: 'stac', completed: true }]);
+    expect(parsePhone('601 234 567, 765 43 21', '80-100').map((x) => x.n)).toEqual(['601234567', '587654321']);
+  });
+  it('leaves what it cannot know', () => {
+    expect(localNumber('765 43 21', null)).toBeNull();
+    expect(localNumber('765 43 21', '09-900')).toBeNull(); // a prefix split between two zones is not in the table
+    expect(localNumber('123 45 67', '00-950')).toBeNull(); // local numbers do not start with 0 or 1
+    expect(localNumber('777 77 77', '00-950')).toBeNull();
+    expect(localNumber('76 54 32', '00-950')).toBeNull();
+  });
+  it('is no evidence that two accounts share a phone', () => {
+    const n = recordNums('765 43 21', [], '00-950');
+    expect(n).toHaveLength(1);
+    expect(n[0]?.completed).toBe(true);
   });
 });
 

@@ -49,6 +49,7 @@ export const ERROR_KEY_TEXT_PL: Readonly<Record<string, string>> = {
   dictionary_full: 'Słownik wartości rejestru (specjalności, rodzaje działalności…) jest pełny. Ponowienie importu nie pomoże — skontaktuj się z administratorem CRM.',
   database_full: 'Baza danych jest prawie pełna (ponad 450 MB). Zwolnij miejsce (np. zmniejsz historię rejestru w Ustawieniach) albo skontaktuj się z administratorem.',
   account_check_first: 'Jedno z tych kont zawiera wpisy innych osób lub firmy. Najpierw rozdziel to konto („Rozdziel ten wpis” albo propozycja „ten sam NIP”), potem potwierdź tę osobę.',
+  undo_conflict: 'Tej decyzji Claude nie da się już cofnąć automatycznie, bo ktoś zmienił później te same dane. Popraw je ręcznie.',
 };
 
 /* ------------------------------------------------------------------------------------------------------------------
@@ -117,10 +118,12 @@ export const QFLAG = {
    *  is never `mobile`, so 'ma komórkę' and the Customer.io sms_phone skip it (VAL-R3-6) */
   MOBILE_SHARED: 1 << 21,
 } as const;
-/** Bits that make the derived validation status 'do_sprawdzenia' when no human has set one. */
+/** Bits that make the derived validation status 'do_sprawdzenia' when no human has set one: errors in the entry's own data.
+ *  Equal to SQL private.qflag_problem_mask(). */
 export const QFLAG_PROBLEM_MASK =
-  QFLAG.NIP_BAD_FORMAT | QFLAG.NIP_PLACEHOLDER | QFLAG.NIP_CHECKSUM | QFLAG.NO_CONTACT | QFLAG.EMAIL_INVALID |
-  QFLAG.EMAIL_TYPO | QFLAG.PHONE_UNPARSEABLE | QFLAG.REG_DUPLICATE | QFLAG.ACCOUNT_CHECK;
+  QFLAG.NIP_BAD_FORMAT | QFLAG.NIP_PLACEHOLDER | QFLAG.NIP_CHECKSUM | QFLAG.EMAIL_INVALID | QFLAG.EMAIL_TYPO;
+/** Entries without a usable contact: a filter in Leady (`qflagsAny`), not work for the Walidacja queue. */
+export const QFLAG_CONTACT_MASK = QFLAG.NO_CONTACT | QFLAG.PHONE_UNPARSEABLE;
 
 export const VALIDATION = { NIEZWERYFIKOWANY: 0, DO_SPRAWDZENIA: 1, ZWERYFIKOWANY: 2, ODRZUCONY: 3 } as const;
 export type ValidationStatus = (typeof VALIDATION)[keyof typeof VALIDATION];
@@ -323,7 +326,8 @@ export interface LeadCard {
   contacts: LeadContact[]; // CRM-entered contacts and overrides of register values
   account: LeadRow[]; // other entries of the same account (max 50)
   network: { id: number; name: string; members: number } | null;
-  proposals: ProposalSummary[]; // open + decided proposals involving this account
+  proposals: ProposalSummary[]; // open + decided proposals involving this account, without 'partner'
+  partners: LeadRow[]; // entries linked by a 'partner' relation: a partner's own practice, or the group practice / s.c. (max 50)
   lists: Array<{ id: number; name: string }>;
   phoneOwners: Record<string, number>; // 9-digit number -> number of accounts using it
   firstRun: { id: number; reportDate: string } | null;
@@ -480,7 +484,35 @@ export interface ProposalSummary {
   decidedAt: string | null;
   note: string | null;
   networkId: number | null;
+  ai?: AiAnswer | null; // Claude's current answer
 }
+export type AiVerdict = 'accept' | 'reject' | 'unsure';
+export interface AiAnswer {
+  id: number;
+  verdict: AiVerdict;
+  confidence: number; // 0..100
+  reason: string | null;
+  networkName: string | null;
+  fixedEmail: string | null;
+  error: string | null; // message key of the rule that refused an automatic approval
+  state: 'proposed' | 'applied' | 'undone'; // applied = the current decision is Claude's
+}
+/** api.ai_status: numbers for the "Claude" panel of Walidacja. An item is one card of the queue or one record. */
+export interface AiStatus {
+  threshold: number | null; // answers at or above it are approved automatically; null = never
+  openRuns: Array<{ id: number; trial: boolean; items: number; startedAt: string; batchId: string }>;
+  toAssess: number;
+  waiting: Record<AiVerdict, number>;
+  applied: number;
+  undone: number;
+  /** per confidence floor: answers waiting for approval, answers a person has decided on too, and how many of those agreed */
+  levels: Array<{ from: number; waiting: number; checked: number; agreed: number }>;
+  finished: { items: number; inputTokens: number; outputTokens: number };
+  lastError: string | null;
+}
+/** One item as Claude receives it (private.ai_item); the function only passes it on. */
+export type AiItem = { item: number } & Record<string, unknown>;
+export interface AiSaveRow { item: number; verdict: AiVerdict; confidence: number; reason: string; networkName: string | null; fixedEmail: string | null }
 export interface ProposalDetail extends ProposalSummary {
   /** entries of all member accounts (max 100) */
   entries: LeadRow[];
@@ -714,7 +746,7 @@ export interface Rpc {
   view_delete: [{ p_id: number }, { deleted: true }];
 
   val_summary: [{ p_filter: LeadFilter | null }, ValSummary];
-  val_queue: [{ p_queue: Exclude<ValidationQueue, 'records'>; p_status: ProposalStatus | null; p_filter: LeadFilter | null; p_offset: number; p_limit: number }, ProposalSummary[]];
+  val_queue: [{ p_queue: Exclude<ValidationQueue, 'records'>; p_status: ProposalStatus | null; p_filter: LeadFilter | null; p_offset: number; p_limit: number; p_ai?: AiVerdict | 'none' | 'applied' | null }, ProposalSummary[]];
   val_proposal_get: [{ p_id: number }, ProposalDetail];
   val_decide: [{ p_id: number; p_decision: ProposalDecision }, ProposalSummary];
   val_account_link: [{ p_entry_id: number; p_action: 'detach' | 'attach'; p_account_key: string | null; p_note: string | null }, LeadRow[]];
@@ -722,6 +754,16 @@ export interface Rpc {
   networks_list: [Record<string, never>, Network[]];
   network_upsert: [{ p_network: { id?: number; name: string; note?: string | null } }, Network];
   network_member_remove: [{ p_network_id: number; p_account_key: string }, { removed: true }];
+
+  ai_status: [Record<string, never>, AiStatus];
+  ai_for_entries: [{ p_ids: number[] | null }, Record<string, AiAnswer>]; // key = entry id; null = every entry decided by Claude
+  ai_undo: [{ p_id: number }, { ok: true }];
+  ai_threshold_set: [{ p_value: number | null }, { ok: true }];
+  ai_apply: [{ p_limit: number }, { applied: number; refused: number; remaining: number }];
+  // called by the Vercel function app/api/claude.ts with the owner's token
+  ai_claim: [{ p_trial: boolean; p_limit: number }, { runId: number | null; items: AiItem[] }];
+  ai_started: [{ p_run_id: number; p_batch_id: string; p_model: string }, { ok: true }];
+  ai_save: [{ p_run_id: number; p_rows: AiSaveRow[]; p_input_tokens: number; p_output_tokens: number; p_final: boolean; p_error: string | null }, { saved: number }];
 
   import_begin: [{ p_meta: ImportBeginInput }, { runId: number }];
   import_state: [{ p_after_id: number; p_limit: number }, { data: string; nextAfterId: number | null }];
@@ -763,4 +805,5 @@ export const MEMBER_RPCS: readonly RpcName[] = [
   'task_upsert', 'task_done', 'task_delete', 'today', 'templates_list', 'template_upsert', 'template_delete', 'lists_list',
   'list_upsert', 'list_delete', 'views_list', 'view_upsert', 'view_delete', 'val_summary', 'val_queue', 'val_proposal_get',
   'val_decide', 'val_account_link', 'networks_list', 'network_upsert', 'network_member_remove', 'tag_upsert',
+  'ai_status', 'ai_for_entries', 'ai_undo',
 ];

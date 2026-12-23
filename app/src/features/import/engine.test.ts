@@ -183,7 +183,7 @@ describe('validation over the file', () => {
     expect(d[8]!.qflags & QFLAG.WWW_INVALID).toBeTruthy();
     expect(d[8]!.qflags & QFLAG.PHONE_UNPARSEABLE).toBeTruthy();
     expect(d[p.length + 6]!.qflags & QFLAG.WWW_SOCIAL).toBeTruthy();
-    expect(d[p.length + 7]!.qflags & QFLAG.PHONE_UNPARSEABLE).toBeTruthy(); // 7-digit local number
+    expect(d[p.length + 7]!.qflags & QFLAG.PHONE_UNPARSEABLE).toBe(0); // a local number, completed from the postcode // 7-digit local number
     expect(d[12]!.qflags & QFLAG.INACTIVE).toBeTruthy();
     expect(d[12]!.qflags & QFLAG.STALE).toBeTruthy();
     expect(d[p.length + 5]!.qflags & QFLAG.GROUP_NIP_IS_PARTNER).toBeTruthy();

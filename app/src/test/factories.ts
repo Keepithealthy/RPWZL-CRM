@@ -41,6 +41,6 @@ export function leadCard(over: Partial<LeadCard> = {}): LeadCard {
   return {
     row: leadRow(), regKey: '0|Org|1|1', ks: '000000000001', org: 'Organ Testowy', kod: '00-001', facets: { 'p.status': ['aktywny'] },
     rec: { emails: ['rejestracja@example.test'], phones: ['600 000 001'], ulica: 'ul. Próbna 1', rodzaje: ['Ambulatoryjne świadczenia zdrowotne'], dz: ['Medycyna rodzinna'], fn: ['HC.1.3.3.'], d: null },
-    lead: null, contacts: [], account: [], network: null, proposals: [], lists: [], phoneOwners: {}, firstRun: { id: 1, reportDate: '2026-11-14' }, lastChange: null, ...over,
+    lead: null, contacts: [], account: [], network: null, proposals: [], partners: [], lists: [], phoneOwners: {}, firstRun: { id: 1, reportDate: '2026-11-14' }, lastChange: null, ...over,
   };
 }

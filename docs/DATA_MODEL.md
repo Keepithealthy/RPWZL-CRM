@@ -186,6 +186,14 @@ entry's timeline as an activity of type `validation`).
 the lists in SPEC 6.4 (public reference data, no personal data). `auto` rows are written by the import
 (domains over the generic threshold); the owner can override any row.
 
+### 4.5 `crm.ai_run`, `crm.ai_assessment` (writer: `ai_*` RPCs)
+
+`ai_run`: one Message Batch: `status` (preparing / running / done / failed), `trial`, `batch_id`, `model`, `items`, token counts, `error`,
+who and when. `ai_assessment`: one row per assessed proposal or entry (`proposal_id` or `entry_id`); rows with the same
+(`run_id`, `item`) are one question to Claude. `subject_md5` identifies what was assessed, so an answer about older data is
+ignored. `applied_at` equals the decision's `decided_at` / `validated_at` while the decision is Claude's; `undo` (first row of the item)
+holds the state to restore. Not in the backup file. About 3 000 rows, under 2 MB, for the whole present queue.
+
 ## 5. CRM tables (writer: user RPCs)
 
 All carry `created_at timestamptz not null default now()`; mutable ones also `updated_at`, `updated_by smallint`.
