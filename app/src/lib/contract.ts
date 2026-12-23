@@ -49,13 +49,19 @@ export const ERROR_KEY_TEXT_PL: Readonly<Record<string, string>> = {
   dictionary_full: 'Słownik wartości rejestru (specjalności, rodzaje działalności…) jest pełny. Ponowienie importu nie pomoże — skontaktuj się z administratorem CRM.',
   database_full: 'Baza danych jest prawie pełna (ponad 450 MB). Zwolnij miejsce (np. zmniejsz historię rejestru w Ustawieniach) albo skontaktuj się z administratorem.',
   account_check_first: 'Jedno z tych kont zawiera wpisy innych osób lub firmy. Najpierw rozdziel to konto („Rozdziel ten wpis” albo propozycja „ten sam NIP”), potem potwierdź tę osobę.',
+  bot_account: 'To jest konto Clawbota. Człowiek nie może się na nie zalogować — użyj własnego konta.',
+  message_state: 'Ta wiadomość jest już w innym stanie (np. ktoś ją właśnie wysłał albo odrzucił). Odśwież widok.',
+  no_mailbox: 'Skrzynka pocztowa nie jest połączona. Właściciel łączy ją w Ustawieniach, w części „Clawbot”.',
+  lead_dnc: 'Ten lead ma oznaczenie „nie kontaktować”, więc CRM nie wyśle do niego wiadomości.',
+  bad_address: 'Adres e-mail odbiorcy jest nieprawidłowy.',
+  send_limit: 'Dzienny limit wysłanych e-maili jest wykorzystany. Zwiększ go w Ustawieniach albo wyślij jutro.',
   undo_conflict: 'Tej decyzji Claude nie da się już cofnąć automatycznie, bo ktoś zmienił później te same dane. Popraw je ręcznie.',
 };
 
 /* ------------------------------------------------------------------------------------------------------------------
  * Enumerations (stored as small integers or short text; codes never change once shipped)
  * ---------------------------------------------------------------------------------------------------------------- */
-export type Role = 'owner' | 'member';
+export type Role = 'owner' | 'member' | 'bot'; // bot = Clawbot, signs in through api/mcp.ts only
 export type Kind = 'p' | 'r'; // p = podmiot leczniczy (Rpm), r = praktyka zawodowa (all other sources)
 
 /** Register sources in the index order (SPEC.md of the offline tool, section 1). The array index is `src` in the DB. */
@@ -497,17 +503,44 @@ export interface AiAnswer {
   error: string | null; // message key of the rule that refused an automatic approval
   state: 'proposed' | 'applied' | 'undone'; // applied = the current decision is Claude's
 }
+export type AiEffort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+/** The owner's settings for Claude; `rules` are added to the built-in instruction (app/api/_claude.ts). */
+export interface AiConfig { model: string; effort: AiEffort; trialItems: number; rules: string }
+export interface AiRun {
+  id: number;
+  status: 'preparing' | 'running' | 'done' | 'failed';
+  trial: boolean;
+  model: string | null;
+  effort: AiEffort | null;
+  rules: string | null;
+  repeatOf: number | null; // the run whose items it assessed again
+  items: number;
+  inputTokens: number;
+  outputTokens: number;
+  startedAt: string;
+  finishedAt: string | null;
+  startedBy: number;
+  error: string | null;
+  checked: number; // items a person has decided on too
+  agreed: number;
+  verdicts: Record<AiVerdict, number>;
+}
 /** api.ai_status: numbers for the "Claude" panel of Walidacja. An item is one card of the queue or one record. */
 export interface AiStatus {
+  model: string;
+  effort: AiEffort;
+  trialItems: number;
   threshold: number | null; // answers at or above it are approved automatically; null = never
   openRuns: Array<{ id: number; trial: boolean; items: number; startedAt: string; batchId: string }>;
   toAssess: number;
   waiting: Record<AiVerdict, number>;
   applied: number;
   undone: number;
-  /** per confidence floor: answers waiting for approval, answers a person has decided on too, and how many of those agreed */
+  /** per confidence floor, for answers given with the present settings: how many wait for approval, how many a person has
+   *  decided on too, and how many of those agreed */
   levels: Array<{ from: number; waiting: number; checked: number; agreed: number }>;
-  finished: { items: number; inputTokens: number; outputTokens: number };
+  /** use so far, per model and effort */
+  finished: Array<{ model: string | null; effort: AiEffort | null; items: number; inputTokens: number; outputTokens: number }>;
   lastError: string | null;
 }
 /** One item as Claude receives it (private.ai_item); the function only passes it on. */
@@ -706,6 +739,72 @@ export interface BackupFile {
   tables: Partial<Record<BackupTable, Record<string, unknown>[]>>; // entry references as regKey strings, never internal ids
 }
 
+/* ------------------------------------------------------------------------------------------------------------------
+ * Clawbot and messages (CONTRACT 5b)
+ * ---------------------------------------------------------------------------------------------------------------- */
+export interface BotConfig {
+  enabled: boolean;
+  listId: number | null; // the bot works only on leads of this list
+  autonomy: 'none' | 'replies' | 'all'; // which e-mails go out without a person's approval
+  changesPerDay: number;
+  sendsPerDay: number;
+  repliesPerLead: number; // automatic e-mails to one lead a day
+  hoursFrom: number; // automatic sending only between these hours (Warsaw)
+  hoursTo: number;
+  workdays: boolean; // automatic sending Monday to Friday only
+  fromName: string;
+  signature: string;
+  rules: string; // the owner's instruction for the bot
+}
+export type MessageStatus = 'draft' | 'sending' | 'sent' | 'failed' | 'rejected' | 'new' | 'handled';
+export interface Message {
+  id: number;
+  entryId: number;
+  entryName: string | null;
+  miasto: string | null;
+  kind: 'email' | 'sms';
+  direction: 'out' | 'in';
+  status: MessageStatus;
+  from: string | null;
+  to: string | null;
+  subject: string | null;
+  body: string;
+  note: string | null; // from the bot to the person who approves
+  tag: 'auto_reply' | 'bounce' | null;
+  auto: boolean;
+  replyTo: number | null;
+  threadId: string | null;
+  createdBy: number | null;
+  createdAt: string;
+  decidedBy: number | null;
+  decidedAt: string | null;
+  sentAt: string | null;
+  error: string | null;
+  answers: string | null; // text of the lead's message this one answers
+}
+export interface BotPanel {
+  config: BotConfig;
+  mailbox: { address: string; connectedAt: string; syncedAt: string | null; error: string | null } | null;
+  today: { changes: number; sends: number };
+  open: Message[]; // drafts, messages being sent, failed ones, unanswered ones from leads (max 200, oldest first)
+  log: Array<{ at: string; action: string; entryId: number | null; entryName: string | null; detail: string | null }>; // last 100
+}
+/** A claimed message as the function sends it (private.mail_json). */
+export interface MailOut {
+  id: number;
+  to: string;
+  subject: string;
+  body: string; // with the signature
+  fromName: string;
+  threadId: string | null;
+  inReplyTo: string | null; // Message-ID of the lead's e-mail
+  replyGmailId: string | null;
+  auto: boolean;
+}
+export interface MailInRow { gmailId: string; threadId: string; rfcId: string | null; from: string; to: string; subject: string; body: string; at: string; tag: Message['tag']; own: boolean }
+export interface MailboxUse { address: string; tokenEnc: string; since: string; now: string }
+type Json = Record<string, unknown>;
+
 export interface DbUsage { bytes: number; limitBytes: number; dictValues?: number; dictLimit?: number; tables: Array<{ name: string; bytes: number }> }
 
 /* ------------------------------------------------------------------------------------------------------------------
@@ -761,8 +860,10 @@ export interface Rpc {
   ai_threshold_set: [{ p_value: number | null }, { ok: true }];
   ai_apply: [{ p_limit: number }, { applied: number; refused: number; remaining: number }];
   // called by the Vercel function app/api/claude.ts with the owner's token
-  ai_claim: [{ p_trial: boolean; p_limit: number }, { runId: number | null; items: AiItem[] }];
-  ai_started: [{ p_run_id: number; p_batch_id: string; p_model: string }, { ok: true }];
+  ai_config_get: [Record<string, never>, { config: AiConfig; runs: AiRun[] }];
+  ai_config_set: [{ p_config: AiConfig }, AiConfig];
+  ai_claim: [{ p_trial: boolean; p_limit: number; p_repeat_run?: number | null }, { runId: number | null; items: AiItem[] }];
+  ai_started: [{ p_run_id: number; p_batch_id: string; p_model: string; p_effort: AiEffort; p_rules: string }, { ok: true }];
   ai_save: [{ p_run_id: number; p_rows: AiSaveRow[]; p_input_tokens: number; p_output_tokens: number; p_final: boolean; p_error: string | null }, { saved: number }];
 
   import_begin: [{ p_meta: ImportBeginInput }, { runId: number }];
@@ -793,12 +894,34 @@ export interface Rpc {
   tag_delete: [{ p_id: number }, { deleted: true }];
   generic_domain_upsert: [{ p_domain: string; p_kind: ValDecisions['genericDomains'][number]['kind'] | null; p_suggestion: string | null }, { ok: true }];
   db_usage: [Record<string, never>, DbUsage];
+
+  bot_panel: [Record<string, never>, BotPanel];
+  bot_config_set: [{ p_config: Partial<BotConfig> }, BotConfig];
+  messages_list: [{ p_entry_id: number | null; p_offset: number; p_limit: number }, Message[]];
+  message_claim: [{ p_id: number; p_patch: { to: string; subject: string; body: string } }, MailOut];
+  message_done: [{ p_id: number; p_gmail_id: string | null; p_thread_id: string | null; p_error: string | null }, { ok: true }];
+  message_decide: [{ p_id: number; p_action: 'reject' | 'sent_by_hand' | 'restore' | 'handled' | 'reopen'; p_patch: { reason?: string; to?: string; subject?: string; body?: string } | null }, Message];
+  mailbox_set: [{ p_address: string | null; p_token_enc: string | null }, { ok: true }];
+  mailbox_use: [{ p_sync: boolean }, MailboxUse | null];
+  mail_unknown: [{ p_items: Array<{ id: string; threadId: string }> }, string[]];
+  mail_in: [{ p_rows: MailInRow[]; p_until: string | null; p_error: string | null }, { added: number }];
+  // for the bot account only; the results are written for a language model
+  bot_status: [Record<string, never>, Json];
+  bot_search: [{ p_query: Json; p_offset: number }, Json];
+  bot_lead: [{ p_entry_id: number }, Json];
+  bot_lead_update: [{ p_entry_id: number; p_patch: Json }, Json];
+  bot_note: [{ p_entry_id: number; p_text: string }, { ok: true }];
+  bot_task: [{ p_task: Json }, Json];
+  bot_inbox: [Record<string, never>, Json[]];
+  bot_handled: [{ p_id: number }, { ok: true }];
+  bot_message: [{ p_entry_id: number; p_message: Json }, { id: number; state: 'draft' | 'sending'; mail?: MailOut }];
 }
 export type RpcName = keyof Rpc;
 export type RpcArgs<N extends RpcName> = Rpc[N][0];
 export type RpcResult<N extends RpcName> = Rpc[N][1];
 
-/** RPCs a member may call; everything else is owner-only (enforced in SQL, mirrored in the UI). */
+/** RPCs a member may call; everything else is owner-only, or bot-only for the bot_* RPCs marked so
+ *  above (enforced in SQL, mirrored in the UI). */
 export const MEMBER_RPCS: readonly RpcName[] = [
   'me', 'ref_data', 'dict', 'leads_search', 'leads_count', 'leads_facets', 'lead_get', 'lead_timeline', 'lead_update',
   'leads_bulk', 'activity_add', 'activity_update', 'activity_delete', 'contact_upsert', 'contact_delete', 'tasks_list',
@@ -806,4 +929,5 @@ export const MEMBER_RPCS: readonly RpcName[] = [
   'list_upsert', 'list_delete', 'views_list', 'view_upsert', 'view_delete', 'val_summary', 'val_queue', 'val_proposal_get',
   'val_decide', 'val_account_link', 'networks_list', 'network_upsert', 'network_member_remove', 'tag_upsert',
   'ai_status', 'ai_for_entries', 'ai_undo',
+  'bot_panel', 'messages_list', 'message_claim', 'message_done', 'message_decide', 'mailbox_use', 'mail_unknown', 'mail_in',
 ];

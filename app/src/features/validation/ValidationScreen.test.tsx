@@ -26,8 +26,9 @@ const prop = (id: number, kind: ProposalSummary['kind'], members: string[], extr
 });
 
 const aiStatus = (o: Partial<AiStatus> = {}): AiStatus => ({
+  model: 'claude-opus-5-6', effort: 'medium', trialItems: 200,
   threshold: null, openRuns: [], toAssess: 0, waiting: { accept: 0, reject: 0, unsure: 0 }, applied: 0, undone: 0,
-  levels: [95, 90, 80].map((from) => ({ from, waiting: 0, checked: 0, agreed: 0 })), finished: { items: 0, inputTokens: 0, outputTokens: 0 }, lastError: null, ...o,
+  levels: [95, 90, 80].map((from) => ({ from, waiting: 0, checked: 0, agreed: 0 })), finished: [], lastError: null, ...o,
 });
 const answer = (o: Partial<AiAnswer> = {}): AiAnswer => ({ id: 50, verdict: 'accept', confidence: 92, reason: 'Ta sama marka.', networkName: null, fixedEmail: null, error: null, state: 'proposed', ...o });
 
@@ -192,7 +193,7 @@ describe('Claude', () => {
 
   it('shows agreement and approves only after the owner picks a level and confirms', async () => {
     const calls = setup({ ai: aiStatus({
-      toAssess: 2450, waiting: { accept: 90, reject: 40, unsure: 30 }, finished: { items: 200, inputTokens: 100_000, outputTokens: 60_000 },
+      toAssess: 2450, waiting: { accept: 90, reject: 40, unsure: 30 }, finished: [{ model: 'claude-opus-5-6', effort: 'medium', items: 200, inputTokens: 100_000, outputTokens: 60_000 }],
       levels: [{ from: 95, waiting: 60, checked: 20, agreed: 20 }, { from: 90, waiting: 100, checked: 40, agreed: 38 }],
     }) });
     renderApp(<ValidationScreen />);

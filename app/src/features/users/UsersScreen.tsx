@@ -7,6 +7,8 @@ import { ErrorBox, Field, PageHeader, Spinner } from '../../components/common';
 import { Modal } from '../../components/Modal';
 import { useUi } from '../../components/ui';
 
+const ROLE_PL: Record<Role, string> = { owner: 'właściciel', member: 'członek zespołu', bot: 'bot (Clawbot)' };
+
 export default function UsersScreen() {
   const qc = useQueryClient();
   const { toast } = useUi();
@@ -34,7 +36,7 @@ export default function UsersScreen() {
           <tbody>
             {q.data.map((m) => (
               <tr key={m.id}>
-                <td>{m.email}</td><td>{m.displayName}</td><td>{m.role === 'owner' ? 'właściciel' : 'członek zespołu'}</td><td>{m.phone ?? '–'}</td>
+                <td>{m.email}</td><td>{m.displayName}</td><td>{ROLE_PL[m.role]}</td><td>{m.phone ?? '–'}</td>
                 <td><input type="checkbox" checked={m.active} aria-label={`Aktywny: ${m.email}`} onChange={() => toggle.mutate(m)} /></td>
                 <td>{m.hasLoggedIn ? fmtDateTime(m.lastSeenAt) : 'jeszcze nie logował(a) się'}</td>
                 <td className="actions"><button type="button" className="link" onClick={() => setDialog(m)}>Edytuj</button></td>
@@ -84,7 +86,7 @@ function MemberDialog({ initial, onClose, onSaved }: { initial: Partial<TeamMemb
       <Field label="E-mail (taki sam jak konto w Supabase)"><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={!isNew} autoFocus={isNew} /></Field>
       <Field label="Imię i nazwisko"><input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></Field>
       <Field label="Rola">
-        <select value={role} onChange={(e) => setRole(e.target.value as Role)}><option value="member">członek zespołu (pracuje na leadach)</option><option value="owner">właściciel (import, eksport, ustawienia)</option></select>
+        <select value={role} onChange={(e) => setRole(e.target.value as Role)}><option value="member">członek zespołu (pracuje na leadach)</option><option value="owner">właściciel (import, eksport, ustawienia)</option><option value="bot">bot (Clawbot: tylko przez łącze dla bota, bez logowania do CRM)</option></select>
       </Field>
       <Field label="Telefon (pojawi się w szablonach jako {{opiekun_telefon}})"><input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" /></Field>
       {error ? <div className="alert alert-error" role="alert">{error}</div> : null}

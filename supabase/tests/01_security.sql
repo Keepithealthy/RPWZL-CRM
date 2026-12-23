@@ -53,7 +53,10 @@ select bag_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.o
     ('import_finish'),('import_abort'),('import_runs'),('import_changes'),('import_crm_work'),('export_begin'),('export_page'),
     ('backup_export'),('backup_restore'),('members_list'),('member_upsert'),('settings_get'),('setting_set'),('status_upsert'),
     ('status_delete'),('tag_upsert'),('tag_delete'),('generic_domain_upsert'),('db_usage'),
-    ('ai_claim'),('ai_started'),('ai_save'),('ai_apply'),('ai_undo'),('ai_threshold_set'),('ai_for_entries'),('ai_status')$$,
+    ('ai_claim'),('ai_started'),('ai_save'),('ai_apply'),('ai_undo'),('ai_threshold_set'),('ai_for_entries'),('ai_status'),('ai_config_get'),('ai_config_set'),
+    ('bot_config_set'),('bot_panel'),('messages_list'),('message_claim'),('message_done'),('message_decide'),('mailbox_set'),('mailbox_use'),
+    ('mail_unknown'),('mail_in'),('bot_status'),('bot_search'),('bot_lead'),('bot_lead_update'),('bot_note'),('bot_task'),('bot_inbox'),('bot_handled'),
+    ('bot_message')$$,
   'the api schema holds exactly the contract RPCs (plus import_crm_work)');
 
 -- anon ----------------------------------------------------------------------------------------------------------------
@@ -113,8 +116,43 @@ select throws_ok(sql, 'CR403', null, 'member denied: ' || label) from (values
   ('status_delete', $$select api.status_delete(2::smallint, 1::smallint)$$),
   ('tag_delete', $$select api.tag_delete(1::smallint)$$),
   ('generic_domain_upsert', $$select api.generic_domain_upsert('example.org', 'free', null)$$),
-  ('val_decisions', $$select api.val_decisions()$$)
+  ('val_decisions', $$select api.val_decisions()$$),
+  ('ai_config_get', $$select api.ai_config_get()$$),
+  ('ai_config_set', $$select api.ai_config_set('{}')$$),
+  ('bot_config_set', $$select api.bot_config_set('{}')$$),
+  ('mailbox_set', $$select api.mailbox_set(null, null)$$)
 ) as t(label, sql);
+select throws_ok(sql, 'CR403', 'bot_only', 'member denied: ' || label) from (values
+  ('bot_status', $$select api.bot_status()$$), ('bot_search', $$select api.bot_search('{}', 0)$$), ('bot_lead', $$select api.bot_lead(1)$$),
+  ('bot_lead_update', $$select api.bot_lead_update(1, '{}')$$), ('bot_note', $$select api.bot_note(1, 'x')$$), ('bot_task', $$select api.bot_task('{}')$$),
+  ('bot_inbox', $$select api.bot_inbox()$$), ('bot_handled', $$select api.bot_handled(1)$$), ('bot_message', $$select api.bot_message(1, '{}')$$)
+) as t(label, sql);
+
+-- bot: every RPC that is not made for it refuses it, whatever the arguments --------------------------------------------------------------
+select public.t_logout();
+insert into crm.team_member (email, display_name, role) values ('bot@example.test', 'Clawbot (test)', 'bot');
+insert into crm.app_setting (key, value) values ('bot.config', '{"enabled": true}');
+create function public.t_call_all() returns table (name text, code text) language plpgsql as $$
+declare r record;
+begin
+  for r in select p.oid, p.proname, (select string_agg('null::' || format_type(t, null), ', ' order by o) from unnest(p.proargtypes::oid[]) with ordinality as a(t, o)) as args
+           from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'api' and p.proname not like 'bot\_%'
+             and p.proname not in ('message_done', 'mailbox_use', 'mail_unknown', 'mail_in') loop
+    name := r.proname; code := 'ran';
+    begin execute format('select api.%I(%s)', r.proname, r.args); exception when others then code := sqlerrm; end;
+    return next;
+  end loop;
+end $$;
+select public.t_login('bot@example.test');
+select is((select string_agg(name || ': ' || code, ', ') from public.t_call_all() where code <> 'bot_account'), null, 'a bot account is refused by every RPC that is not for it');
+select throws_ok($$select api.bot_config_set('{"enabled": true}')$$, 'CR403', 'bot_account', 'a bot cannot change its own limits');
+select throws_ok($$select api.bot_panel()$$, 'CR403', 'bot_account', 'nor open the panel of the team');
+select lives_ok($$select api.bot_status()$$, 'its own RPCs work');
+select public.t_logout();
+update crm.app_setting set value = '{"enabled": false}' where key = 'bot.config';
+select public.t_login('bot@example.test');
+select throws_ok($$select api.bot_status()$$, 'CR403', 'bot_off', 'the switch stops the bot at once');
+select throws_ok($$select api.mailbox_use(false)$$, 'CR403', 'bot_off', 'the shared mail RPCs too');
 
 -- owner: the same calls work ----------------------------------------------------------------------------------------------
 select public.t_login('owner@example.test');

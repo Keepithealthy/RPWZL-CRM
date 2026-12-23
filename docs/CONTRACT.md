@@ -111,22 +111,56 @@ digits are in `nums`.
 
 | body | does | returns |
 |---|---|---|
-| `{"action":"start","trial":bool}` | `ai_claim` → one Message Batch (10 items per request) → `ai_started` | `{started}` (0 = nothing left) |
+| `{"action":"start","trial":bool,"repeatRun"?:id}` | `ai_config_get` → `ai_claim` → one Message Batch (10 items per request) → `ai_started` | `{started}` (0 = nothing left) |
 | `{"action":"collect"}` | for every open run whose batch has ended: results → `ai_save` | `{finished, open}` |
 
-Errors: `{error, code?}` with `no_key` (503), `bad_key`, `no_credit`, `claude_busy`, `claude_failed`, `not_configured`, `bad_request`, or
+Model, effort and the owner's rules come from `ai_config_get`; the model list with prices and the instruction are in `app/api/_claude.ts`,
+shared with the UI. Errors: `{error, code?, message?}` with `no_key` (503), `unknown_model`, `bad_key`, `no_credit`, `claude_busy`, `claude_failed`, `not_configured`, `bad_request`, or
 `database` with the RPC's code. The function has one secret, `RPWZL_CRM_CLAUDE_API_KEY` (Vercel, Production, Sensitive); it reaches the
 database only with the caller's token, so `require_owner()` runs before anything is spent. It logs error types, never data. A
 batch that cannot be created or recorded releases its items (and is cancelled). Results are kept by Anthropic for 29 days.
 
 | RPC | role | notes |
 |---|---|---|
-| `ai_status` | member | `AiStatus`: threshold, open runs, items to assess, waiting answers, agreement per confidence level, tokens |
+| `ai_status` | member | `AiStatus`: threshold, open runs, items to assess, waiting answers, agreement per confidence level (answers given with the present settings only), tokens per model |
 | `ai_for_entries` | member | answers for up to 200 entries; `null` = entries whose status Claude set |
 | `ai_undo` | member | takes back a decision made by `ai_apply`; `CR409 undo_conflict` when the data changed since |
+| `ai_config_get`, `ai_config_set` | owner | `AiConfig` (`app_setting` key `ai.config`) and the last 30 runs; a changed model, effort or rules clears the threshold |
 | `ai_threshold_set` | owner | null or 50–100 (`app_setting` key `val.aiThreshold`) |
-| `ai_apply` | owner | approves up to `p_limit` (≤ 200) waiting answers at or above the threshold through `val_decide` / `lead_update`; call until `remaining` is 0 |
-| `ai_claim`, `ai_started`, `ai_save` | owner | used by the function: take ≤ 500 items, record the batch, store the answers (a closed run ignores repeats) |
+| `ai_apply` | owner | approves up to `p_limit` (≤ 200) waiting answers of the present settings at or above the threshold through `val_decide` / `lead_update`; call until `remaining` is 0 |
+| `ai_claim`, `ai_started`, `ai_save` | owner | used by the function: take ≤ 500 items (`p_repeat_run`: the unchanged items of that run), record the batch with model, effort and rules, store the answers (a closed run ignores repeats) |
+
+## 5b. Clawbot and the mailbox
+
+Role `bot`: `private.require_member()` refuses it (`CR403 bot_account`) unless the RPC began with `private.require_bot()` or
+`private.require_any()`, which set `crm.bot_call` for the transaction. A new RPC is therefore closed to the bot by default.
+
+**`POST /api/mcp`** (`app/api/mcp.ts`): MCP over Streamable HTTP, stateless, protocol 2026-07-28 and the versions with `initialize`
+(2025-11-25, 2025-06-18, 2025-03-26). `Authorization: Basic base64(e-mail:password)` of the bot's account; a request with `Origin` is refused.
+One tool = one RPC; errors come back as text with `isError`.
+
+| tool | RPC |
+|---|---|
+| `crm_status`, `search_leads`, `get_lead` | `bot_status`, `bot_search`, `bot_lead` |
+| `update_lead`, `mark_do_not_contact` | `bot_lead_update` (`statusId`, `nextStepAt`, `nextStepNote`, `dnc: true`, `dncReason`; else `CR403 bot_field`) |
+| `add_note`, `add_task`, `complete_task` | `bot_note`, `bot_task` |
+| `read_inbox`, `mark_handled` | look into the mailbox, then `bot_inbox`; `bot_handled` |
+| `write_message` | `bot_message` → `draft`, or `sending` with the mail to send → Gmail → `message_done` |
+
+**`POST /api/mail`** (`app/api/mail.ts`, the user's own token): `send {id,to,subject,body}` → `{result: sent | failed | unknown, error?}`, `sync` → `{added}`,
+and for the owner `authorize {redirectUri,state}` → `{url}`, `connect {code,redirectUri}`, `disconnect`. Secrets: `RPWZL_CRM_GOOGLE_CLIENT_ID`,
+`RPWZL_CRM_GOOGLE_CLIENT_SECRET`. The refresh token (scopes `gmail.send`, `gmail.readonly`) is stored encrypted with a key derived from the client
+secret; the database cannot read it. Redirect URI: `<app>/ustawienia`.
+
+| RPC | role | notes |
+|---|---|---|
+| `bot_panel`, `messages_list` | member | everything the "Clawbot" screen shows |
+| `message_claim` | member | draft/failed → sending with the person's text; checks mailbox, dnc, address, daily limit |
+| `message_decide` | member | `reject`, `sent_by_hand`, `restore` (stuck for 10 minutes), `handled`, `reopen`; else `CR409 message_state` |
+| `message_done` | member, bot | result of a send, by the account that claimed it |
+| `mailbox_use`, `mail_unknown`, `mail_in` | member, bot | used by the functions: encrypted token and one look a minute, new messages of known threads, storing them |
+| `bot_config_set`, `mailbox_set` | owner | `BotConfig` (`app_setting` key `bot.config`); the mailbox (null = forget) |
+| `bot_*` | bot | `CR403` with `bot_off`, `bot_no_list`, `bot_not_on_list`, `bot_limit`, `send_limit`, `reply_limit`, `outside_hours`, `lead_dnc`; `CR409 newer_message` |
 
 ## 6. Import
 
@@ -608,3 +642,7 @@ Recorded by the round-3 fixer (2026-11-15, after the third security, real-data, 
     `qflags` in the database follow with the next import. New: section 5a, tables `ai_run`, `ai_assessment`, the pinned
     dependency `@anthropic-ai/sdk` (used by `app/api/` only, not in the browser bundle). The e2e spec `50-claude` runs the real
     function against a local imitation of the Claude API; the quality of real answers is measured by the trial, not by tests.
+77. **Claude settings and Clawbot (2026-12-23).** `ai_status.finished` is a list per model and effort; `ai_claim` and `ai_started` have new
+    optional parameters. Role `bot`, section 5b, tables `message`, `bot_log`, `mailbox`. Shared function code is in `app/api/_*.ts` (Vercel
+    does not serve files that start with `_`). No new dependency: MCP, OAuth and Gmail are plain `fetch`. The e2e spec `60-clawbot` runs the
+    real functions against a local imitation of Google (`RPWZL_CRM_GOOGLE_TEST_URL`); a real mailbox and a real OpenClaw were not tested.

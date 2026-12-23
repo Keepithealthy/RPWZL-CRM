@@ -63,7 +63,7 @@ test.describe.serial('Import', () => {
     await expect(page.getByRole('heading', { name: 'Zmiany z importu' })).toBeVisible();
     await expect(page.getByRole('tab', { name: /Nowe/ })).toBeVisible();
     await expect(page.getByRole('tab', { name: /Zniknęły/ })).toBeVisible();
-    await page.getByRole('button', { name: 'Zamknij' }).click();
+    await page.getByRole('button', { name: 'Zamknij', exact: true }).click();
 
     // CRM-entered data is untouched, also on entries that left the register
     const after = (await rpcAs(OWNER, 'leads_search', { p_filter: { status: [6], inRegister: 'all' }, p_sort: null, p_offset: 0, p_limit: 50 })).body as { rows: Array<{ id: number; inRegister: boolean }> };

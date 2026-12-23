@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 const ROOT = resolve(import.meta.dirname, '../..');
 export const LOCAL_URL = 'http://127.0.0.1:54321';
 export const LOCAL_PASSWORD = 'LocalTest-Only-1234';
-export const USERS = ['owner@example.test', 'anna@example.test', 'piotr@example.test', 'stranger@example.test'];
+export const USERS = ['owner@example.test', 'anna@example.test', 'piotr@example.test', 'stranger@example.test', 'bot@example.test'];
 
 function supabase(args: string[]): string {
   return execFileSync('npx', ['supabase@2.122.0', ...args], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });

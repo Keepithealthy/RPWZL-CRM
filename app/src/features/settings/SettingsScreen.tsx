@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { DbUsage, LeadStatus, Tag, ValidationParams } from '../../lib/contract';
 import { errorText, rpc } from '../../lib/api';
@@ -7,15 +7,21 @@ import { useRefData } from '../../lib/queries';
 import { ErrorBox, Field, PageHeader, Spinner } from '../../components/common';
 import { Modal } from '../../components/Modal';
 import { useUi } from '../../components/ui';
+import { BotSettingsPanel } from '../bot/BotSettingsPanel';
+import { ClaudeSettingsPanel } from '../validation/ClaudeSettingsPanel';
 import { BackupPanel } from '../backup/BackupPanel';
 
 export default function SettingsScreen() {
+  // links such as /ustawienia#clawbot
+  useEffect(() => { if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView(); }, []);
   return (
     <div>
       <PageHeader title="Ustawienia" help="Tylko dla właściciela. Zmiany działają od razu dla całego zespołu." />
       <StatusesPanel />
       <TagsPanel />
       <ValidationPanel />
+      <ClaudeSettingsPanel />
+      <BotSettingsPanel />
       <GeneralPanel />
       <UsagePanel />
       <BackupPanel />
