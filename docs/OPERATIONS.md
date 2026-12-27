@@ -183,7 +183,18 @@ po stronie CRM. Cen i obietnic nie sprawdzi nikt poza Tobą: wpisz je jasno w za
 
 Kopia danych CRM nie zawiera konta bota, jego ustawień, szkiców ani skrzynki. Po odtworzeniu bazy powtórz A, B i punkt 7.
 
-## 11. Opcja na przyszłość: sprawdzanie NIP w „Białej liście” MF
+## 11. Sprzedaż: plan kontaktu i lejek
+
+1. *Szablony*: przygotuj wiadomości i skrypt rozmowy, osobne dla każdej grupy leadów, jeśli mają brzmieć inaczej.
+2. *Ustawienia* → *Plan kontaktu*: ustaw kroki (e-mail, SMS, telefon), odstępy w dniach roboczych i szablon dla każdej grupy. Jeśli zmienisz nazwę szablonu,
+   wybierz go tu ponownie.
+3. *Leady*: zaznacz leady → „Rozpocznij plan kontaktu…”. Podaj pierwszy dzień i ilu leadów zaczynać dziennie.
+4. *Dziś*: codziennie od góry. Najpierw odpowiedzi, potem kroki planu. Nic nie wychodzi samo z planu; e-maile może przygotować Clawbot, telefony są dla ludzi.
+5. Po kontakcie zapisz wynik. Od niego zależy następny krok: odpowiedź, rozmowa, odmowa lub zmiana statusu zatrzymuje plan, nieodebrany telefon wraca następnego dnia.
+6. Na karcie, w zakładce *Sprzedaż*, zapisuj potrzeby i ofertę. Kwot Clawbot nie widzi.
+7. *Lejek*: raz w tygodniu sprawdź „Stoją w miejscu” i które szablony dostają odpowiedzi.
+
+## 12. Opcja na przyszłość: sprawdzanie NIP w „Białej liście” MF
 
 Nie jest wbudowane. Rządowe API pozwala sprawdzić, czy NIP jest czynnym podatnikiem VAT i jaka jest oficjalna
 nazwa, ale ma dzienny limit (wg źródeł nieoficjalnych ok. 3 000 NIP-ów dziennie), więc nadaje się do sprawdzania

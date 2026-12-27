@@ -141,19 +141,32 @@ export async function sendClaimed(rpc: Rpc, mail: MailOut): Promise<{ result: Se
   };
   let token: string;
   let address: string;
+  let inReplyTo = mail.inReplyTo;
   try {
     const box = await rpc('mailbox_use', { p_sync: false });
     if (!box) return await failed('no_mailbox');
     address = box.address;
     token = await accessToken(box.tokenEnc);
-    // The bot answers by itself only the newest message of a conversation we have written in, and only to its sender. Gmail is
-    // asked, not the CRM's copy: the bot's own account may call the RPC that stores messages.
+    // The bot answers by itself only the newest message of a conversation we have written in, and only to its sender; a follow-up goes
+    // only after our own newest message, to the same address. Gmail is asked, not the CRM's copy: the bot's own account may call the
+    // RPC that stores messages.
     if (mail.auto && mail.threadId) {
-      const thread = await gmail<{ messages?: GmailMessage[] }>(token, `threads/${encodeURIComponent(mail.threadId)}?format=metadata&metadataHeaders=From`);
+      const thread = await gmail<{ messages?: GmailMessage[] }>(token, `threads/${encodeURIComponent(mail.threadId)}?format=metadata&metadataHeaders=From&metadataHeaders=To`);
       const messages = (thread.messages ?? []).filter((x) => !x.labelIds?.includes('DRAFT'));
       const last = messages.at(-1);
       if (last?.id !== mail.replyGmailId) return await failed('newer_message');
-      if (addressIn(last?.payload, 'from') !== mail.to.toLowerCase() || !messages.some((x) => x.labelIds?.includes('SENT'))) return await failed('not_a_reply');
+      const ours = mail.followUp ? last?.labelIds?.includes('SENT') : messages.some((x) => x.labelIds?.includes('SENT'));
+      if (!ours || addressIn(last?.payload, mail.followUp ? 'to' : 'from') !== mail.to.toLowerCase()) return await failed('not_a_reply');
+    }
+    // a reminder must not reach somebody who has already answered: the CRM may not have read the answer yet
+    if (mail.followUp && !mail.auto && mail.threadId) {
+      const thread = await gmail<{ messages?: GmailMessage[] }>(token, `threads/${encodeURIComponent(mail.threadId)}?format=minimal`);
+      const last = (thread.messages ?? []).filter((x) => !x.labelIds?.includes('DRAFT')).at(-1);
+      if (last && !last.labelIds?.includes('SENT') && (await rpc('mail_unknown', { p_items: [{ id: last.id, threadId: mail.threadId }] })).length > 0) return await failed('newer_message');
+    }
+    // the CRM does not know the Message-ID Gmail gave to what it sent; without it the lead's mail program shows two conversations
+    if (mail.followUp && mail.replyGmailId && !inReplyTo) {
+      inReplyTo = header((await gmail<GmailMessage>(token, `messages/${encodeURIComponent(mail.replyGmailId)}?format=metadata&metadataHeaders=Message-ID`)).payload, 'message-id').trim() || null;
     }
   } catch (err) {
     // nothing has been sent yet
@@ -161,7 +174,7 @@ export async function sendClaimed(rpc: Rpc, mail: MailOut): Promise<{ result: Se
   }
   let sent: { id: string; threadId: string };
   try {
-    sent = await gmail(token, 'messages/send', { raw: Buffer.from(mime(mail, address)).toString('base64url'), ...(mail.threadId ? { threadId: mail.threadId } : {}) });
+    sent = await gmail(token, 'messages/send', { raw: Buffer.from(mime({ ...mail, inReplyTo }, address)).toString('base64url'), ...(mail.threadId ? { threadId: mail.threadId } : {}) });
   } catch (err) {
     if (err instanceof GmailRefused) return failed(err.message);
     return { result: 'unknown', error: 'send_unknown' };

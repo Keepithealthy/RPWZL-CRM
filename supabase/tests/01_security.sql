@@ -56,7 +56,7 @@ select bag_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.o
     ('ai_claim'),('ai_started'),('ai_save'),('ai_apply'),('ai_undo'),('ai_threshold_set'),('ai_for_entries'),('ai_status'),('ai_config_get'),('ai_config_set'),
     ('bot_config_set'),('bot_panel'),('messages_list'),('message_claim'),('message_done'),('message_decide'),('mailbox_set'),('mailbox_use'),
     ('mail_unknown'),('mail_in'),('bot_status'),('bot_search'),('bot_lead'),('bot_lead_update'),('bot_note'),('bot_task'),('bot_inbox'),('bot_handled'),
-    ('bot_message')$$,
+    ('bot_message'),('bot_needs'),('sales_get'),('sales_set'),('plan_set'),('plan_start'),('plan_act'),('work_today'),('funnel'),('message_new')$$,
   'the api schema holds exactly the contract RPCs (plus import_crm_work)');
 
 -- anon ----------------------------------------------------------------------------------------------------------------
@@ -120,12 +120,14 @@ select throws_ok(sql, 'CR403', null, 'member denied: ' || label) from (values
   ('ai_config_get', $$select api.ai_config_get()$$),
   ('ai_config_set', $$select api.ai_config_set('{}')$$),
   ('bot_config_set', $$select api.bot_config_set('{}')$$),
-  ('mailbox_set', $$select api.mailbox_set(null, null)$$)
+  ('mailbox_set', $$select api.mailbox_set(null, null)$$),
+  ('plan_set', $$select api.plan_set('{}')$$)
 ) as t(label, sql);
 select throws_ok(sql, 'CR403', 'bot_only', 'member denied: ' || label) from (values
   ('bot_status', $$select api.bot_status()$$), ('bot_search', $$select api.bot_search('{}', 0)$$), ('bot_lead', $$select api.bot_lead(1)$$),
   ('bot_lead_update', $$select api.bot_lead_update(1, '{}')$$), ('bot_note', $$select api.bot_note(1, 'x')$$), ('bot_task', $$select api.bot_task('{}')$$),
-  ('bot_inbox', $$select api.bot_inbox()$$), ('bot_handled', $$select api.bot_handled(1)$$), ('bot_message', $$select api.bot_message(1, '{}')$$)
+  ('bot_inbox', $$select api.bot_inbox()$$), ('bot_handled', $$select api.bot_handled(1)$$), ('bot_message', $$select api.bot_message(1, '{}')$$),
+  ('bot_needs', $$select api.bot_needs(1, '{}')$$)
 ) as t(label, sql);
 
 -- bot: every RPC that is not made for it refuses it, whatever the arguments --------------------------------------------------------------

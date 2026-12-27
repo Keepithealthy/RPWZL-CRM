@@ -62,4 +62,5 @@ export const BACKUP_TABLE_PL: Record<BackupTable, string> = {
   lead_contact: 'Kontakty dodane w CRM', activity: 'Historia kontaktów', task: 'Zadania', template: 'Szablony', list: 'Listy',
   list_member: 'Członkowie list', saved_view: 'Widoki', network: 'Sieci', network_member: 'Członkowie sieci',
   val_proposal: 'Propozycje walidacji i decyzje', val_decision: 'Decyzje o kontach', generic_domain: 'Domeny ogólne',
+  lead_sales: 'Potrzeby i oferty', lead_plan: 'Plany kontaktu',
 };

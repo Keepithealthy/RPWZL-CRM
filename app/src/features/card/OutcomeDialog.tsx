@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { OUTCOMES, OUTCOME_PL, type ActivityInput, type LeadCard, type UserActivityType } from '../../lib/contract';
+import { LOST_PL, OUTCOMES, OUTCOME_PL, type ActivityInput, type LeadCard, type LostReason, type UserActivityType } from '../../lib/contract';
 import { errorText, rpc } from '../../lib/api';
 import { addDaysIso } from '../../lib/format';
 import { renderTemplate, buildVars } from '../../lib/template';
@@ -19,6 +19,7 @@ export interface OutcomeInitial {
   body?: string | null;
   outcome?: string | null;
   templateId?: number | null;
+  script?: string | null; // name of the call script of the contact plan
 }
 
 const TYPE_PL: Record<UserActivityType, string> = { call: 'Telefon', sms: 'SMS', email: 'E-mail', meeting: 'Spotkanie', note: 'Notatka' };
@@ -39,6 +40,7 @@ export function OutcomeDialog({ card, initial, onClose }: { card: LeadCard; init
   const [taskOn, setTaskOn] = useState(false);
   const [taskTitle, setTaskTitle] = useState('');
   const [taskDue, setTaskDue] = useState(addDaysIso(1));
+  const [lost, setLost] = useState<LostReason | ''>('');
   const [dnc, setDnc] = useState(false);
   const [markBad, setMarkBad] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,10 +48,11 @@ export function OutcomeDialog({ card, initial, onClose }: { card: LeadCard; init
   const scripts = useQuery({ queryKey: ['templates'], queryFn: () => rpc('templates_list', {}), staleTime: 60_000, enabled: type === 'call' });
   const callScripts = (scripts.data ?? []).filter((t) => t.kind === 'call' && t.active);
   const [scriptId, setScriptId] = useState<number | null>(null);
-  const script = callScripts.find((s) => s.id === scriptId) ?? callScripts[0];
+  const script = callScripts.find((s) => s.id === scriptId) ?? callScripts.find((s) => s.name === initial.script) ?? callScripts[0];
 
   const outcomes = OUTCOMES[type];
   const alreadyDnc = card.row.dnc;
+  const isLost = statusId !== card.row.statusId && ref?.statuses.find((s) => s.id === statusId)?.stage === 'lost';
 
   const chooseOutcome = (o: string) => {
     setOutcome(o);
@@ -73,6 +76,7 @@ export function OutcomeDialog({ card, initial, onClose }: { card: LeadCard; init
       if (dnc && !alreadyDnc) { act.dnc = true; act.dncReason = outcome ? OUTCOME_PL[outcome] ?? null : null; }
       if (taskOn && taskTitle.trim()) act.task = { title: taskTitle.trim(), dueDate: taskDue };
       const res = await rpc('activity_add', { p_entry_id: card.row.id, p_activity: act });
+      if (isLost && lost) await rpc('sales_set', { p_entry_id: card.row.id, p_patch: { lostReason: lost } });
       if (markBad && contact.trim()) {
         const existing = collectPhones(card).find((p) => p.raw === contact.trim());
         await rpc('contact_upsert', { p_entry_id: card.row.id, p_contact: { id: existing?.contactId ?? undefined, kind: 'phone', value: contact.trim(), status: 'invalid', source: existing?.source ?? 'register', isPrimary: false } });
@@ -123,6 +127,11 @@ export function OutcomeDialog({ card, initial, onClose }: { card: LeadCard; init
               {(ref?.statuses ?? []).filter((s) => s.active || s.id === statusId).map((s) => <option key={s.id} value={s.id}>{s.name}{s.id === card.row.statusId ? ' (obecny)' : ''}</option>)}
             </select>
           </Field>
+          {isLost ? (
+            <Field label="Powód odrzucenia">
+              <select value={lost} onChange={(e) => setLost(e.target.value as LostReason | '')}><option value="">(nie podano)</option>{Object.entries(LOST_PL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+            </Field>
+          ) : null}
           <div className="row2">
             <Field label="Następny krok (data)"><input type="date" value={nextAt} onChange={(e) => setNextAt(e.target.value)} /></Field>
             <Field label="Następny krok (opis)"><input value={nextNote} onChange={(e) => setNextNote(e.target.value)} maxLength={200} /></Field>

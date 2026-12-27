@@ -9,27 +9,18 @@ import { memberName, useRefData } from '../../lib/queries';
 import { Badge, Empty, ErrorBox, Field, PageHeader, Spinner } from '../../components/common';
 import { useUi } from '../../components/ui';
 import { useIsOwner } from '../auth/AuthProvider';
-import { callMail, invalidateBot, mailErrorText, useBotPanel } from './bot';
+import { callMail, invalidateBot, mailErrorText, useBotPanel, useMailSync } from './bot';
 
 const STATUS_PL: Record<MessageStatus, string> = { draft: 'szkic', sending: 'wysyłanie', sent: 'wysłana', failed: 'nieudana', rejected: 'odrzucona', new: 'czeka na odpowiedź', handled: 'załatwiona' };
-const ACTION_PL: Record<string, string> = { lead: 'Zmienił leada', note: 'Dodał notatkę', task: 'Dodał zadanie', task_done: 'Wykonał zadanie', draft: 'Napisał szkic', sent: 'Wysłał sam', handled: 'Uznał za załatwione' };
+const ACTION_PL: Record<string, string> = { lead: 'Zmienił leada', note: 'Dodał notatkę', needs: 'Zapisał potrzeby', task: 'Dodał zadanie', task_done: 'Wykonał zadanie', draft: 'Napisał szkic', sent: 'Wysłał sam', handled: 'Uznał za załatwione' };
 const PAGE = 50;
 
 export default function BotScreen() {
-  const qc = useQueryClient();
   const isOwner = useIsOwner();
   const { toast } = useUi();
   const q = useBotPanel();
   const p = q.data;
-  // while somebody looks at this screen, the mailbox is checked every two minutes
-  const sync = useQuery({
-    queryKey: ['mail-sync'], enabled: Boolean(p?.mailbox), refetchInterval: 120_000, retry: false, staleTime: 0, gcTime: 0,
-    queryFn: async () => {
-      const r = await callMail<{ added: number }>({ action: 'sync' }).finally(() => void qc.invalidateQueries({ queryKey: ['bot'] }));
-      if (r.added > 0) invalidateBot(qc);
-      return r;
-    },
-  });
+  const sync = useMailSync(p);
   if (q.isPending) return <Spinner />;
   if (!p) return <ErrorBox error={q.error} onRetry={() => void q.refetch()} />;
   const drafts = p.open.filter((m) => m.direction === 'out');

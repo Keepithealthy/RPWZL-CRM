@@ -1,4 +1,4 @@
-import type { ExportRow, LeadCard, LeadRow, Me, RefData } from '../lib/contract';
+import type { ExportRow, LeadCard, LeadRow, Me, RefData, SalesPlan } from '../lib/contract';
 
 /** Synthetic data only: no real register records anywhere in tests. */
 export function leadRow(over: Partial<LeadRow> = {}): LeadRow {
@@ -22,6 +22,11 @@ export function exportRow(over: Partial<ExportRow> = {}): ExportRow {
 
 export const me: Me = { memberId: 1, email: 'owner@example.test', displayName: 'Ola Właścicielka', role: 'owner', phone: '600 000 000' };
 
+export const PLAN: SalesPlan = {
+  steps: [{ kind: 'email', name: 'Pierwsza wiadomość', days: 0, templates: { any: 'Pierwszy' } }, { kind: 'call', name: 'Telefon', days: 5, templates: {} }],
+  finish: { days: 5, status: null, returnDays: 90 },
+};
+
 export function refData(over: Partial<RefData> = {}): RefData {
   return {
     me,
@@ -33,7 +38,7 @@ export function refData(over: Partial<RefData> = {}): RefData {
     tags: [{ id: 1, name: 'VIP', color: '#000000' }],
     members: [{ id: 1, displayName: 'Ola Właścicielka', role: 'owner', active: true, phone: '600 000 000', email: 'owner@example.test' }],
     views: [], lists: [], lastImport: { id: 1, reportDate: '2026-11-14', finishedAt: '2026-11-14T12:00:00Z' },
-    settings: { staleDays: 35, valMinConfidence: 50, smsDiacritics: 'keep' }, ...over,
+    settings: { staleDays: 35, valMinConfidence: 50, smsDiacritics: 'keep', plan: PLAN }, ...over,
   };
 }
 

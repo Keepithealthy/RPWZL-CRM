@@ -157,6 +157,19 @@ test('Clawbot works on its list; a person approves the first e-mail; it answers 
   await expect(page.getByText('Oto szczegóły.').first()).toBeVisible();
   await expect(page.getByText('Notatka Clawbota').first()).toBeVisible();
 
+  // a person writes again from the card: the same conversation, sent by the CRM and recorded by itself
+  await page.getByRole('group', { name: 'Szybkie akcje' }).getByRole('button', { name: 'E-mail' }).click();
+  const composer = page.getByRole('dialog');
+  await expect(composer.getByLabel(/W tej samej rozmowie/)).toBeChecked();
+  await expect(composer.getByLabel('Temat')).toHaveValue('Re: Współpraca');
+  await composer.getByLabel(/Treść/).fill('Czy mogę pomóc?');
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/composer.png` });
+  await composer.getByRole('button', { name: 'Wyślij z CRM' }).click();
+  await expect(page.getByText('E-mail wysłany i zapisany w historii')).toBeVisible();
+  expect(box.at(-1)!.threadId).toBe(box[0]!.threadId);
+  expect(sentTexts().at(-1)).toContain('Czy mogę pomóc?');
+  await expect(page.getByText('Czy mogę pomóc?').first()).toBeVisible();
+
   // the switch stops the bot at once
   await rpcAs(OWNER, 'bot_config_set', { p_config: { enabled: false } });
   expect((await bot('add_note', { leadId: lead.id, text: 'x' })).text).toContain('bot_off');
