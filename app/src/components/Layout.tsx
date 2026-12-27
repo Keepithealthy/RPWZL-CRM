@@ -16,6 +16,7 @@ import { useUi } from './ui';
 const NAV: Array<{ to: string; label: string; owner?: boolean; badge?: 'today' | 'bot' }> = [
   { to: '/dzis', label: 'Dziś', badge: 'today' },
   { to: '/leady', label: 'Leady' },
+  { to: '/lejek', label: 'Lejek' },
   { to: '/zadania', label: 'Zadania' },
   { to: '/walidacja', label: 'Walidacja' },
   { to: '/clawbot', label: 'Clawbot', badge: 'bot' },
@@ -39,6 +40,7 @@ export function Layout() {
   const ref = useRefData().data;
   const isOwner = me.role === 'owner';
   const today = useQuery({ queryKey: ['today'], queryFn: () => rpc('today', {}), staleTime: 60_000 });
+  const work = useQuery({ queryKey: ['work'], queryFn: () => rpc('work_today', {}), staleTime: 60_000 }).data?.counts;
   const usage = useQuery({ queryKey: ['db_usage'], queryFn: () => rpc('db_usage', {}), enabled: isOwner, staleTime: 10 * 60_000 });
 
   const last = ref?.lastImport ?? null;
@@ -49,7 +51,7 @@ export function Layout() {
   const stale = last !== null && age !== null && age > staleDays && closed !== last.reportDate;
   const c = today.data?.counts;
   const bot = useBotPanel().data;
-  const badges = { today: c ? c.tasksOverdue + c.tasksToday + c.nextSteps : 0, bot: bot ? bot.open.filter((m) => m.status !== 'sending').length : 0 };
+  const badges = { today: (c ? c.tasksOverdue + c.tasksToday + c.nextSteps : 0) + (work ? work.answers + work.plan : 0), bot: bot ? bot.open.filter((m) => m.status !== 'sending').length : 0 };
   const usageMb = usage.data ? usage.data.bytes / 1_048_576 : 0;
 
   return (

@@ -1,11 +1,12 @@
 /** Clawbot: the shared query and the calls of the Vercel function /api/mail. */
-import { useQuery, type QueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { rpc } from '../../lib/api';
 import { callFunction } from '../../lib/fn';
+import type { BotPanel } from '../../lib/contract';
 
 export const useBotPanel = () => useQuery({ queryKey: ['bot', 'panel'], queryFn: () => rpc('bot_panel', {}), staleTime: 30_000, refetchInterval: 120_000 });
 export function invalidateBot(qc: QueryClient) {
-  for (const k of ['bot', 'lead', 'leads', 'today']) void qc.invalidateQueries({ queryKey: [k] });
+  for (const k of ['bot', 'lead', 'leads', 'today', 'sales', 'work', 'funnel', 'timeline']) void qc.invalidateQueries({ queryKey: [k] });
 }
 
 export const MAIL_ERROR_PL: Record<string, string> = {
@@ -19,7 +20,7 @@ export const MAIL_ERROR_PL: Record<string, string> = {
   gmail_429: 'Gmail ograniczył liczbę wiadomości. Spróbuj później.',
   gmail_400: 'Gmail odrzucił wiadomość. Sprawdź adres odbiorcy.',
   no_mailbox: 'Skrzynka pocztowa nie jest połączona.',
-  newer_message: 'W rozmowie pojawiła się nowsza wiadomość.',
+  newer_message: 'W rozmowie pojawiła się nowsza wiadomość, więc nic nie wysłano. Przeczytaj ją na ekranie „Clawbot” (przycisk „Sprawdź skrzynkę”).',
   not_a_reply: 'To nie była odpowiedź na naszą wiadomość od tego odbiorcy, więc bot jej nie wysłał.',
   send_unknown: 'Gmail nie potwierdził wysyłki. Sprawdź w folderze „Wysłane”, czy wiadomość poszła, zanim wyślesz ją ponownie.',
   bounce: 'Adres odbiorcy nie działa: wiadomość wróciła.',
@@ -28,3 +29,16 @@ const FALLBACK = 'Nie udało się połączyć ze skrzynką. Spróbuj ponownie; j
 export const mailErrorText = (key: string): string => (Object.hasOwn(MAIL_ERROR_PL, key) ? MAIL_ERROR_PL[key]! : key);
 
 export const callMail = <T,>(body: Record<string, unknown>): Promise<T> => callFunction<T>('mail', body, MAIL_ERROR_PL, FALLBACK);
+
+/** While somebody looks at a screen that shows answers, the mailbox is checked every two minutes. */
+export function useMailSync(panel: BotPanel | undefined) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: ['mail-sync'], enabled: Boolean(panel?.mailbox), refetchInterval: 120_000, retry: false, staleTime: 0, gcTime: 0,
+    queryFn: async () => {
+      const r = await callMail<{ added: number }>({ action: 'sync' }).finally(() => void qc.invalidateQueries({ queryKey: ['bot'] }));
+      if (r.added > 0) invalidateBot(qc);
+      return r;
+    },
+  });
+}

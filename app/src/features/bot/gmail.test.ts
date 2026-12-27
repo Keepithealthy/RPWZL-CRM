@@ -4,7 +4,7 @@ import { decrypt, encodeHeader, encrypt, mime, parseMessage, sendClaimed, syncMa
 import type { MailOut } from '../../lib/contract';
 import type { Rpc } from '../../../api/_shared';
 
-const mail = (o: Partial<MailOut> = {}): MailOut => ({ id: 7, to: 'a@b.example', subject: 'Współpraca', body: 'Dzień dobry\nTest', fromName: 'Zespół', threadId: null, inReplyTo: null, replyGmailId: null, auto: false, ...o });
+const mail = (o: Partial<MailOut> = {}): MailOut => ({ id: 7, to: 'a@b.example', subject: 'Współpraca', body: 'Dzień dobry\nTest', fromName: 'Zespół', threadId: null, inReplyTo: null, replyGmailId: null, auto: false, followUp: false, ...o });
 const b64 = (s: string) => Buffer.from(s).toString('base64url');
 const decodeWord = (s: string) => s.split(/\r\n /).map((w) => Buffer.from(/^=\?UTF-8\?B\?(.*)\?=$/.exec(w)![1]!, 'base64').toString()).join('');
 const message = (o: { headers?: Record<string, string>; text?: string; html?: string; labels?: string[]; file?: string } = {}): GmailMessage => ({
@@ -126,6 +126,33 @@ describe('sending', () => {
     expect(await sendClaimed(world(thread('g2', undefined, [])).rpc, auto)).toEqual({ result: 'failed', error: 'not_a_reply' });
     expect(paths.some((p) => p.includes('send'))).toBe(false);
     expect(await sendClaimed(world(thread('g2')).rpc, auto)).toEqual({ result: 'sent' });
+  });
+  it('stops a reminder approved by a person when the lead has answered and the CRM has not read it yet', async () => {
+    const paths: string[] = [];
+    const thread = (last: string[]) => (p: string) => {
+      paths.push(p);
+      if (p.startsWith('threads/')) return Response.json({ messages: [{ id: 'g1', labelIds: ['SENT'] }, { id: 'g2', labelIds: last }] });
+      return Response.json(p.startsWith('messages/g1') ? { id: 'g1', payload: { headers: [] } } : { id: 'g9', threadId: 't1' });
+    };
+    const follow = mail({ followUp: true, threadId: 't1', replyGmailId: 'g1' });
+    expect(await sendClaimed(world(thread(['INBOX'])).rpc, follow)).toEqual({ result: 'failed', error: 'newer_message' });
+    expect(paths.some((p) => p.includes('send'))).toBe(false);
+    expect(await sendClaimed(world(thread(['SENT'])).rpc, follow)).toEqual({ result: 'sent' });
+  });
+  it('sends a follow-up only after our own last e-mail, as an answer to it', async () => {
+    let raw = '';
+    const thread = (labels: string[], to = 'Jan <A@b.example>') => (p: string, body: unknown) => {
+      if (p.startsWith('threads/')) return Response.json({ messages: [{ id: 'g1', labelIds: labels, payload: { headers: [{ name: 'To', value: to }] } }] });
+      if (p.startsWith('messages/g1')) return Response.json({ id: 'g1', payload: { headers: [{ name: 'Message-ID', value: '<our@mail.gmail.com>' }] } });
+      raw = Buffer.from((body as { raw: string }).raw, 'base64url').toString();
+      return Response.json({ id: 'g9', threadId: 't1' });
+    };
+    const follow = mail({ auto: true, followUp: true, threadId: 't1', replyGmailId: 'g1' });
+    expect(await sendClaimed(world(thread(['INBOX'])).rpc, follow)).toEqual({ result: 'failed', error: 'not_a_reply' });
+    expect(await sendClaimed(world(thread(['SENT'], 'obcy@x.example')).rpc, follow)).toEqual({ result: 'failed', error: 'not_a_reply' });
+    expect(raw).toBe('');
+    expect(await sendClaimed(world(thread(['SENT'])).rpc, follow)).toEqual({ result: 'sent' });
+    expect(raw).toContain('In-Reply-To: <our@mail.gmail.com>');
   });
 });
 

@@ -71,13 +71,13 @@ note that Vercel's Hobby plan forbids commercial use (OPERATIONS).
 
 ## 3. Navigation
 
-Left sidebar (collapses to a top bar below 900 px): "Dziś", "Leady", "Zadania", "Walidacja", "Clawbot" (badge: drafts and answers waiting),
+Left sidebar (collapses to a top bar below 900 px): "Dziś", "Leady", "Lejek", "Zadania", "Walidacja", "Clawbot" (badge: drafts and answers waiting),
 "Listy", "Szablony", and for the owner "Import", "Użytkownicy", "Ustawienia". Header: data-age line "Dane z rejestru: stan
 na <report date>" (yellow banner "Dane z rejestru są starsze niż N dni — zaimportuj świeży indeks." when older
 than `ui.staleDays`, default 35; closing it hides it in this browser until newer data is imported), the signed-in user's name and "Wyloguj". The record card opens as a route
 `/lead/:id` (shareable within the team) over the list, and returns to the list keeping filters and scroll.
 
-URLs: `/dzis`, `/leady?view=<id>&f=<compressed filter>`, `/lead/:id`, `/zadania`, `/walidacja`, `/clawbot`, `/listy`,
+URLs: `/dzis`, `/leady?view=<id>&f=<compressed filter>`, `/lead/:id`, `/lejek`, `/zadania`, `/walidacja`, `/clawbot`, `/listy`,
 `/szablony`, `/import`, `/uzytkownicy`, `/ustawienia`. A filter in the URL is base64url of the JSON `LeadFilter`.
 
 ## 4. Screens
@@ -183,6 +183,9 @@ Tabs (or stacked sections on narrow screens):
    network (name, members, "Usuń z sieci"), proposals involving this account (status, reason, "Otwórz w
    Walidacji"), lists containing the lead.
 5. **"Zadania"**: open and done tasks of this lead; "Nowe zadanie".
+6. **"Sprzedaż"** (second in order): segment, what is known, needs, offer, reason of a loss (4.15).
+
+Above the controls: the state of the contact plan with its next action (4.15).
 
 ### 4.4 Calling, SMS and e-mail (no provider)
 
@@ -198,7 +201,9 @@ Tabs (or stacked sections on narrow screens):
 - "E-mail" opens a composer with an e-mail template: subject and body filled, then "Otwórz w programie pocztowym"
   = `mailto:<addr>?subject=…&body=…` (body capped at 1 800 characters for link-length safety; longer → "Kopiuj
   treść" + mailto with subject only).
-- After any of these the **"Zapisz wynik kontaktu"** form opens automatically (and can be dismissed): type (pre-set),
+- With a connected mailbox (4.13a) the e-mail composer also has "Wyślij z CRM": the message goes out from the mailbox and is recorded by
+  itself. When the CRM has written to this address before, "W tej samej rozmowie" (on by default) keeps the conversation and its subject.
+- After any of the links the **"Zapisz wynik kontaktu"** form opens automatically (and can be dismissed): type (pre-set),
   number/address used (pre-set), outcome buttons (`OUTCOMES`, e.g. "Rozmowa", "Nie odbiera", "Poczta głosowa",
   "Zły numer", "Prosi o brak kontaktu"), note, and optional in the same save: new status, next step (date + note,
   quick picks "jutro", "za 3 dni", "za tydzień", "za miesiąc"), task, "Oznacz: nie kontaktować". Outcome "Zły
@@ -207,7 +212,8 @@ Tabs (or stacked sections on narrow screens):
 
 ### 4.5 "Dziś"
 
-For the signed-in user: "Zaległe zadania", "Zadania na dziś", "Następne kroki na dziś" (my leads with
+For the signed-in user, in this order: "Czekają na odpowiedź" (answers from leads), "Plan kontaktu na dziś" (due steps, 4.15), "Szkice
+wiadomości: N", "Zaległe zadania", "Zadania na dziś", "Następne kroki na dziś" (my leads with
 `nextStepAt ≤ today`), "Zmiany w rejestrze u moich leadów" (my leads with status other than the default that
 changed/disappeared/returned in the latest import), "Propozycje walidacji do przejrzenia: N" (link). Each item
 opens the card; tasks can be ticked done inline. Counters in the sidebar badge.
@@ -327,7 +333,7 @@ progress bar shows; nothing is stored server-side except the `export_log` entry 
 Sections: "Statusy lejka" (add, rename, colour, order, stage open/won/lost/paused, default; delete with
 reassignment), "Tagi", "Walidacja" (minimum confidence shown, cluster limits `ValidationParams`, generic e-mail
 domains table with kinds free / generic / typo / social and the auto-detected ones), "SMS" (diacritics default),
-"Claude" (4.7a), "Clawbot" (4.13a),
+"Plan kontaktu" (4.15), "Claude" (4.7a), "Clawbot" (4.13a),
 "Historia rejestru" (keep N imports, default 24), "Miejsce w bazie" (`db_usage`: bar "Zajęte 263 MB z 500 MB",
 largest tables, explanation of what happens at 500 MB), "Kopia danych CRM" (8.3: "Pobierz kopię danych CRM",
 "Przywróć z kopii…", last backup date remembered in `localStorage` with a reminder after 30 days).
@@ -349,7 +355,7 @@ lead is approved by a person, answers in an ongoing conversation the bot sends i
 |---|---|
 | read its rules, limits, statuses, templates, own tasks | sign in to the app, change its own limits |
 | search the register (name, city, status only) | see contact data of leads outside its list, page past 1 050 rows |
-| on leads of the chosen list: read the card and history, add notes and tasks, change status and next step, set "nie kontaktować" | clear "nie kontaktować", change owner, tags, contacts, validation |
+| on leads of the chosen list: read the card, needs and history, record needs, see which e-mail or SMS of the contact plan is due, add notes and tasks, change status and next step, set "nie kontaktować" | see amounts of an offer, start or change a contact plan, clear "nie kontaktować", change owner, tags, contacts, validation |
 | write e-mails and SMS to addresses the lead has | delete, import, export, decide in "Walidacja" |
 
 - **Limits** ("Ustawienia → Clawbot", owner): switch (off by default, works at once), list, changes a day (200), e-mails a day from the
@@ -358,11 +364,38 @@ lead is approved by a person, answers in an ongoing conversation the bot sends i
 - **Screen "Clawbot"** (everybody): drafts (edit, "Wyślij", "Odrzuć" with a reason the bot reads), answers from leads ("Załatwione, bot ma
   nie odpisywać"), all messages, the log of the bot's changes (180 days). Without a mailbox, a draft opens in the person's own mail
   program and is then marked as sent; an SMS always works this way.
+- **A follow-up** (`followUp`) continues the conversation of our last e-mail to that address; it goes out only while that e-mail is the newest
+  message there (checked in Gmail). Whether it needs approval follows the same setting as a first e-mail.
 - **An automatic answer** goes out only to the sender of the newest message of a conversation the mailbox has written in (checked in
   Gmail), once per message, never to an automatic reply or a bounce.
 - **At most once**: when Gmail does not confirm a message, it stays "wysyłanie"; after 10 minutes a person can put it back.
-- Answers are looked for while the "Clawbot" screen is open (every 2 minutes) and whenever the bot reads its inbox. Only
+- **A reminder sent by a person** is stopped when the newest message of the conversation is one the CRM has not read yet.
+- Answers are looked for while the "Clawbot" or "Dziś" screen is open (every 2 minutes) and whenever the bot reads its inbox. Only
   conversations started from the CRM are read into it. Everything is in the lead's history, signed with the bot's name.
+
+### 4.15 The sales process: segment, needs, offer, contact plan, "Lejek"
+
+**Segment** ("Grupa"): worked out from the register, a person can change it. In this order: an owner that is not public with more than 3
+places or in a confirmed network → "Sieć"; a commercial company with 5 or more specialties → "Centrum z POZ" or "Centrum wielospecjalistyczne"; POZ →
+"POZ"; the rest → "Inny".
+
+**Card, tab "Sprzedaż"**: "Co wiemy przed kontaktem"; six needs, in the order to ask them (person responsible, how tests are checked, where
+patients are lost, reminders, programmes, clinic system); offer (monthly, one-off, date, terms); reason of a loss. Amounts are for people only.
+
+**Contact plan** ("Ustawienia → Plan kontaktu", owner): up to 10 steps, each an e-mail, SMS or call with a number of working days after the
+step before (Polish holidays are skipped) and a template per segment, by name. Default: first e-mail, reminder (+4), call (+5), last e-mail (+5); 5
+days later the lead goes to the first paused status with a next step in 90 days.
+
+- **Start**: on the card or "Rozpocznij plan kontaktu…" for a selection (at most 500; first day; how many a day, counted with plans that
+  already start then). Skipped and reported: "nie kontaktować", gone, won or lost, plan already running, no address or number for the first step.
+- **Nothing is sent by the plan itself.** A due step waits in "Dziś" of the lead's owner (or of who started the plan); a person or Clawbot does it.
+- **It follows the history**: a sent message or a talk with the reception moves it on; an unanswered call comes back the next working day,
+  after three it moves on; a bounce brings the e-mail back with a warning; a wrong number waits for a correction.
+- **It stops** on an answer, a talk, a meeting, a refusal, "nie kontaktować" or a status that is not open. A person can skip, postpone, stop, resume.
+- After the last step a person closes it with one button.
+
+**"Lejek"**: leads somebody works on (or a list, or one owner): statuses with offered amounts, open leads without any next move, segments with
+the share that answered, templates with answers and bounces (an answer counts for the last e-mail before it), running plans per step, how plans ended, reasons of losses.
 
 ## 5. Import and monthly refresh rules
 
@@ -759,6 +792,6 @@ filter JSON and entry ids; `localStorage` only for UI preferences (no register d
 
 ## 10. Not in version 1
 
-Sending SMS from the CRM, bulk e-mail, provider APIs (Customer.io, SMS gateways), consent/legal modules, deals and
-values, reports and charts, calendar sync, mobile app, manual leads that are not register entries, Biała lista
+Sending SMS from the CRM, bulk e-mail, provider APIs (Customer.io, SMS gateways), consent/legal modules, several
+deals per lead, charts, calendar sync, mobile app, manual leads that are not register entries, Biała lista
 enrichment, multi-language UI, audit beyond activities and the export log.

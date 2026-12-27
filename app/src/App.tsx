@@ -11,6 +11,7 @@ import LeadsScreen from './features/leads/LeadsScreen';
 
 const CardScreen = lazy(() => import('./features/card/CardScreen'));
 const TodayScreen = lazy(() => import('./features/today/TodayScreen'));
+const FunnelScreen = lazy(() => import('./features/sales/FunnelScreen'));
 const TasksScreen = lazy(() => import('./features/tasks/TasksScreen'));
 const TemplatesScreen = lazy(() => import('./features/templates/TemplatesScreen'));
 const BotScreen = lazy(() => import('./features/bot/BotScreen'));
@@ -38,6 +39,7 @@ export function App() {
                   <Route path="/dzis" element={<TodayScreen />} />
                   <Route path="/leady" element={<LeadsScreen />} />
                   <Route path="/lead/:id" element={<CardScreen />} />
+                  <Route path="/lejek" element={<FunnelScreen />} />
                   <Route path="/zadania" element={<TasksScreen />} />
                   <Route path="/walidacja" element={<ValidationScreen />} />
                   <Route path="/clawbot" element={<BotScreen />} />

@@ -4,6 +4,8 @@ import { rpc } from '../../lib/api';
 import { fmtDate, fmtNum } from '../../lib/format';
 import { Empty, ErrorBox, PageHeader, Spinner } from '../../components/common';
 import { TaskList } from '../tasks/TaskList';
+import { useBotPanel, useMailSync } from '../bot/bot';
+import { WorkPanels } from '../sales/WorkPanels';
 import { useMe } from '../auth/AuthProvider';
 
 const CHANGE_PL = { changed: 'zmiana w rejestrze', gone: 'zniknął z rejestru', returned: 'wrócił do rejestru' } as const;
@@ -11,14 +13,18 @@ const CHANGE_PL = { changed: 'zmiana w rejestrze', gone: 'zniknął z rejestru',
 export default function TodayScreen() {
   const me = useMe();
   const q = useQuery({ queryKey: ['today'], queryFn: () => rpc('today', {}), staleTime: 30_000 });
+  useMailSync(useBotPanel().data);
+  const w = useQuery({ queryKey: ['work'], queryFn: () => rpc('work_today', {}), staleTime: 30_000 });
   const d = q.data;
-  const nothing = d && d.counts.tasksOverdue + d.counts.tasksToday + d.counts.nextSteps + d.counts.registerChanges + d.counts.openProposals === 0;
+  const nothing = d && w.data && w.data.counts.answers + w.data.counts.plan + w.data.counts.drafts === 0 && d.counts.tasksOverdue + d.counts.tasksToday + d.counts.nextSteps + d.counts.registerChanges + d.counts.openProposals === 0;
   return (
     <div>
-      <PageHeader title={`Dziś — ${me.displayName}`} help="Twoje zaległe i dzisiejsze zadania oraz leady, przy których czeka następny krok." />
-      {q.isPending ? <Spinner /> : null}
+      <PageHeader title={`Dziś — ${me.displayName}`} help="Od góry: kto czeka na odpowiedź, kroki planu kontaktu na dziś, zadania i następne kroki." />
+      {q.isPending || w.isPending ? <Spinner /> : null}
       {q.isError ? <ErrorBox error={q.error} onRetry={() => void q.refetch()} /> : null}
-      {nothing ? <Empty title="Na dziś nic nie czeka.">Otwórz „Leady”, wybierz widok (np. POZ) i zacznij od telefonu. Zadania i następne kroki pojawią się tu same.</Empty> : null}
+      {nothing ? <Empty title="Na dziś nic nie czeka.">Otwórz „Leady”, wybierz widok (np. POZ), zaznacz kilka i wybierz „Rozpocznij plan kontaktu”. Kroki, zadania i odpowiedzi pojawią się tu same.</Empty> : null}
+      {w.isError ? <ErrorBox error={w.error} onRetry={() => void w.refetch()} /> : null}
+      {w.data ? <WorkPanels work={w.data} /> : null}
       {d && d.tasksOverdue.length > 0 ? <section className="panel"><h2 className="overdue">Zaległe zadania ({fmtNum(d.counts.tasksOverdue)})</h2><TaskList tasks={d.tasksOverdue} empty="" /></section> : null}
       {d && d.tasksToday.length > 0 ? <section className="panel"><h2>Zadania na dziś ({fmtNum(d.counts.tasksToday)})</h2><TaskList tasks={d.tasksToday} empty="" /></section> : null}
       {d && d.nextSteps.length > 0 ? (

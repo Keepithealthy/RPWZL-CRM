@@ -9,6 +9,7 @@ import { Modal } from '../../components/Modal';
 import { useUi } from '../../components/ui';
 import { BotSettingsPanel } from '../bot/BotSettingsPanel';
 import { ClaudeSettingsPanel } from '../validation/ClaudeSettingsPanel';
+import { PlanSettingsPanel } from '../sales/PlanSettingsPanel';
 import { BackupPanel } from '../backup/BackupPanel';
 
 export default function SettingsScreen() {
@@ -18,6 +19,7 @@ export default function SettingsScreen() {
     <div>
       <PageHeader title="Ustawienia" help="Tylko dla właściciela. Zmiany działają od razu dla całego zespołu." />
       <StatusesPanel />
+      <PlanSettingsPanel />
       <TagsPanel />
       <ValidationPanel />
       <ClaudeSettingsPanel />

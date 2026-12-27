@@ -14,6 +14,7 @@ export function invalidateLead(qc: QueryClient, id?: number) {
   void qc.invalidateQueries({ queryKey: ['leads'] });
   void qc.invalidateQueries({ queryKey: ['today'] });
   void qc.invalidateQueries({ queryKey: ['tasks'] });
+  for (const k of ['sales', 'work', 'funnel']) void qc.invalidateQueries({ queryKey: [k] });
 }
 
 /** Optimistic-lock patch: sends the card's version; on CR409 reloads the card and says so. */

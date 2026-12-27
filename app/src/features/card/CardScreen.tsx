@@ -19,12 +19,14 @@ import { RelatedTab } from './RelatedTab';
 import { Timeline } from './Timeline';
 import { collectPhones } from './contacts';
 import { useCard, useLeadPatch } from './hooks';
+import { PlanPanel } from '../sales/PlanPanel';
+import { SalesTab } from '../sales/SalesTab';
 
 type DialogState =
-  | { t: 'callpick' } | { t: 'compose'; kind: 'sms' | 'email'; to?: string } | { t: 'outcome'; initial: OutcomeInitial }
+  | { t: 'callpick'; script?: string | null } | { t: 'compose'; kind: 'sms' | 'email'; to?: string; template?: string | null } | { t: 'outcome'; initial: OutcomeInitial }
   | { t: 'task' } | { t: 'checklist' } | { t: 'shortname' } | { t: 'dnc' };
 
-const TABS = [['historia', 'Historia'], ['kontakt', 'Kontakt'], ['rejestr', 'Dane z rejestru'], ['powiazane', 'Powiązane'], ['zadania', 'Zadania']] as const;
+const TABS = [['historia', 'Historia'], ['sprzedaz', 'Sprzedaż'], ['kontakt', 'Kontakt'], ['rejestr', 'Dane z rejestru'], ['powiazane', 'Powiązane'], ['zadania', 'Zadania']] as const;
 
 export default function CardScreen() {
   const { id } = useParams();
@@ -65,18 +67,18 @@ function CardView({ card }: { card: LeadCard }) {
   const close = () => setDialog(null);
 
   const phones = collectPhones(card).filter((p) => !p.invalid);
-  function startCall(raw: string) {
+  function startCall(raw: string, script?: string | null) {
     const link = telLink(raw);
     if (link.href === null) return toast('Ten numer jest niepełny albo nie da się go jednoznacznie wybrać. Sprawdź go w rejestrze i popraw na zakładce „Kontakt”.', 'error');
     openExternalLink(link.href);
-    setDialog({ t: 'outcome', initial: { type: 'call', contactValue: raw } });
+    setDialog({ t: 'outcome', initial: { type: 'call', contactValue: raw, script } });
   }
-  function onCall(raw?: string) {
-    if (raw) return startCall(raw);
+  function onCall(raw?: string, script?: string | null) {
+    if (raw) return startCall(raw, script);
     if (phones.length === 0) return toast('Ten lead nie ma numeru telefonu. Dodaj go na zakładce „Kontakt”.', 'error');
     const best = phones.find((p) => p.primary) ?? phones[0]!;
-    if (phones.length === 1) return startCall(best.raw);
-    setDialog({ t: 'callpick' });
+    if (phones.length === 1) return startCall(best.raw, script);
+    setDialog({ t: 'callpick', script });
   }
 
   const owners = (ref?.members ?? []).filter((m) => m.active || m.id === r.ownerId);
@@ -109,6 +111,8 @@ function CardView({ card }: { card: LeadCard }) {
           <button type="button" className="btn" onClick={() => setDialog({ t: 'task' })}>Zadanie</button>
           <button type="button" className="btn" onClick={() => setDialog({ t: 'outcome', initial: { type: 'meeting' } })}>Spotkanie</button>
         </div>
+
+        <PlanPanel card={card} onDo={(kind, template) => (kind === 'call' ? onCall(undefined, template) : setDialog({ t: 'compose', kind, template }))} />
 
         <div className="controls">
           <Field label="Status">
@@ -163,6 +167,7 @@ function CardView({ card }: { card: LeadCard }) {
       </div>
       <div id="tabpanel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="tabpanel">
         {tab === 'historia' ? <Timeline entryId={r.id} /> : null}
+        {tab === 'sprzedaz' ? <SalesTab card={card} /> : null}
         {tab === 'kontakt' ? <ContactTab card={card} onCall={onCall} onCompose={(kind, to) => setDialog({ t: 'compose', kind, to })} /> : null}
         {tab === 'rejestr' ? <RegisterTab card={card} /> : null}
         {tab === 'powiazane' ? <RelatedTab card={card} /> : null}
@@ -174,12 +179,12 @@ function CardView({ card }: { card: LeadCard }) {
           <ul className="clist">
             {phones.map((p) => (
               <li key={p.raw}><span className="val">{p.raw}</span> {p.primary ? <Badge tone="blue">główny</Badge> : null} {p.sharedWith > 1 ? <Badge tone="yellow">wspólny z {p.sharedWith} kontami</Badge> : null} {!p.nine ? <Badge tone="yellow">numer może być niepełny</Badge> : null}
-                <span className="actions"><button type="button" className="btn btn-sm btn-primary" onClick={() => startCall(p.raw)}>Zadzwoń</button></span></li>
+                <span className="actions"><button type="button" className="btn btn-sm btn-primary" onClick={() => startCall(p.raw, dialog.script)}>Zadzwoń</button></span></li>
             ))}
           </ul>
         </Modal>
       ) : null}
-      {dialog?.t === 'compose' ? <ComposerDialog kind={dialog.kind} initialTo={dialog.to} card={card} onClose={close} onSent={(initial) => setDialog({ t: 'outcome', initial })} /> : null}
+      {dialog?.t === 'compose' ? <ComposerDialog kind={dialog.kind} initialTo={dialog.to} template={dialog.template} card={card} onClose={close} onSent={(initial) => setDialog({ t: 'outcome', initial })} /> : null}
       {dialog?.t === 'outcome' ? <OutcomeDialog card={card} initial={dialog.initial} onClose={close} /> : null}
       {dialog?.t === 'task' ? <TaskDialog entryId={r.id} entryName={r.name} onClose={close} /> : null}
       {dialog?.t === 'checklist' ? <ChecklistDialog card={card} onClose={close} /> : null}

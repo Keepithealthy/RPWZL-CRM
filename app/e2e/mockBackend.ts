@@ -52,8 +52,9 @@ export async function mockBackend(page: Page): Promise<Captured[]> {
     captured.push({ name, args });
     const h: Record<string, unknown> = {
       me: ME,
-      ref_data: { me: ME, statuses, tags: [], members: [{ id: 1, displayName: ME.displayName, role: 'owner', active: true, phone: ME.phone, email: ME.email }], views: [{ id: 1, name: 'POZ — test', scope: 'system', ownerId: null, filter: { kind: 'p' }, sort: null, columns: null, note: 'Widok testowy', sortOrder: 1 }], lists: [], lastImport: { id: 1, reportDate: '2026-11-14', finishedAt: '2026-11-14T12:00:00Z' }, settings: { staleDays: 35, valMinConfidence: 50, smsDiacritics: 'keep' } },
+      ref_data: { me: ME, statuses, tags: [], members: [{ id: 1, displayName: ME.displayName, role: 'owner', active: true, phone: ME.phone, email: ME.email }], views: [{ id: 1, name: 'POZ — test', scope: 'system', ownerId: null, filter: { kind: 'p' }, sort: null, columns: null, note: 'Widok testowy', sortOrder: 1 }], lists: [], lastImport: { id: 1, reportDate: '2026-11-14', finishedAt: '2026-11-14T12:00:00Z' }, settings: { staleDays: 35, valMinConfidence: 50, smsDiacritics: 'keep', plan: { steps: [], finish: { days: 5, status: null, returnDays: 90 } } } },
       dict: [{ facet: 'p.spec', val: '0001', label: '0001 — Medycyna rodzinna' }],
+      work_today: { answers: [], plan: [], counts: { answers: 0, plan: 0, drafts: 0 } },
       today: { tasksOverdue: [], tasksToday: [], nextSteps: [], registerChanges: [], counts: { tasksOverdue: 0, tasksToday: 0, nextSteps: 0, registerChanges: 0, openProposals: 2 } },
       leads_count: { total: ROWS.length, email: 3, tel: 3, www: 3, nip: 3, mobile: 3 },
       leads_search: { rows: ROWS },

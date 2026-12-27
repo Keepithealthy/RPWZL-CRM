@@ -54,7 +54,7 @@ select ok((api.export_page((select v::int from ctx where k = 'exp'), 0, 1) -> 0 
 -- backup ------------------------------------------------------------------------------------------------------------------------
 select throws_ok($$select api.backup_export('nope', 0, 10)$$, 'CR422', null, 'unknown backup table: CR422');
 select throws_ok($$select api.backup_export('lead', 0, 5001)$$, 'CR413', null, 'backup page above 5000: CR413');
-select ok((select bool_and(api.backup_export(t, 0, 5000) is not null) from unnest(array['team_member','lead_status','tag','app_setting','lead','lead_contact','activity','task','template','list','list_member','saved_view','network','network_member','val_proposal','val_decision','generic_domain']) t), 'every contract backup table exports');
+select ok((select bool_and(api.backup_export(t, 0, 5000) is not null) from unnest(array['team_member','lead_status','tag','app_setting','lead','lead_contact','activity','task','template','list','list_member','saved_view','network','network_member','val_proposal','val_decision','generic_domain','lead_sales','lead_plan']) t), 'every contract backup table exports');
 select is((select count(*)::int from jsonb_array_elements(api.backup_export('lead', 0, 5000)) r where r ? 'regKey'), jsonb_array_length(api.backup_export('lead', 0, 5000)), 'lead rows reference entries by regKey');
 select is((select count(*)::int from unnest(array['lead','lead_contact','activity','task','list_member']) t,
   jsonb_array_elements(api.backup_export(t, 0, 5000)) r where r ? 'entryId' or r ? 'entry_id' or r ? 'id'), 0, 'no internal ids of register entries in the backup');

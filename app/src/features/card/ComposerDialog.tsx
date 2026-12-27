@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { LeadCard, Template } from '../../lib/contract';
-import { rpc } from '../../lib/api';
+import { errorText, rpc } from '../../lib/api';
 import { MAILTO_BODY_MAX, copyText, mailtoLink, openExternalLink, smsCount, smsCounterText, smsLink, stripPolish, nationalNumber, isMobileNine } from '../../lib/links';
+import { fmtDate } from '../../lib/format';
 import { buildVars, renderTemplate } from '../../lib/template';
 import { useRefData } from '../../lib/queries';
 import { useMe } from '../auth/AuthProvider';
@@ -12,11 +13,14 @@ import { useUi } from '../../components/ui';
 import { collectEmails, collectPhones, defaultSmsRecipient } from './contacts';
 import { MOBILE_SHARED_OWNERS } from '../validation/rules';
 import type { OutcomeInitial } from './OutcomeDialog';
+import { callMail, invalidateBot, mailErrorText, useBotPanel } from '../bot/bot';
+import { useSales } from '../sales/sales';
 
-interface Props { kind: 'sms' | 'email'; card: LeadCard; initialTo?: string; onClose: () => void; onSent: (initial: OutcomeInitial) => void }
+interface Props { kind: 'sms' | 'email'; card: LeadCard; initialTo?: string; template?: string | null; onClose: () => void; onSent: (initial: OutcomeInitial) => void }
 
-/** SMS / e-mail composer: template -> filled text -> tel/sms/mailto link, then the outcome form (SPEC 4.4). */
-export function ComposerDialog({ kind, card, initialTo, onClose, onSent }: Props) {
+/** SMS / e-mail composer: template -> filled text -> sms/mailto link, then the outcome form (SPEC 4.4); with a connected mailbox an
+ *  e-mail can also go out from the CRM, which records it by itself. `template`: the name to start from (the contact plan). */
+export function ComposerDialog({ kind, card, initialTo, template, onClose, onSent }: Props) {
   const me = useMe();
   const ref = useRefData().data ?? null;
   const { toast } = useUi();
@@ -45,6 +49,38 @@ export function ComposerDialog({ kind, card, initialTo, onClose, onSent }: Props
     setWarn({ unknown: [...new Set([...b.unknown, ...s.unknown])], empty: [...new Set([...b.empty, ...s.empty])] });
   };
 
+  const [started, setStarted] = useState(!template);
+  if (!started && templates.data && ref) {
+    setStarted(true);
+    pick(list.find((t) => t.name === template)?.id ?? null);
+  }
+
+  const qc = useQueryClient();
+  const bot = useBotPanel().data;
+  const mailbox = kind === 'email' ? bot?.mailbox ?? null : null;
+  const sales = useSales(card.row.id).data;
+  const last = sales?.lastSent ?? null;
+  const canFollow = mailbox !== null && last !== null && last.to.toLowerCase() === to.toLowerCase();
+  const [follow, setFollow] = useState(true);
+  const followUp = canFollow && follow;
+  const sentSubject = followUp ? (/^re:/i.test(last.subject ?? '') ? last.subject! : `Re: ${last.subject ?? ''}`) : subject;
+  const [messageId, setMessageId] = useState<number | null>(null);
+  const send = useMutation({
+    mutationFn: async () => {
+      // a second try after a failure sends the same message, not a copy
+      const id = messageId ?? (await rpc('message_new', { p_entry_id: card.row.id, p_message: { to, subject: sentSubject, body: text, templateId, followUp } })).id;
+      setMessageId(id);
+      return callMail<{ result: 'sent' | 'failed' | 'unknown'; error?: string }>({ action: 'send', id, to, subject: sentSubject, body: text });
+    },
+    onSuccess: (r) => {
+      if (r.result === 'failed') return toast(mailErrorText(r.error ?? ''), 'error');
+      toast(r.result === 'sent' ? 'E-mail wysłany i zapisany w historii' : mailErrorText('send_unknown'), r.result === 'sent' ? 'ok' : 'error');
+      onClose();
+    },
+    onError: (e) => toast(errorText(e), 'error'),
+    onSettled: () => invalidateBot(qc),
+  });
+
   const finalText = kind === 'sms' && strip ? stripPolish(text) : text;
   const nine = nationalNumber(to);
   const landline = kind === 'sms' && to !== '' && !(isMobileNine(nine) || (nine !== null && nine === card.row.mobile));
@@ -68,9 +104,10 @@ export function ComposerDialog({ kind, card, initialTo, onClose, onSent }: Props
       <>
         <button type="button" className="btn" onClick={onClose}>Anuluj</button>
         <button type="button" className="btn" onClick={() => void copy()} disabled={!text}>Kopiuj treść</button>
-        <button type="button" className="btn btn-primary" onClick={open} disabled={!href || !text || landline}>
+        <button type="button" className={mailbox ? 'btn' : 'btn btn-primary'} onClick={open} disabled={!href || !text || landline || send.isPending}>
           {kind === 'sms' ? 'Otwórz w telefonie' : 'Otwórz w programie pocztowym'}
         </button>
+        {mailbox ? <button type="button" className="btn btn-primary" onClick={() => send.mutate()} disabled={!to || !sentSubject.trim() || !text.trim() || card.row.dnc || send.isPending}>{send.isPending ? 'Wysyłanie…' : 'Wyślij z CRM'}</button> : null}
       </>
     }>
       {card.row.dnc ? <div className="alert alert-warn">Lead oznaczony: nie kontaktować{card.lead?.dncReason ? ` (${card.lead.dncReason})` : ''}.</div> : null}
@@ -88,7 +125,9 @@ export function ComposerDialog({ kind, card, initialTo, onClose, onSent }: Props
         </select>
       </Field>
       {list.length === 0 ? <p className="hint">Nie ma jeszcze szablonów tego rodzaju. Dodasz je w menu „Szablony”.</p> : null}
-      {kind === 'email' ? <Field label="Temat"><input value={subject} onChange={(e) => setSubject(e.target.value)} /></Field> : null}
+      {sales?.draft ? <div className="alert alert-warn">Dla tego leada czeka już wiadomość na ekranie „Clawbot”. Sprawdź ją, żeby nie napisać dwa razy.</div> : null}
+      {canFollow ? <label className="check"><input type="checkbox" checked={follow} disabled={messageId !== null} onChange={(e) => setFollow(e.target.checked)} /> W tej samej rozmowie co wiadomość z {fmtDate(last.at)}</label> : null}
+      {kind === 'email' ? <Field label="Temat"><input value={sentSubject} disabled={followUp} onChange={(e) => setSubject(e.target.value)} /></Field> : null}
       <Field label="Treść"><textarea rows={kind === 'sms' ? 5 : 9} value={text} onChange={(e) => setText(e.target.value)} /></Field>
       {kind === 'sms' ? (
         <>
@@ -100,7 +139,7 @@ export function ComposerDialog({ kind, card, initialTo, onClose, onSent }: Props
       ) : null}
       {warn.unknown.length ? <div className="alert alert-warn">Nieznane zmienne w szablonie: {warn.unknown.map((v) => `{{${v}}}`).join(', ')}.</div> : null}
       {warn.empty.length ? <div className="alert alert-warn">Puste pola: {warn.empty.join(', ')}. Uzupełnij je w treści przed wysłaniem.</div> : null}
-      <p className="hint">Po otwarciu linku pojawi się formularz „Zapisz wynik kontaktu”.</p>
+      <p className="hint">{mailbox ? `„Wyślij z CRM” wysyła ze skrzynki ${mailbox.address}${bot?.config.signature ? ` i dopisuje na końcu podpis: „${bot.config.signature}”` : ''}. ` : ''}Po otwarciu {kind === 'sms' ? 'w telefonie' : 'w programie pocztowym'} pojawi się formularz „Zapisz wynik kontaktu”.</p>
     </Modal>
   );
 }

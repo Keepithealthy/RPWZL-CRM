@@ -197,7 +197,7 @@ holds the state to restore. Not in the backup file. About 3 000 rows, under 2 MB
 ### 4.6 `crm.message`, `crm.bot_log`, `crm.mailbox` (writer: message, mail and `bot_*` RPCs)
 
 `message`: one e-mail or SMS. Out: draft → sending → sent / failed, or rejected; in: new → handled. `gmail_id` is unique, `thread_id` ties a
-conversation, `reply_to` the message answered, `auto` = sent without approval, `created_by` the author (null for a lead). A sent or received
+conversation, `reply_to` the message answered, `auto` = sent without approval, `template_id` the template it began with, `created_by` the author (null for a lead). A sent or received
 message is also an `activity`. `bot_log`: every change by the bot, for the daily limit and the log on screen, removed after 180 days.
 `mailbox`: one row with the address and the encrypted token. None of them is in the backup file. A message takes about 1–2 kB with its
 activity copy: 30 a day for a year stay under 25 MB.
@@ -210,7 +210,7 @@ All carry `created_at timestamptz not null default now()`; mutable ones also `up
 | table | columns (besides the above) | keys / indexes |
 |---|---|---|
 | `team_member` | `id smallint identity`, `email text not null` (lower-case), `display_name text not null`, `role text check (role in ('owner','member'))`, `phone text`, `active boolean default true`, `user_id uuid unique` (filled on first sign-in), `last_seen_at timestamptz` | `unique (email)` |
-| `app_setting` | `key text pk`, `value jsonb not null` | keys: `ui.staleDays`, `val.minConfidence`, `val.params`, `sms.diacritics`, `history.keepRuns`, `export.defaults` |
+| `app_setting` | `key text pk`, `value jsonb not null` | keys: `ui.staleDays`, `val.minConfidence`, `val.params`, `sms.diacritics`, `history.keepRuns`, `export.defaults`, `sales.plan` |
 | `lead_status` | `id smallint identity`, `name text unique`, `color text`, `sort smallint`, `stage text check (stage in ('open','won','lost','paused'))`, `is_default boolean`, `active boolean` | exactly one `is_default` (partial unique index); seeded 1–9 (SPEC 7.2) |
 | `tag` | `id smallint identity`, `name text unique`, `color text` | |
 | `lead` | `entry_id int pk references reg_entry`, `status_id smallint not null references lead_status`, `owner_id smallint`, `tags smallint[] not null default '{}'`, `short_name text`, `dnc boolean not null default false`, `dnc_reason text`, `dnc_at timestamptz`, `dnc_by smallint`, `validation smallint` (null = derived), `validation_note text`, `checklist jsonb`, `validated_at timestamptz`, `validated_by smallint`, `next_step_at date`, `next_step_note text`, `last_contact_at timestamptz`, `version int not null default 1` | indexes `(owner_id)`, `(status_id)`, `(next_step_at) where next_step_at is not null`, `gin (tags)` |
@@ -221,6 +221,8 @@ All carry `created_at timestamptz not null default now()`; mutable ones also `up
 | `list` | `id int identity`, `name text unique`, `note text`, `created_by` | |
 | `list_member` | `list_id int references list on delete cascade`, `entry_id int`, `added_by smallint`, `added_at timestamptz` | `pk (list_id, entry_id)`, `(entry_id)` |
 | `saved_view` | `id int identity`, `name text`, `scope text check (scope in ('system','shared','private'))`, `owner_id smallint`, `filter jsonb not null`, `sort jsonb`, `columns text[]`, `note text`, `sort_order smallint` | `unique (scope, owner_id, name)`; system views seeded (SPEC 7.6) |
+| `lead_sales` | `entry_id int pk`, `segment text` (null = from the register), `brief text ≤ 4000`, `needs jsonb`, `offer_monthly int`, `offer_setup int` (PLN net), `offer_at date`, `offer_note text ≤ 2000`, `lost_reason text` | rows only for leads worked on |
+| `lead_plan` | `entry_id int pk`, `state text` (active / done / stopped), `step smallint` (from 1; one past the last = to close), `due_at date`, `tries smallint`, `problem text`, `reason text`, `started_at`, `started_by`, `ended_at` | `(due_at) where state = 'active'`; writers: plan RPCs and the triggers on `activity` and `lead` |
 | `export_log` | `id int identity`, `format text`, `target jsonb`, `options jsonb`, `total int`, `created_by smallint` | rows exported are never stored |
 
 A `lead` row is created by the first CRM write to an entry (`insert … on conflict do nothing`), never by the

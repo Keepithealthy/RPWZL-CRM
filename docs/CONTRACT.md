@@ -145,7 +145,8 @@ One tool = one RPC; errors come back as text with `isError`.
 | `update_lead`, `mark_do_not_contact` | `bot_lead_update` (`statusId`, `nextStepAt`, `nextStepNote`, `dnc: true`, `dncReason`; else `CR403 bot_field`) |
 | `add_note`, `add_task`, `complete_task` | `bot_note`, `bot_task` |
 | `read_inbox`, `mark_handled` | look into the mailbox, then `bot_inbox`; `bot_handled` |
-| `write_message` | `bot_message` → `draft`, or `sending` with the mail to send → Gmail → `message_done` |
+| `record_needs` | `bot_needs` (`person`, `check`, `loss`, `reminders`, `programs`, `system`) |
+| `write_message` (`followUp`, `templateName`) | `bot_message` → `draft`, or `sending` with the mail to send → Gmail → `message_done` |
 
 **`POST /api/mail`** (`app/api/mail.ts`, the user's own token): `send {id,to,subject,body}` → `{result: sent | failed | unknown, error?}`, `sync` → `{added}`,
 and for the owner `authorize {redirectUri,state}` → `{url}`, `connect {code,redirectUri}`, `disconnect`. Secrets: `RPWZL_CRM_GOOGLE_CLIENT_ID`,
@@ -161,6 +162,22 @@ secret; the database cannot read it. Redirect URI: `<app>/ustawienia`.
 | `mailbox_use`, `mail_unknown`, `mail_in` | member, bot | used by the functions: encrypted token and one look a minute, new messages of known threads, storing them |
 | `bot_config_set`, `mailbox_set` | owner | `BotConfig` (`app_setting` key `bot.config`); the mailbox (null = forget) |
 | `bot_*` | bot | `CR403` with `bot_off`, `bot_no_list`, `bot_not_on_list`, `bot_limit`, `send_limit`, `reply_limit`, `outside_hours`, `lead_dnc`; `CR409 newer_message` |
+
+## 5c. The sales process
+
+| RPC | role | args | returns | notes |
+|---|---|---|---|---|
+| `sales_get` | member | `p_entry_id` | `SalesCard` | `lastSent`: the e-mail a follow-up would join |
+| `sales_set` | member | `p_entry_id`, `p_patch: LeadSalesPatch` | `LeadSales` | only the given keys change; `needs` merges per key, null clears |
+| `plan_set` | owner | `p_plan: SalesPlan` | `SalesPlan` | `app_setting` key `sales.plan`; in `PublicSettings.plan` |
+| `plan_start` | member | `p_target: BulkTarget`, `{startAt?, perDay?}` | `{started, skipped, from, to}` | `CR413` above `PLAN_START_MAX`; the order of `entryIds` is kept |
+| `plan_act` | member | `p_entry_id`, `skip` / `postpone` / `stop` / `resume` / `close`, `p_date` | `LeadPlan` | `CR409 plan_state` |
+| `work_today` | member | – | `WorkToday` | the caller's queue; at most 50 answers and 100 steps, counts are full |
+| `funnel` | member | `p_list_id`, `p_owner_id`, `p_days` | `Funnel` | `p_days`: period of messages and ended plans |
+| `message_new` | member | `p_entry_id`, `{to, subject, body, templateId, followUp}` | `{id}` | a draft by the caller; then `/api/mail` `send` with that id |
+
+`crm.lead_plan` changes only through these RPCs and two triggers: `plan_on_activity` (every row of `crm.activity` with an outcome) and `plan_on_lead` (status, dnc).
+A follow-up travels as `MailOut.followUp` with `replyGmailId` = our last message; the function reads its Message-ID from Gmail.
 
 ## 6. Import
 

@@ -55,6 +55,7 @@ export const ERROR_KEY_TEXT_PL: Readonly<Record<string, string>> = {
   lead_dnc: 'Ten lead ma oznaczenie „nie kontaktować”, więc CRM nie wyśle do niego wiadomości.',
   bad_address: 'Adres e-mail odbiorcy jest nieprawidłowy.',
   send_limit: 'Dzienny limit wysłanych e-maili jest wykorzystany. Zwiększ go w Ustawieniach albo wyślij jutro.',
+  plan_state: 'Plan kontaktu zmienił się w międzyczasie. Odśwież widok.',
   undo_conflict: 'Tej decyzji Claude nie da się już cofnąć automatycznie, bo ktoś zmienił później te same dane. Popraw je ręcznie.',
 };
 
@@ -464,6 +465,7 @@ export interface PublicSettings {
   staleDays: number; // banner when the latest report date is older (default 35)
   valMinConfidence: number; // proposals below are hidden (default 50)
   smsDiacritics: 'keep' | 'strip'; // default 'keep'
+  plan: SalesPlan;
 }
 
 export interface TodayData {
@@ -729,6 +731,7 @@ export const EXPORT_PAGE_MAX = 5000;
 export const BACKUP_TABLES = [
   'team_member', 'lead_status', 'tag', 'app_setting', 'lead', 'lead_contact', 'activity', 'task', 'template',
   'list', 'list_member', 'saved_view', 'network', 'network_member', 'val_proposal', 'val_decision', 'generic_domain',
+  'lead_sales', 'lead_plan', // after activity: a restored history must not move a restored plan
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 export interface BackupFile {
@@ -800,10 +803,73 @@ export interface MailOut {
   inReplyTo: string | null; // Message-ID of the lead's e-mail
   replyGmailId: string | null;
   auto: boolean;
+  followUp: boolean; // another e-mail after our own last one (replyGmailId is ours)
 }
 export interface MailInRow { gmailId: string; threadId: string; rfcId: string | null; from: string; to: string; subject: string; body: string; at: string; tag: Message['tag']; own: boolean }
 export interface MailboxUse { address: string; tokenEnc: string; since: string; now: string }
 type Json = Record<string, unknown>;
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * The sales process (CONTRACT 5c)
+ * ---------------------------------------------------------------------------------------------------------------- */
+export const SEGMENTS = ['center_poz', 'poz', 'center', 'network', 'other'] as const;
+export type Segment = (typeof SEGMENTS)[number];
+export const SEGMENT_PL: Record<Segment, string> = {
+  center_poz: 'Centrum z POZ', poz: 'POZ', center: 'Centrum wielospecjalistyczne', network: 'Sieć', other: 'Inny',
+};
+export const NEEDS = ['person', 'check', 'loss', 'reminders', 'programs', 'system'] as const;
+export type Need = (typeof NEEDS)[number];
+export const LOST_PL = {
+  price: 'Cena', no_need: 'Nie widzą potrzeby', timing: 'Nie teraz', competitor: 'Inne rozwiązanie', no_answer: 'Brak odpowiedzi', other: 'Inny powód',
+} as const;
+export type LostReason = keyof typeof LOST_PL;
+export interface LeadSales {
+  segment: Segment | null; // chosen by a person; null = segmentAuto
+  segmentAuto: Segment;
+  brief: string | null;
+  needs: Partial<Record<Need, string>>;
+  offerMonthly: number | null; // PLN net
+  offerSetup: number | null;
+  offerAt: string | null;
+  offerNote: string | null;
+  lostReason: LostReason | null;
+}
+export type LeadSalesPatch = Partial<Omit<LeadSales, 'segmentAuto' | 'needs'>> & { needs?: Partial<Record<Need, string | null>> };
+
+export interface PlanStep { kind: 'email' | 'sms' | 'call'; name: string; days: number; templates: Partial<Record<Segment | 'any', string>> } // template names
+export interface SalesPlan { steps: PlanStep[]; finish: { days: number; status: string | null; returnDays: number } }
+export type PlanEnd = 'reply' | 'talk' | 'refused' | 'dnc' | 'status' | 'manual' | 'finished';
+export interface LeadPlan {
+  state: 'active' | 'done' | 'stopped';
+  step: number; // from 1; steps + 1 = time to close
+  steps: number;
+  kind: PlanStep['kind'] | 'close';
+  name: string | null;
+  template: string | null; // for the lead's segment
+  dueAt: string;
+  tries: number;
+  problem: 'bounce' | 'bad_number' | null;
+  reason: PlanEnd | null;
+  startedAt: string;
+  endedAt: string | null;
+}
+/** draft = an outgoing message waits (or failed) on the Clawbot screen; lastSent = the e-mail a follow-up would join. */
+export interface SalesCard { sales: LeadSales; plan: LeadPlan | null; draft: boolean; lastSent: { to: string; subject: string | null; at: string } | null }
+export type PlanSkip = 'dnc' | 'gone' | 'closed' | 'active' | 'noContact';
+export const PLAN_START_MAX = 500;
+export interface PlanWork { row: LeadRow; segment: Segment; plan: LeadPlan; draft: boolean }
+export interface WorkToday { answers: Message[]; plan: PlanWork[]; counts: { answers: number; plan: number; drafts: number } }
+export interface Funnel {
+  total: number;
+  statuses: Array<{ statusId: number; leads: number; monthly: number; setup: number }>;
+  segments: Array<{ segment: Segment; leads: number; contacted: number; answered: number }>;
+  plan: Array<{ step: number; name: string | null; leads: number; due: number }>; // active plans; name null = to close
+  ended: Partial<Record<PlanEnd, number>>;
+  lost: Partial<Record<LostReason | 'unknown', number>>;
+  templates: Array<{ name: string; sent: number; answered: number; bounced: number }>;
+  stuckCount: number;
+  stuck: LeadRow[]; // max 50
+}
 
 export interface DbUsage { bytes: number; limitBytes: number; dictValues?: number; dictLimit?: number; tables: Array<{ name: string; bytes: number }> }
 
@@ -905,11 +971,21 @@ export interface Rpc {
   mailbox_use: [{ p_sync: boolean }, MailboxUse | null];
   mail_unknown: [{ p_items: Array<{ id: string; threadId: string }> }, string[]];
   mail_in: [{ p_rows: MailInRow[]; p_until: string | null; p_error: string | null }, { added: number }];
+  message_new: [{ p_entry_id: number; p_message: { to: string; subject: string; body: string; templateId: number | null; followUp: boolean } }, { id: number }];
+
+  sales_get: [{ p_entry_id: number }, SalesCard];
+  sales_set: [{ p_entry_id: number; p_patch: LeadSalesPatch }, LeadSales];
+  plan_set: [{ p_plan: SalesPlan }, SalesPlan]; // owner
+  plan_start: [{ p_target: BulkTarget; p_options: { startAt?: string; perDay?: number } }, { started: number; skipped: Partial<Record<PlanSkip, number>>; from: string | null; to: string | null }];
+  plan_act: [{ p_entry_id: number; p_action: 'skip' | 'postpone' | 'stop' | 'resume' | 'close'; p_date: string | null }, LeadPlan];
+  work_today: [Record<string, never>, WorkToday];
+  funnel: [{ p_list_id: number | null; p_owner_id: number | null; p_days: number }, Funnel];
   // for the bot account only; the results are written for a language model
   bot_status: [Record<string, never>, Json];
   bot_search: [{ p_query: Json; p_offset: number }, Json];
   bot_lead: [{ p_entry_id: number }, Json];
   bot_lead_update: [{ p_entry_id: number; p_patch: Json }, Json];
+  bot_needs: [{ p_entry_id: number; p_needs: Json }, Json];
   bot_note: [{ p_entry_id: number; p_text: string }, { ok: true }];
   bot_task: [{ p_task: Json }, Json];
   bot_inbox: [Record<string, never>, Json[]];
@@ -929,5 +1005,6 @@ export const MEMBER_RPCS: readonly RpcName[] = [
   'list_upsert', 'list_delete', 'views_list', 'view_upsert', 'view_delete', 'val_summary', 'val_queue', 'val_proposal_get',
   'val_decide', 'val_account_link', 'networks_list', 'network_upsert', 'network_member_remove', 'tag_upsert',
   'ai_status', 'ai_for_entries', 'ai_undo',
+  'sales_get', 'sales_set', 'plan_start', 'plan_act', 'work_today', 'funnel', 'message_new',
   'bot_panel', 'messages_list', 'message_claim', 'message_done', 'message_decide', 'mailbox_use', 'mail_unknown', 'mail_in',
 ];

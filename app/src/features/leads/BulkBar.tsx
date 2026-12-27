@@ -6,6 +6,7 @@ import { leadsPl } from '../../lib/format';
 import { useRefData } from '../../lib/queries';
 import { Modal } from '../../components/Modal';
 import { useUi } from '../../components/ui';
+import { PlanStartDialog } from '../sales/PlanStartDialog';
 
 export type BulkKind = 'set_status' | 'set_owner' | 'add_tag' | 'remove_tag' | 'add_to_list' | 'remove_from_list' | 'set_validation' | 'set_dnc' | 'clear_dnc';
 
@@ -23,18 +24,19 @@ interface BarProps {
 }
 
 export function BulkBar({ count, target, isOwner, onExport, onClear }: BarProps) {
-  const [kind, setKind] = useState<BulkKind | null>(null);
+  const [kind, setKind] = useState<BulkKind | 'plan' | null>(null);
   const kinds = (Object.keys(KIND_LABEL) as BulkKind[]).filter((k) => k !== 'clear_dnc' || isOwner);
   return (
     <div className="bulkbar" role="region" aria-label="Akcje zbiorcze">
       <strong>Zaznaczono: {leadsPl(count)}</strong>
-      <select aria-label="Akcja zbiorcza" value="" onChange={(e) => e.target.value && setKind(e.target.value as BulkKind)}>
+      <select aria-label="Akcja zbiorcza" value="" onChange={(e) => e.target.value && setKind(e.target.value as BulkKind | 'plan')}>
         <option value="">Wybierz akcję…</option>
+        <option value="plan">Rozpocznij plan kontaktu…</option>
         {kinds.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
       </select>
       {isOwner ? <button type="button" className="btn btn-sm" onClick={onExport}>Eksport…</button> : null}
       <button type="button" className="link" onClick={onClear}>Odznacz</button>
-      {kind ? <BulkDialog kind={kind} count={count} target={target} onClose={() => setKind(null)} onDone={() => { setKind(null); onClear(); }} /> : null}
+      {kind === 'plan' ? <PlanStartDialog target={target} count={count} onClose={() => setKind(null)} onDone={() => { setKind(null); onClear(); }} /> : kind ? <BulkDialog kind={kind} count={count} target={target} onClose={() => setKind(null)} onDone={() => { setKind(null); onClear(); }} /> : null}
     </div>
   );
 }
