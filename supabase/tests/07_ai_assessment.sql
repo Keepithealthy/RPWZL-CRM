@@ -33,6 +33,7 @@ create function public.t_ids() returns int[] language sql security definer set s
 create function public.t_undo_all() returns int language plpgsql as $$
 declare r int; n int := 0; begin
   for r in select x from unnest(public.t_ids()) x loop perform api.ai_undo(r); n := n + 1; end loop; return n; end $$;
+create function public.t_entry(p_ks text) returns jsonb language sql security definer set search_path = '' as $$ select private.ai_entry(e) from crm.reg_entry e where e.ks = p_ks $$;
 create temp table ctx (k text primary key, v jsonb);
 grant all on ctx to public;
 
@@ -65,6 +66,13 @@ select public.t_do($$update crm.reg_entry set qflags = qflags & ~110 where qflag
 select public.t_do($$update crm.reg_entry set qflags = qflags | 64, email = 'kontakt@gmial.com' where ks = 'P-00003'$$);
 select public.t_do($$update crm.reg_entry set qflags = qflags | 8 where ks = 'P-00004'$$);
 select public.t_do($$update crm.lead set validation = null where validation is not null$$);
+
+-- an entry linked only by its second e-mail and second phone
+select public.t_do($$update crm.reg_entry set email = 'biuro@pierwszy.example', emails = array['biuro@pierwszy.example', 'wspolny@drugi.example'], tel = '22 555 01 01', nums = array[225550101, 225550199] where ks = 'P-00004'$$);
+select is(public.t_entry('P-00004') -> 'other_emails', '["wspolny@drugi.example"]'::jsonb, 'Claude sees the further e-mails, without the main one');
+select is(public.t_entry('P-00004') -> 'other_phones', '["225550199"]'::jsonb, 'and the further phone numbers');
+select public.t_do($$update crm.reg_entry set emails = array[email], nums = array[225550101] where ks = 'P-00004'$$);
+select ok(not public.t_entry('P-00004') ?| array['other_emails', 'other_phones'], 'an entry with one contact of each kind has no such keys');
 
 select public.t_login('owner@example.test');
 insert into ctx values ('toassess', to_jsonb((api.ai_status() ->> 'toAssess')::int));

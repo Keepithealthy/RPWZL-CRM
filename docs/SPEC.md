@@ -256,8 +256,8 @@ A decision is stored with who and when, written to the members' timelines, and r
 
 Panel at the top of "Walidacja". Claude assesses the open cards of the first two queues and the records with data errors: a
 verdict (accept / reject / unsure), a confidence 0–100 and one Polish sentence; for networks a name, for misspelt e-mails the
-corrected address. It sees the entries' names, types, NIPs, licence numbers, partners, addresses and contacts, nothing the team
-has written. The owner starts it and pays per use with their own Claude Console key.
+corrected address. It sees the entries' names, types, NIPs, licence numbers, partners, addresses and all their contacts (not only
+the main e-mail and phone), nothing the team has written. The owner starts it and pays per use with their own Claude Console key.
 
 0. "Ustawienia → Claude" (owner): model (Haiku, Sonnet, Opus, Fable, with prices), accuracy (effort), trial size, the owner's own
    rules (added to the built-in instruction, which is shown in full), and the history of runs with cost and agreement. "Powtórz"
