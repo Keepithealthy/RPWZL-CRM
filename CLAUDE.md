@@ -17,6 +17,8 @@ directory ownership), `app/src/lib/contract.ts` (typed contract; change it only 
   (import Web Worker), `src/features/validation/rules.ts` (pure validation rules shared by worker and UI).
 - `supabase/` — Supabase CLI layout: `config.toml` (exposes only schema `api`), `migrations/*.sql`,
   `tests/*.sql` (pgTAP), `seed.sql` (synthetic only).
+- `app/src/theme/` — design tokens (`tokens.css`), heading font, logo mark, menu icons. Screens use only the semantic token names,
+  never raw colours; `tokens.test.ts` guards the contrast.
 - `app/api/keepalive.ts` — private Vercel function run by the `keepalive` schedule in `app/vercel.json`; keeps the Free
   Supabase project from pausing.
 - `app/api/claude.ts` — Vercel function behind „Sprawdź z Claude” (CONTRACT 5a); needs `RPWZL_CRM_CLAUDE_API_KEY`. Calling the real Claude API
