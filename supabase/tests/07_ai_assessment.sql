@@ -34,6 +34,15 @@ create function public.t_undo_all() returns int language plpgsql as $$
 declare r int; n int := 0; begin
   for r in select x from unnest(public.t_ids()) x loop perform api.ai_undo(r); n := n + 1; end loop; return n; end $$;
 create function public.t_entry(p_ks text) returns jsonb language sql security definer set search_path = '' as $$ select private.ai_entry(e) from crm.reg_entry e where e.ks = p_ks $$;
+-- puts three practices of two people into the account of the company P-00010
+create function public.t_mixed_account() returns void language plpgsql security definer set search_path = '' as $$
+declare v_key text := (select account_key from crm.reg_entry where ks = 'P-00010'); d int[]; begin
+  select array_agg(id order by id) into d from (select e.id from crm.reg_entry e where e.entity_type = 4 and e.account_size = 1 and e.ks <> 'P-00010'
+    and not exists (select 1 from crm.val_proposal p where e.account_key = any (p.members)) order by e.id limit 3) q;
+  update crm.reg_entry set account_key = v_key, name = 'Piotr Próbny' where id = any (d[1:2]);
+  update crm.reg_entry set account_key = v_key, name = 'Olga Przykładowa' where id = d[3];
+  perform private.recompute_accounts(array[v_key]);
+end $$;
 create temp table ctx (k text primary key, v jsonb);
 grant all on ctx to public;
 
@@ -74,6 +83,9 @@ select is(public.t_entry('P-00004') -> 'other_phones', '["225550199"]'::jsonb, '
 select public.t_do($$update crm.reg_entry set emails = array[email], nums = array[225550101] where ks = 'P-00004'$$);
 select ok(not public.t_entry('P-00004') ?| array['other_emails', 'other_phones'], 'an entry with one contact of each kind has no such keys');
 
+-- three people under the NIP of one company: an approved split has to be undone exactly
+select public.t_mixed_account();
+
 select public.t_login('owner@example.test');
 insert into ctx values ('toassess', to_jsonb((api.ai_status() ->> 'toAssess')::int));
 insert into ctx values ('claim', api.ai_claim(false, 500));
@@ -88,7 +100,7 @@ select is(api.ai_claim(false, 500) ->> 'runId', null, 'a second claim finds noth
 -- answers ------------------------------------------------------------------------------------------------------------------------
 select lives_ok($$select api.ai_started(public.t_run(), 'msgbatch_test', 'claude-opus-5-6', 'medium')$$, 'the batch is recorded');
 select is(jsonb_array_length(api.ai_status() -> 'openRuns'), 1, 'the run is open');
-insert into ctx values ('check', to_jsonb(public.t_item($$p.kind = 'account_check' and exists (select 1 from unnest(p.members) k where cardinality(private.minority_entries(k)) > 0)$$)));
+insert into ctx values ('check', to_jsonb(public.t_item($$p.kind = 'account_check' and p.members[1] = (select account_key from crm.reg_entry where ks = 'P-00010')$$)));
 insert into ctx values ('net', to_jsonb(public.t_item($$p.kind = 'email'$$)));
 insert into ctx values ('mail', to_jsonb(public.t_item($$e.ks = 'P-00003'$$)));
 insert into ctx values ('nip', to_jsonb(public.t_item($$e.ks = 'P-00004'$$)));
@@ -119,6 +131,8 @@ select is(public.t_int($$select l.validation from crm.lead l join crm.reg_entry 
 select is(public.t_text($$select c.value from crm.lead_contact c join crm.reg_entry e on e.id = c.entry_id where e.ks = 'P-00003' and c.is_primary and c.kind = 'email'$$), 'kontakt@gmail.com', 'with the corrected e-mail');
 select is(public.t_int($$select count(*) from crm.network where name = 'Sieć Testowa Claude'$$), 1, 'the network has the proposed name');
 select ok(public.t_int($$select count(*) from crm.val_decision where action = 'detach'$$) >= 1, 'the mixed account was split');
+select is(public.t_int($$select count(distinct account_key) from crm.reg_entry where nip = (select nip from crm.reg_entry where ks = 'P-00010') or name in ('Piotr Próbny', 'Olga Przykładowa')$$), 4,
+  'into the company and one account per person');
 select ok(public.t_int($$select count(*) from crm.activity where body like 'Claude: %'$$) >= 3, 'the timeline says Claude decided');
 select ok(public.t_text($$select note from crm.val_proposal where kind = 'account_check' and status = 2 order by decided_at desc limit 1$$) like 'Claude (pewność 96)%', 'the note signs the decision');
 select ok(jsonb_array_length(api.val_queue('networks', null, null, 0, 200, 'applied')) >= 1, 'decisions made by Claude can be listed');
