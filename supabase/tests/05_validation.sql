@@ -500,5 +500,50 @@ select is(public.t_int($$select count(*)::int from jsonb_array_elements(api.val_
 select is(public.t_int($$select count(*)::int from jsonb_array_elements(api.val_decisions() -> 'decidedProposals') d where d ->> 'matchValue' = 'npwz:lek:7000022'$$), 0, 'RD3-2: an open proposal is not listed');
 select public.t_logout();
 
+-- A hospital's NIP copied by several people: a reject splits the hospital off and also gives every other person an account, while the
+-- entries of one person stay together. d[1], d[2]: the reference person; d[3], d[4]: a second person; d[5]: a third one.
+create function public.t_split_setup() returns void language plpgsql security definer set search_path = '' as $$
+declare d int[]; v_h int; v_id int;
+begin
+  select id into v_h from crm.reg_entry where entity_type = 3 order by id desc limit 1;
+  select array_agg(id order by id) into d from (select id from crm.reg_entry where entity_type = 4 and src = 1 order by id desc limit 8) q;
+  update crm.reg_entry set account_key = 'n:1000000131', qflags = 0 where id = v_h or id = any (d[1:5]);
+  update crm.reg_entry set name = 'Anna Testowa', tel = null, email = null, emails = '{}', www = null where id = any (d[1:2]);
+  update crm.reg_entry set name = 'Piotr Próbny', tel = null, email = null, emails = '{}', www = null where id = any (d[3:4]);
+  update crm.reg_entry set name = 'Anna Przykładowa', tel = null, email = null, emails = '{}', www = null where id = d[5];
+  update crm.reg_entry set tel = '22 555 01 31' where id = d[1];
+  perform public.t_set_npwz(d[1], '7000031'); perform public.t_set_npwz(d[2], '7000031');
+  perform public.t_set_npwz(d[3], '7000032'); perform public.t_set_npwz(d[4], '7000032');
+  perform public.t_set_npwz(d[5], '7000033');
+  -- one public body and two practices of one person: only the public body leaves
+  update crm.reg_entry set name = 'Ewa Testowa', account_key = 'n:1000000142', qflags = 0 where id = any (d[6:7]);
+  perform public.t_set_npwz(d[6], '7000034'); perform public.t_set_npwz(d[7], '7000034');
+  update crm.reg_entry set account_key = 'n:1000000142', entity_type = 3, name = 'Szpital Testowy', qflags = 0 where id = d[8];
+  perform private.recompute_accounts(array['n:1000000131', 'n:1000000142']);
+  insert into crm.val_proposal (kind, match_value, confidence, group_key, members)
+  values ('account_check', 'n:1000000131', 60, 'split-ac', array['n:1000000131']) returning id into v_id;
+  insert into ctx values ('splitac', v_id::text), ('splith', v_h::text), ('split1', d[1]::text), ('split2', d[2]::text), ('split3', d[3]::text),
+    ('split4', d[4]::text), ('split5', d[5]::text), ('split8', d[8]::text);
+end $$;
+create function public.t_key(p_k text) returns text language sql security definer set search_path = '' as $$
+  select account_key from crm.reg_entry where id = (select v::int from pg_temp.ctx where k = p_k) $$;
+select public.t_split_setup();
+select public.t_login('owner@example.test');
+select is(api.val_proposal_get((select v::int from ctx where k = 'splitac')) -> 'detachIds',
+  (select jsonb_agg(v::int order by v::int) from ctx where k in ('splith', 'split3', 'split4', 'split5')),
+  'split: the card announces the hospital and every practice of another person');
+select is((api.val_decide((select v::int from ctx where k = 'splitac'), '{"decision":"reject"}') ->> 'status')::int, 2, 'split: the account check is rejected');
+select is(public.t_key('split1') || ' ' || public.t_key('split2'), 'n:1000000131 n:1000000131', 'split: both practices of the first person stay together');
+select ok(public.t_key('splith') like 'e:%', 'split: the hospital has its own account');
+select ok(public.t_key('split3') like 'e:%' and public.t_key('split3') = public.t_key('split4'), 'split: both practices of the second person share one new account');
+select ok(public.t_key('split5') like 'e:%', 'split: the third person (same first name, other licence) has an own account');
+select is(public.t_int($$select count(distinct account_key)::int from crm.reg_entry where id in (select v::int from pg_temp.ctx where k ~ '^split[h1-5]$')$$), 4, 'split: four accounts: the hospital and three people');
+select is(public.t_int($$select count(*)::int from crm.reg_entry where id in (select v::int from pg_temp.ctx where k in ('split1', 'split2', 'split3', 'split4')) and account_size = 2$$), 4, 'split: account sizes are recomputed');
+select is(public.t_int($$select count(*)::int from crm.reg_entry where id in (select v::int from pg_temp.ctx where k ~ '^split[h1-5]$') and is_account_primary$$), 4, 'split: every account has one primary entry');
+select is(public.t_text($$select private.minority_entries('n:1000000131')::text$$), '{}', 'split: nothing is left to split');
+select is(public.t_text($$select private.minority_entries('n:1000000142')::text$$), '{' || (select v from ctx where k = 'split8') || '}',
+  'split: two practices of one person next to a public body: only the public body leaves');
+select public.t_logout();
+
 select * from finish();
 rollback;

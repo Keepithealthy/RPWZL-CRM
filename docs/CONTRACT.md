@@ -362,7 +362,7 @@ of the contract (`contract.ts` changes marked "contract.ts").
 10. **`val_decide` side effects.** accept on the networks queue moves accounts that already belong to another network into the
     chosen one; accept on a `person` proposal merges the member accounts (an `attach` decision for every entry of the other
     accounts, recomputing sizes), other accounts-queue kinds only confirm; reject of an `account_check` detaches the
-    minority group (companies/public bodies 1, 3 versus practices 4, 5; a tie detaches the practices) and stores `detach`
+    minority group (companies/public bodies 1, 3 versus practices 4, 5; a tie detaches the practices; item 78 for the rest) and stores `detach`
     decisions; every decision writes a `validation` activity on the primary entry of each member account.
     `val_account_link` / `val_decide` leave `reg_entry.h_derived` untouched, so the next import rewrites those entries'
     derived fields once (derived-only rows), which is harmless.
@@ -663,3 +663,8 @@ Recorded by the round-3 fixer (2026-11-15, after the third security, real-data, 
     optional parameters. Role `bot`, section 5b, tables `message`, `bot_log`, `mailbox`. Shared function code is in `app/api/_*.ts` (Vercel
     does not serve files that start with `_`). No new dependency: MCP, OAuth and Gmail are plain `fetch`. The e2e spec `60-clawbot` runs the
     real functions against a local imitation of Google (`RPWZL_CRM_GOOGLE_TEST_URL`); a real mailbox and a real OpenClaw were not tested.
+78. **Splitting people who copied one NIP (2026-12-29).** A reject on an `account_check` where the companies / public bodies are the
+    minority now also judges the entries that remain, like an account without a company, so the practices of different people no longer
+    stay together under the institution's NIP. `private.minority_entries` returns both groups, hence `detachIds` and the card announce
+    them. `private.split_account` applies the list: every entry gets an own account, and the individual practices of one person (same
+    licence number of a profession, or names that nest) share one new account (`attach` to the first one). `ai_undo` takes both back.
